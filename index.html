@@ -9,7 +9,6 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
         rel="stylesheet" />
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script
         type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
@@ -1129,20 +1128,169 @@
         }
 
         /* exam + books panels */
-        .xpanel{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:70;width:min(380px,92vw);padding:20px;border-radius:22px}
-        .xpanel[hidden],#examHud[hidden]{display:none!important}
-        .xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:15px}
-        .xx{background:none;border:0;color:var(--mu);font-size:18px;cursor:pointer}
-        .xs{color:var(--mu);font-size:12px;line-height:1.6;margin:6px 0}
-        .xbig{font:800 46px/1.1 "Courier New",monospace;text-align:center;color:#ffb04a;text-shadow:0 0 18px rgba(255,138,42,.55);margin:6px 0 10px}
-        .xbar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:8px}.xbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f3d398,#d9a04a);transition:width .3s}
-        .xrow{display:flex;gap:8px;align-items:center;margin-top:10px}.xrow .btn{padding:12px}.btn.ghost{background:rgba(255,255,255,.08);color:var(--tx);box-shadow:none}
-        .xrow input[type=number],.xf input[type=text]{flex:1;padding:12px 14px;background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:12px;outline:none}
-        #examPre button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--bd);background:rgba(255,255,255,.05);cursor:pointer}#examPre button:hover{border-color:var(--gold)}
-        #examHud{position:fixed;top:78px;right:16px;z-index:60;padding:8px 14px;border-radius:14px;font-weight:800;color:#ffb04a}
-        .brow{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd)}.brow i{width:10px;height:26px;border-radius:3px}.brow span{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .brow button{padding:6px 10px;border-radius:9px;border:1px solid var(--bd);background:rgba(255,255,255,.06);cursor:pointer;font-size:12px}
-        .xf{display:flex;flex-direction:column;gap:8px;margin-top:12px}.xfile{padding:12px 14px;border:1px dashed var(--gold);border-radius:12px;cursor:pointer;font-size:13px;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .xpanel {
+            position: fixed;
+            left: 50%;
+            top: 84px;
+            transform: translateX(-50%);
+            z-index: 70;
+            width: min(380px, 92vw);
+            padding: 20px;
+            border-radius: 22px
+        }
+
+        .xpanel[hidden],
+        #examHud[hidden] {
+            display: none !important
+        }
+
+        .xh {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 15px
+        }
+
+        .xx {
+            background: none;
+            border: 0;
+            color: var(--mu);
+            font-size: 18px;
+            cursor: pointer
+        }
+
+        .xs {
+            color: var(--mu);
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 6px 0
+        }
+
+        .xbig {
+            font: 800 46px/1.1 "Courier New", monospace;
+            text-align: center;
+            color: #ffb04a;
+            text-shadow: 0 0 18px rgba(255, 138, 42, .55);
+            margin: 6px 0 10px
+        }
+
+        .xbar {
+            height: 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .1);
+            overflow: hidden;
+            margin-bottom: 8px
+        }
+
+        .xbar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #f3d398, #d9a04a);
+            transition: width .3s
+        }
+
+        .xrow {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px
+        }
+
+        .xrow .btn {
+            padding: 12px
+        }
+
+        .btn.ghost {
+            background: rgba(255, 255, 255, .08);
+            color: var(--tx);
+            box-shadow: none
+        }
+
+        .xrow input[type=number],
+        .xf input[type=text] {
+            flex: 1;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            outline: none
+        }
+
+        #examPre button {
+            flex: 1;
+            padding: 8px 0;
+            border-radius: 10px;
+            border: 1px solid var(--bd);
+            background: rgba(255, 255, 255, .05);
+            cursor: pointer
+        }
+
+        #examPre button:hover {
+            border-color: var(--gold)
+        }
+
+        #examHud {
+            position: fixed;
+            top: 78px;
+            right: 16px;
+            z-index: 60;
+            padding: 8px 14px;
+            border-radius: 14px;
+            font-weight: 800;
+            color: #ffb04a
+        }
+
+        .brow {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--bd)
+        }
+
+        .brow i {
+            width: 10px;
+            height: 26px;
+            border-radius: 3px
+        }
+
+        .brow span {
+            flex: 1;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .brow button {
+            padding: 6px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--bd);
+            background: rgba(255, 255, 255, .06);
+            cursor: pointer;
+            font-size: 12px
+        }
+
+        .xf {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px
+        }
+
+        .xfile {
+            padding: 12px 14px;
+            border: 1px dashed var(--gold);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--gold);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
     </style>
 </head>
 
@@ -1254,8 +1402,15 @@
                         d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" />
                     <path d="M5 18v2M19 18v2" />
                 </svg><span id="seatText">Sit</span></button>
-            <button class="dk" id="examBtn" style="display:none"><svg viewBox="0 0 24 24"><path d="M9 2h6M12 2v3" /><circle cx="12" cy="14" r="8" /><path d="M12 10v4l3 2" /></svg><span>Exam</span></button>
-            <button class="dk" id="bookBtn" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5V21h16" /></svg><span>Books</span></button>
+            <button class="dk" id="examBtn" style="display:none"><svg viewBox="0 0 24 24">
+                    <path d="M9 2h6M12 2v3" />
+                    <circle cx="12" cy="14" r="8" />
+                    <path d="M12 10v4l3 2" />
+                </svg><span>Exam</span></button>
+            <button class="dk" id="bookBtn" style="display:none"><svg viewBox="0 0 24 24">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" />
+                    <path d="M4 19.5V21h16" />
+                </svg><span>Books</span></button>
             <div class="reaction-wrap">
                 <button class="dk" id="reactionToggle"><svg viewBox="0 0 24 24">
                         <path d="M22 11v1a10 10 0 1 1-9-10" />
@@ -1275,23 +1430,31 @@
         <div id="reactionLayer" aria-live="polite"></div>
         <div id="examPanel" class="xpanel glass" hidden>
             <div class="xh"><b>📝 Exam Hall</b><button class="xx" data-close>✕</button></div>
-            <div class="xbig" id="examBig">00:00:00</div><div class="xbar"><i id="examBar"></i></div>
+            <div class="xbig" id="examBig">00:00:00</div>
+            <div class="xbar"><i id="examBar"></i></div>
             <div class="xs" id="examState"></div>
-            <div class="xrow"><input id="examMin" type="number" min="1" max="600" value="60"><span class="xs">minutes</span></div>
-            <div class="xrow" id="examPre"><button data-m="15">15</button><button data-m="30">30</button><button data-m="60">60</button><button data-m="90">90</button><button data-m="120">120</button></div>
-            <div class="xrow"><button class="btn" id="examStart">Start exam</button><button class="btn ghost" id="examStop">Cancel</button></div>
+            <div class="xrow"><input id="examMin" type="number" min="1" max="600" value="60"><span
+                    class="xs">minutes</span></div>
+            <div class="xrow" id="examPre"><button data-m="15">15</button><button data-m="30">30</button><button
+                    data-m="60">60</button><button data-m="90">90</button><button data-m="120">120</button></div>
+            <div class="xrow"><button class="btn" id="examStart">Start exam</button><button class="btn ghost"
+                    id="examStop">Cancel</button></div>
         </div>
         <div id="examHud" class="glass" hidden>⏱ <span id="examHudT">00:00:00</span></div>
         <div id="bookPanel" class="xpanel glass" hidden>
-            <div class="xh"><b><svg style="width: 6px;" class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v13H7a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12M9 3v14m7 0v4"/>
-</svg>
-My Books</b><button class="xx" data-close>✕</button></div>
+            <div class="xh"><b><svg style="width: 6px;" class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 19V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v13H7a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12M9 3v14m7 0v4" />
+                    </svg>
+                    My Books</b><button class="xx" data-close>✕</button></div>
             <div class="xs">PDFs are never uploaded — they open straight from your own device.</div>
             <div id="bookList"></div>
             <div class="xf"><input id="bookTitle" type="text" maxlength="40" placeholder="Book name">
-                <label class="xfile"><input id="bookFile" type="file" accept="application/pdf,.pdf" hidden><span id="bookFileName">Choose PDF from device…</span></label>
-                <button class="btn" id="bookAdd">Add to shelf</button></div>
+                <label class="xfile"><input id="bookFile" type="file" accept="application/pdf,.pdf" hidden><span
+                        id="bookFileName">Choose PDF from device…</span></label>
+                <button class="btn" id="bookAdd">Add to shelf</button>
+            </div>
         </div>
 
     </div>
@@ -1307,8 +1470,24 @@ My Books</b><button class="xx" data-close>✕</button></div>
         import { Reflector } from "three/addons/objects/Reflector.js";
         import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
         /* ================= CONFIG ================= */
-        const VIDEO = { width: 640, height: 480, fps: 12, maxBitrate: 450000 };
-        const SCREEN_BITRATE = 700000, SCREEN_FPS = 10;
+        const VIDEO = { width: 640, height: 480, fps: 10 };   /* local capture only (face detection / preview) */
+        /* Timers that keep running at full speed even when the tab is in the background (Web Worker based) */
+        const BG = (() => {
+            let w = null, n = 0; const cbs = new Map();
+            try {
+                w = new Worker(URL.createObjectURL(new Blob(["const t={};onmessage=e=>{const{c,id,ms}=e.data;if(c==='i')t[id]=setInterval(()=>postMessage(id),ms);else if(c==='o')t[id]=setTimeout(()=>{delete t[id];postMessage(id)},ms);else{clearInterval(t[id]);clearTimeout(t[id]);delete t[id]}}"], { type: "text/javascript" })));
+                w.onmessage = e => { const f = cbs.get(e.data); if (!f) return; if (f.once) cbs.delete(e.data); try { f.fn(); } catch (err) { console.error(err); } };
+            } catch { w = null; }
+            const add = (fn, ms, once) => {
+                const id = ++n;
+                if (!w) { const h = once ? setTimeout(() => { cbs.delete(id); fn(); }, ms) : setInterval(fn, ms); cbs.set(id, { h }); return id; }
+                cbs.set(id, { fn, once }); w.postMessage({ c: once ? "o" : "i", id, ms }); return id;
+            };
+            return {
+                interval: (fn, ms) => add(fn, ms, false), timeout: (fn, ms) => add(fn, ms, true),
+                clear(id) { const f = cbs.get(id); if (!f) return; cbs.delete(id); if (w) w.postMessage({ c: "x", id }); else { clearTimeout(f.h); clearInterval(f.h); } }
+            };
+        })();
         const REQUIRED_WINS = 0; /* wins needed to enter the upper floor */
         const ROOM = "CSWFR", LOGIN_KEY = "focus_hall_login", STATS_KEY = "focus_hall_stats_", REMOTE_KEY = "focus_hall_remote_profiles";
         const $ = id => document.getElementById(id);
@@ -1317,13 +1496,12 @@ My Books</b><button class="xx" data-close>✕</button></div>
         document.querySelectorAll(".gsel .g").forEach(b => b.addEventListener("click", () => setGender(b.dataset.g)));
 
         /* ================= STATE ================= */
-        let peer = null, socket = null, myId = "", userId = "", userName = "", joined = false, view = "room";
+        let socket = null, myId = "", userId = "", userName = "", joined = false, view = "room";
         let shareStream = null, screenStream = null;
         let isCamOn = false, isScreenSharing = false, isStudying = false, facePresent = false;
         let ownStats = { version: 1, days: {}, rolls: [] };
         const remoteMembers = new Map(), remoteProfiles = new Map(), remoteState = new Map();
-        const camOut = new Map(), scrOut = new Map(), camIn = new Map(), scrIn = new Map(), remoteCam = new Map(), remoteScr = new Map();
-        const dataConns = new Map(), dataTry = new Map();
+        const remoteCam = new Map(), remoteScr = new Map();
         let savedLogin = null;
 
         /* ================= HELPERS ================= */
@@ -1419,9 +1597,8 @@ My Books</b><button class="xx" data-close>✕</button></div>
                 let e = REC.peers.get(pid);
                 if (!e) { e = { state: "wait", since: now }; REC.peers.set(pid, e); }
                 if (e.state === "wait") {
-                    const c = dataConns.get(pid);
-                    if (c?.open) { try { c.send({ t: "rq", userId }); e.state = "sent"; e.since = now; } catch { } }
-                    else if (now - e.since > 6000) { connectData(pid); if (now - e.since > 25000) e.state = "done"; } /* unreachable member → skip */
+                    if (socket?.connected) { socket.direct(pid, { t: "rq", userId }); e.state = "sent"; e.since = now; }
+                    else if (now - e.since > 25000) e.state = "done";
                 } else if (e.state === "sent" && now - e.since > 8000) e.state = "done"; /* no answer → skip */
                 if (e.state !== "done") pending++;
             });
@@ -1442,11 +1619,12 @@ My Books</b><button class="xx" data-close>✕</button></div>
             }
             recoveryTick();
         }
-        function answerRecovery(c, d) {
+        const recAsked = new Map();
+        function answerRecovery(fromId, d) {
             if (!joined || typeof d.userId !== "string" || !/^[0-9a-f]{64}$/.test(d.userId)) return;
-            const now = Date.now(); if (now - (c._rq || 0) < 1500) return; c._rq = now;
+            const now = Date.now(); if (now - (recAsked.get(fromId) || 0) < 1500) return; recAsked.set(fromId, now);
             const clean = sanitizeProfile(d.userId === userId ? ownStats : remoteProfiles.get(d.userId)?.data);
-            try { c.send({ t: "rs", userId: d.userId, found: !!clean, data: clean ? { version: 1, days: clean.days, rolls: clean.rolls } : null }); } catch { }
+            socket?.direct(fromId, { t: "rs", userId: d.userId, found: !!clean, data: clean ? { version: 1, days: clean.days, rolls: clean.rolls } : null });
         }
 
         /* ================= THREE.JS WORLD — LIBRARY ================= */
@@ -1834,16 +2012,16 @@ My Books</b><button class="xx" data-close>✕</button></div>
             if (py < 4) return;
             if (level === 2) { if (Math.hypot(px + 13.1, pz - 3) < 2.5) { flash(); setTimeout(() => { level = 1; px = 0; pz = -5.65; yaw = 0; }, 500); } return; }
             if (Math.hypot(px, pz + 6.15) < 2.35) {
-    if (!isChamp) {
-        punish(); setStatus("The gate's eye narrows. Only champions may pass.", true);
-    } else if (!doorOpen) {
-        punish(); setStatus("The gate stays shut… solve the mystery first.", true);
-    } else {
-        drawBoard(); flash(); zap();
-        setTimeout(() => { level = 2; px = -14.6; pz = 3; yaw = Math.PI / 2; setStatus("Welcome, Champion. 👑"); }, 500);
-    }
-    return;
-}
+                if (!isChamp) {
+                    punish(); setStatus("The gate's eye narrows. Only champions may pass.", true);
+                } else if (!doorOpen) {
+                    punish(); setStatus("The gate stays shut… solve the mystery first.", true);
+                } else {
+                    drawBoard(); flash(); zap();
+                    setTimeout(() => { level = 2; px = -14.6; pz = 3; yaw = Math.PI / 2; setStatus("Welcome, Champion. 👑"); }, 500);
+                }
+                return;
+            }
             if (Math.hypot(px - 11.7, pz - 5.5) < 2) {
                 if (stage < 1) { setStatus("The keypad is dead…", true); return; } if (doorOpen) return;
                 document.exitPointerLock?.(); const v = prompt("🔒 Enter the 4-digit code"); if (v === null) return;
@@ -1872,7 +2050,7 @@ My Books</b><button class="xx" data-close>✕</button></div>
             ul.forEach((l, i) => l.intensity = l.userData.i0 * upK * (i === 2 ? fl : (off ? 0 : 1 + Math.sin(t * 9 + i) * .12)));
             hemi.intensity = 1.15 - upK; scene.fog.near = 24 - 21 * upK; scene.fog.far = 55 - 30 * upK; scene.fog.color.copy(C1).lerp(C2, upK); scene.background.copy(scene.fog.color);
             if (upK > .05) { const a = upAudio(); if (a) { if (a.c.state === "suspended") a.c.resume().catch(() => { }); a.m.gain.setTargetAtTime(.05 * upK, a.c.currentTime, .3); } } else if (upAud) upAud.m.gain.setTargetAtTime(0, upAud.c.currentTime, .3);
-                stairDoors.forEach(d => {
+            stairDoors.forEach(d => {
                 const target = isChamp ? 4.65 : 0;
                 d.leaves.forEach(leaf => { leaf.position.y += (target - leaf.position.y) * Math.min(1, dt * 3.2); });
                 d.openAmount = Math.min(...d.leaves.map(leaf => leaf.position.y));
@@ -1961,82 +2139,82 @@ My Books</b><button class="xx" data-close>✕</button></div>
 
         /* bookshelves (instanced books) */
         /* ---- readable book spines: 128 unique designs (title, author, ornaments) in one atlas ---- */
-const BOOK_TITLES = [
-    ["Moby-Dick", "H. MELVILLE"], ["Pride & Prejudice", "J. AUSTEN"], ["Great Expectations", "C. DICKENS"], ["Jane Eyre", "C. BRONTË"], ["War and Peace", "L. TOLSTOY"],
-    ["The Odyssey", "HOMER"], ["Les Misérables", "V. HUGO"], ["Don Quixote", "CERVANTES"], ["Frankenstein", "M. SHELLEY"], ["Hamlet", "W. SHAKESPEARE"],
-    ["Origin of Species", "C. DARWIN"], ["Principia", "I. NEWTON"], ["The Republic", "PLATO"], ["Meditations", "M. AURELIUS"], ["Leviathan", "T. HOBBES"],
-    ["Calculus", "J. STEWART"], ["Linear Algebra", "G. STRANG"], ["Organic Chemistry", "L. WADE"], ["Molecular Biology", "B. ALBERTS"], ["Physics I", "R. FEYNMAN"],
-    ["Thermodynamics", "H. CALLEN"], ["Anatomy", "H. GRAY"], ["Statistics", "D. FREEDMAN"], ["Algorithms", "T. CORMEN"], ["Discrete Math", "K. ROSEN"],
-    ["World History", "E. H. GOMBRICH"], ["Economics", "P. SAMUELSON"], ["Psychology", "W. JAMES"], ["Philosophy", "B. RUSSELL"], ["Astronomy", "C. SAGAN"],
-    ["Geometry", "EUCLID"], ["Poetics", "ARISTOTLE"], ["Candide", "VOLTAIRE"], ["Dracula", "B. STOKER"], ["Ulysses", "J. JOYCE"],
-    ["Dubliners", "J. JOYCE"], ["Emma", "J. AUSTEN"], ["Walden", "H. THOREAU"], ["Faust", "J. W. GOETHE"], ["The Iliad", "HOMER"],
-    ["Atlas", "WORLD MAPS"], ["Dictionary", "OXFORD"], ["Encyclopedia", "VOL. IV"], ["Logic", "J. S. MILL"], ["Ethics", "SPINOZA"],
-    ["Optics", "I. NEWTON"], ["Elements", "EUCLID"], ["Chemistry", "L. PAULING"], ["Genetics", "G. MENDEL"], ["Botany", "C. LINNAEUS"],
-    ["Geology", "C. LYELL"], ["Biology", "N. CAMPBELL"], ["Neuroscience", "E. KANDEL"], ["Sociology", "M. WEBER"], ["Poems", "R. FROST"],
-    ["Anna Karenina", "L. TOLSTOY"], ["Crime and Punishment", "F. DOSTOEVSKY"], ["The Brothers Karamazov", "F. DOSTOEVSKY"], ["Madame Bovary", "G. FLAUBERT"], ["The Count of Monte Cristo", "A. DUMAS"],
-    ["The Three Musketeers", "A. DUMAS"], ["Wuthering Heights", "E. BRONTË"], ["Middlemarch", "G. ELIOT"], ["Oliver Twist", "C. DICKENS"], ["A Tale of Two Cities", "C. DICKENS"],
-    ["David Copperfield", "C. DICKENS"], ["Sense and Sensibility", "J. AUSTEN"], ["Northanger Abbey", "J. AUSTEN"], ["Persuasion", "J. AUSTEN"], ["Mansfield Park", "J. AUSTEN"],
-    ["The Great Gatsby", "F. S. FITZGERALD"], ["To Kill a Mockingbird", "H. LEE"], ["1984", "G. ORWELL"], ["Animal Farm", "G. ORWELL"], ["Brave New World", "A. HUXLEY"],
-    ["Fahrenheit 451", "R. BRADBURY"], ["The Lord of the Flies", "W. GOLDING"], ["The Catcher in the Rye", "J. D. SALINGER"], ["The Old Man and the Sea", "E. HEMINGWAY"], ["A Farewell to Arms", "E. HEMINGWAY"],
-    ["For Whom the Bell Tolls", "E. HEMINGWAY"], ["The Sun Also Rises", "E. HEMINGWAY"], ["Heart of Darkness", "J. CONRAD"], ["Lord Jim", "J. CONRAD"], ["The Picture of Dorian Gray", "O. WILDE"],
-    ["The Importance of Being Earnest", "O. WILDE"], ["Dr Jekyll and Mr Hyde", "R. L. STEVENSON"], ["Treasure Island", "R. L. STEVENSON"], ["Robinson Crusoe", "D. DEFOE"], ["Gulliver's Travels", "J. SWIFT"],
-    ["Tristram Shandy", "L. STERNE"], ["Tom Jones", "H. FIELDING"], ["Vanity Fair", "W. M. THACKERAY"], ["The Scarlet Letter", "N. HAWTHORNE"], ["The Adventures of Huckleberry Finn", "M. TWAIN"],
-    ["The Adventures of Tom Sawyer", "M. TWAIN"], ["The Call of the Wild", "J. LONDON"], ["White Fang", "J. LONDON"], ["The Jungle Book", "R. KIPLING"], ["Kim", "R. KIPLING"],
-    ["The Time Machine", "H. G. WELLS"], ["The War of the Worlds", "H. G. WELLS"], ["The Invisible Man", "H. G. WELLS"], ["A Room with a View", "E. M. FORSTER"], ["Howards End", "E. M. FORSTER"],
-    ["A Passage to India", "E. M. FORSTER"], ["Mrs Dalloway", "V. WOOLF"], ["To the Lighthouse", "V. WOOLF"], ["Orlando", "V. WOOLF"], ["The Waves", "V. WOOLF"],
-    ["A Portrait of the Artist as a Young Man", "J. JOYCE"], ["Finnegans Wake", "J. JOYCE"], ["The Sound and the Fury", "W. FAULKNER"], ["As I Lay Dying", "W. FAULKNER"], ["Light in August", "W. FAULKNER"],
-    ["Beloved", "T. MORRISON"], ["Song of Solomon", "T. MORRISON"], ["Invisible Man", "R. ELLISON"], ["Native Son", "R. WRIGHT"], ["Things Fall Apart", "C. ACHEBE"],
-    ["One Hundred Years of Solitude", "G. G. MÁRQUEZ"], ["Love in the Time of Cholera", "G. G. MÁRQUEZ"], ["The Metamorphosis", "F. KAFKA"], ["The Trial", "F. KAFKA"], ["The Castle", "F. KAFKA"],
-    ["The Stranger", "A. CAMUS"], ["The Plague", "A. CAMUS"], ["Nausea", "J.-P. SARTRE"], ["Waiting for Godot", "S. BECKETT"], ["The Cherry Orchard", "A. CHEKHOV"],
-    ["The Seagull", "A. CHEKHOV"], ["Uncle Vanya", "A. CHEKHOV"], ["Three Sisters", "A. CHEKHOV"], ["The Death of Ivan Ilyich", "L. TOLSTOY"], ["Resurrection", "L. TOLSTOY"],
-    ["Fathers and Sons", "I. TURGENEV"], ["Dead Souls", "N. GOGOL"], ["The Overcoat", "N. GOGOL"], ["Eugene Onegin", "A. PUSHKIN"], ["The Master and Margarita", "M. BULGAKOV"],
-    ["Doctor Zhivago", "B. PASTERNAK"], ["One Day in the Life of Ivan Denisovich", "A. SOLZHENITSYN"], ["The Gulag Archipelago", "A. SOLZHENITSYN"], ["The Divine Comedy", "DANTE"], ["The Aeneid", "VIRGIL"],
-    ["The Canterbury Tales", "G. CHAUCER"], ["Paradise Lost", "J. MILTON"], ["Beowulf", "ANONYMOUS"], ["The Song of Roland", "ANONYMOUS"], ["The Nibelungenlied", "ANONYMOUS"],
-    ["Gilgamesh", "ANONYMOUS"], ["The Tale of Genji", "M. SHIKIBU"], ["The Analects", "CONFUCIUS"], ["The Art of War", "SUN TZU"], ["The Book of Five Rings", "M. MUSASHI"],
-    ["The Bhagavad Gita", "VYASA"], ["The Ramayana", "VALMIKI"], ["The Mahabharata", "VYASA"], ["The Arabian Nights", "ANONYMOUS"], ["The Decameron", "G. BOCCACCIO"],
-    ["The Prince", "N. MACHIAVELLI"], ["Utopia", "T. MORE"], ["The Praise of Folly", "ERASMUS"], ["Don Juan", "LORD BYRON"], ["Childe Harold's Pilgrimage", "LORD BYRON"],
-    ["The Rime of the Ancient Mariner", "S. T. COLERIDGE"], ["Lyrical Ballads", "W. WORDSWORTH & S. T. COLERIDGE"], ["Songs of Innocence and Experience", "W. BLAKE"], ["Leaves of Grass", "W. WHITMAN"], ["The Waste Land", "T. S. ELIOT"],
-    ["Four Quartets", "T. S. ELIOT"], ["The Raven", "E. A. POE"], ["Tales of the Grotesque and Arabesque", "E. A. POE"], ["The Complete Poems", "E. DICKINSON"], ["A Brief History of Time", "S. HAWKING"],
-    ["The Selfish Gene", "R. DAWKINS"], ["The Blind Watchmaker", "R. DAWKINS"], ["The Double Helix", "J. WATSON"], ["Pale Blue Dot", "C. SAGAN"], ["The Structure of Scientific Revolutions", "T. KUHN"],
-    ["Gödel, Escher, Bach", "D. HOFSTADTER"], ["The Feynman Lectures on Physics", "R. FEYNMAN"], ["Six Easy Pieces", "R. FEYNMAN"], ["QED", "R. FEYNMAN"], ["Relativity", "A. EINSTEIN"],
-    ["The Meaning of Relativity", "A. EINSTEIN"], ["A Mathematician's Apology", "G. H. HARDY"], ["Men of Mathematics", "E. T. BELL"], ["The Man Who Knew Infinity", "R. KANIGEL"], ["The Code Book", "S. SINGH"],
-    ["Fermat's Last Theorem", "S. SINGH"], ["The Information", "J. GLEICK"], ["Chaos", "J. GLEICK"], ["Thinking, Fast and Slow", "D. KAHNEMAN"], ["The Emperor's New Mind", "R. PENROSE"],
-    ["The Computational Brain", "P. CHURCHLAND"], ["Principles of Neural Science", "E. KANDEL"], ["Lehninger Principles of Biochemistry", "D. NELSON"], ["Molecular Biology of the Cell", "B. ALBERTS"], ["Concrete Mathematics", "R. GRAHAM"],
-    ["The Art of Computer Programming", "D. KNUTH"], ["Structure and Interpretation of Computer Programs", "H. ABELSON"], ["Introduction to Probability", "J. BLITZSTEIN"], ["Linear Algebra Done Right", "S. AXLE"], ["Calculus Made Easy", "S. THOMPSON"],
-    ["Organic Chemistry as a Second Language", "D. KLEIN"], ["Physical Chemistry", "P. ATKINS"], ["Inorganic Chemistry", "M. WIER"], ["Molecular Cell Biology", "H. LODISH"], ["Genetics: A Conceptual Approach", "B. PIERCE"],
-    ["Ecology", "R. RICKLEFS"], ["Introduction to Cosmology", "B. RYDEN"], ["Astrophysics in a Nutshell", "D. MAOZ"], ["Introduction to Quantum Mechanics", "D. GRIFFITHS"], ["Classical Mechanics", "H. GOLDSTEIN"],
-    ["Electrodynamics", "D. GRIFFITHS"], ["Statistical Mechanics", "R. PATHIA"], ["Introduction to Solid State Physics", "C. KITTEL"], ["The Elements of Statistical Learning", "T. HASTIE"], ["All of Statistics", "L. WASSERMAN"],
-    ["Pattern Recognition and Machine Learning", "C. BISHOP"], ["Deep Learning", "I. GOODFELLOW"], ["Reinforcement Learning", "R. SUTTON"], ["Artificial Intelligence: A Modern Approach", "S. RUSSELL"], ["Computer Networks", "A. TANENBAUM"],
-    ["Operating Systems", "A. TANENBAUM"], ["Database System Concepts", "A. SILBERSCHATZ"], ["Compilers", "A. AHO"], ["Introduction to the Theory of Computation", "M. SIPSER"], ["Cryptography and Network Security", "W. STALLINGS"],
-    ["The C Programming Language", "B. KERNIGHAN"], ["Nicomachean Ethics", "ARISTOTLE"], ["Politics", "ARISTOTLE"], ["Metaphysics", "ARISTOTLE"], ["The Symposium", "PLATO"],
-    ["Phaedo", "PLATO"], ["Apology", "PLATO"], ["Confessions", "AUGUSTINE"], ["City of God", "AUGUSTINE"], ["Summa Theologica", "T. AQUINAS"],
-    ["Discourse on Method", "R. DESCARTES"], ["Meditations on First Philosophy", "R. DESCARTES"], ["An Essay Concerning Human Understanding", "J. LOCKE"], ["Two Treatises of Government", "J. LOCKE"], ["A Treatise of Human Nature", "D. HUME"],
-    ["An Enquiry Concerning Human Understanding", "D. HUME"], ["Critique of Pure Reason", "I. KANT"], ["Critique of Practical Reason", "I. KANT"], ["Groundwork of the Metaphysics of Morals", "I. KANT"], ["Phenomenology of Spirit", "G. W. F. HEGEL"],
-    ["The World as Will and Representation", "A. SCHOPENHAUER"], ["Thus Spoke Zarathustra", "F. NIETZSCHE"], ["Beyond Good and Evil", "F. NIETZSCHE"], ["On the Genealogy of Morals", "F. NIETZSCHE"], ["The Gay Science", "F. NIETZSCHE"],
-    ["Being and Time", "M. HEIDEGGER"], ["Being and Nothingness", "J.-P. SARTRE"], ["The Second Sex", "S. DE BEAUVOIR"], ["The Feminine Mystique", "B. FRIEDAN"], ["A Theory of Justice", "J. RAWLS"],
-    ["On Liberty", "J. S. MILL"], ["Utilitarianism", "J. S. MILL"], ["The Subjection of Women", "J. S. MILL"], ["The Social Contract", "J.-J. ROUSSEAU"], ["Emile", "J.-J. ROUSSEAU"],
-    ["The Wealth of Nations", "A. SMITH"], ["The Theory of Moral Sentiments", "A. SMITH"], ["Das Kapital", "K. MARX"], ["The Communist Manifesto", "K. MARX & F. ENGELS"], ["The General Theory of Employment, Interest and Money", "J. M. KEYNES"],
-    ["The Road to Serfdom", "F. A. HAYEK"], ["The Constitution of Liberty", "F. A. HAYEK"], ["Capitalism and Freedom", "M. FRIEDMAN"], ["The Interpretation of Dreams", "S. FREUD"], ["Introductory Lectures on Psychoanalysis", "S. FREUD"],
-    ["Civilization and Its Discontents", "S. FREUD"], ["Beyond the Pleasure Principle", "S. FREUD"], ["The Archetypes and the Collective Unconscious", "C. G. JUNG"], ["Man and His Symbols", "C. G. JUNG"], ["The Varieties of Religious Experience", "W. JAMES"],
-    ["Pragmatism", "W. JAMES"], ["The Protestant Ethic and the Spirit of Capitalism", "M. WEBER"], ["Economy and Society", "M. WEBER"], ["Suicide", "E. DURKHEIM"], ["The Division of Labor in Society", "E. DURKHEIM"],
-    ["The Sociological Imagination", "C. W. MILLS"], ["The Presentation of Self in Everyday Life", "E. GOFFMAN"], ["The Structure of Social Action", "T. PARSONS"], ["The Elementary Forms of Religious Life", "E. DURKHEIM"], ["The Origins of Totalitarianism", "H. ARENDT"],
-    ["The Human Condition", "H. ARENDT"], ["Eichmann in Jerusalem", "H. ARENDT"], ["The Open Society and Its Enemies", "K. POPPER"], ["The Logic of Scientific Discovery", "K. POPPER"], ["Language, Truth and Logic", "A. J. AYER"],
-    ["Philosophical Investigations", "L. WITTGENSTEIN"], ["Tractatus Logico-Philosophicus", "L. WITTGENSTEIN"], ["Word and Object", "W. V. O. QUINE"], ["Naming and Necessity", "S. KRIPKE"], ["Anarchy, State, and Utopia", "R. NOZICK"],
-    ["The Idea of Justice", "A. SEN"], ["Development as Freedom", "A. SEN"], ["The End of History and the Last Man", "F. FUKUYAMA"], ["The Clash of Civilizations", "S. HUNTINGTON"], ["Guns, Germs, and Steel", "J. DIAMOND"],
-    ["Collapse", "J. DIAMOND"], ["Sapiens", "Y. N. HARARI"], ["Homo Deus", "Y. N. HARARI"], ["21 Lessons for the 21st Century", "Y. N. HARARI"], ["The Righteous Mind", "J. HAIDT"],
-    ["The Blank Slate", "S. PINKER"], ["The Better Angels of Our Nature", "S. PINKER"], ["How the Mind Works", "S. PINKER"], ["A History of the World", "A. MARWICK"], ["The Silk Roads", "P. FRANKOPAN"],
-    ["The Crusades", "T. ASBRIDGE"], ["The Decline and Fall of the Roman Empire", "E. GIBBON"], ["The History of the Peloponnesian War", "THUCYDIDES"], ["The Histories", "HERODOTUS"], ["The Annals", "TACITUS"],
-    ["The Twelve Caesars", "SUETONIUS"], ["The Persian Wars", "HERODOTUS"], ["The Alexiad", "A. KOMNENE"], ["The Muqaddimah", "I. KHALDUN"], ["The Travels", "I. BATTUTA"],
-    ["The Travels of Marco Polo", "MARCO POLO"], ["The Voyage of the Beagle", "C. DARWIN"], ["The Journals of Captain Cook", "J. COOK"], ["The Exploration of the Colorado River", "J. W. POWELL"], ["The Worst Journey in the World", "A. CHERRY-GARRARD"],
-    ["Endurance", "A. LANSING"], ["Into Thin Air", "J. KRAKAUER"], ["Into the Wild", "J. KRAKAUER"], ["The Perfect Storm", "S. JUNGER"], ["A Short History of Nearly Everything", "B. BRYSON"],
-    ["A Walk in the Woods", "B. BRYSON"], ["Notes from a Small Island", "B. BRYSON"], ["The Innocents Abroad", "M. TWAIN"], ["Roughing It", "M. TWAIN"], ["The Oregon Trail", "F. PARKMAN"],
-    ["The Prairie Traveler", "R. MARCY"], ["Seven Years in Tibet", "H. HARRER"], ["The Snow Leopard", "P. MATTHIESSEN"], ["The Songlines", "B. CHATWIN"], ["In Patagonia", "B. CHATWIN"],
-    ["The Road to Oxiana", "R. BYRON"], ["Arabian Sands", "W. THESIGER"], ["The Marsh Arabs", "W. THESIGER"], ["A Time of Gifts", "P. FERMOR"], ["Between the Woods and the Water", "P. FERMOR"],
-    ["The Great Railway Bazaar", "P. THEROUX"], ["The Old Patagonian Express", "P. THEROUX"], ["Dark Star Safari", "P. THEROUX"], ["The Geography of Nowhere", "J. H. KUNSTLER"], ["The Death and Life of Great American Cities", "J. JACOBS"],
-    ["The Image of the City", "K. LYNCH"], ["A Pattern Language", "C. ALEXANDER"], ["The Timeless Way of Building", "C. ALEXANDER"], ["How Buildings Learn", "S. BRAND"], ["The Revenge of Geography", "R. KAPLAN"],
-    ["Prisoners of Geography", "T. MARSHALL"], ["The Map That Changed the World", "S. WINCHESTER"], ["Krakatoa", "S. WINCHESTER"], ["The Professor and the Madman", "S. WINCHESTER"], ["The Meaning of Everything", "S. WINCHESTER"],
-    ["The Surgeon of Crowthorne", "S. WINCHESTER"]
-];        const SPINE_PAL = ["#7a1f2b", "#1f3d6b", "#1e5b3a", "#b8892b", "#4b2a6b", "#6b3f1f", "#a8452b", "#245e5e", "#d8cdb0", "#2e2e48", "#8c2f5d", "#3b4a2a", "#5a1e1e", "#16324f", "#c2a14d", "#40304f"];
+        const BOOK_TITLES = [
+            ["Moby-Dick", "H. MELVILLE"], ["Pride & Prejudice", "J. AUSTEN"], ["Great Expectations", "C. DICKENS"], ["Jane Eyre", "C. BRONTË"], ["War and Peace", "L. TOLSTOY"],
+            ["The Odyssey", "HOMER"], ["Les Misérables", "V. HUGO"], ["Don Quixote", "CERVANTES"], ["Frankenstein", "M. SHELLEY"], ["Hamlet", "W. SHAKESPEARE"],
+            ["Origin of Species", "C. DARWIN"], ["Principia", "I. NEWTON"], ["The Republic", "PLATO"], ["Meditations", "M. AURELIUS"], ["Leviathan", "T. HOBBES"],
+            ["Calculus", "J. STEWART"], ["Linear Algebra", "G. STRANG"], ["Organic Chemistry", "L. WADE"], ["Molecular Biology", "B. ALBERTS"], ["Physics I", "R. FEYNMAN"],
+            ["Thermodynamics", "H. CALLEN"], ["Anatomy", "H. GRAY"], ["Statistics", "D. FREEDMAN"], ["Algorithms", "T. CORMEN"], ["Discrete Math", "K. ROSEN"],
+            ["World History", "E. H. GOMBRICH"], ["Economics", "P. SAMUELSON"], ["Psychology", "W. JAMES"], ["Philosophy", "B. RUSSELL"], ["Astronomy", "C. SAGAN"],
+            ["Geometry", "EUCLID"], ["Poetics", "ARISTOTLE"], ["Candide", "VOLTAIRE"], ["Dracula", "B. STOKER"], ["Ulysses", "J. JOYCE"],
+            ["Dubliners", "J. JOYCE"], ["Emma", "J. AUSTEN"], ["Walden", "H. THOREAU"], ["Faust", "J. W. GOETHE"], ["The Iliad", "HOMER"],
+            ["Atlas", "WORLD MAPS"], ["Dictionary", "OXFORD"], ["Encyclopedia", "VOL. IV"], ["Logic", "J. S. MILL"], ["Ethics", "SPINOZA"],
+            ["Optics", "I. NEWTON"], ["Elements", "EUCLID"], ["Chemistry", "L. PAULING"], ["Genetics", "G. MENDEL"], ["Botany", "C. LINNAEUS"],
+            ["Geology", "C. LYELL"], ["Biology", "N. CAMPBELL"], ["Neuroscience", "E. KANDEL"], ["Sociology", "M. WEBER"], ["Poems", "R. FROST"],
+            ["Anna Karenina", "L. TOLSTOY"], ["Crime and Punishment", "F. DOSTOEVSKY"], ["The Brothers Karamazov", "F. DOSTOEVSKY"], ["Madame Bovary", "G. FLAUBERT"], ["The Count of Monte Cristo", "A. DUMAS"],
+            ["The Three Musketeers", "A. DUMAS"], ["Wuthering Heights", "E. BRONTË"], ["Middlemarch", "G. ELIOT"], ["Oliver Twist", "C. DICKENS"], ["A Tale of Two Cities", "C. DICKENS"],
+            ["David Copperfield", "C. DICKENS"], ["Sense and Sensibility", "J. AUSTEN"], ["Northanger Abbey", "J. AUSTEN"], ["Persuasion", "J. AUSTEN"], ["Mansfield Park", "J. AUSTEN"],
+            ["The Great Gatsby", "F. S. FITZGERALD"], ["To Kill a Mockingbird", "H. LEE"], ["1984", "G. ORWELL"], ["Animal Farm", "G. ORWELL"], ["Brave New World", "A. HUXLEY"],
+            ["Fahrenheit 451", "R. BRADBURY"], ["The Lord of the Flies", "W. GOLDING"], ["The Catcher in the Rye", "J. D. SALINGER"], ["The Old Man and the Sea", "E. HEMINGWAY"], ["A Farewell to Arms", "E. HEMINGWAY"],
+            ["For Whom the Bell Tolls", "E. HEMINGWAY"], ["The Sun Also Rises", "E. HEMINGWAY"], ["Heart of Darkness", "J. CONRAD"], ["Lord Jim", "J. CONRAD"], ["The Picture of Dorian Gray", "O. WILDE"],
+            ["The Importance of Being Earnest", "O. WILDE"], ["Dr Jekyll and Mr Hyde", "R. L. STEVENSON"], ["Treasure Island", "R. L. STEVENSON"], ["Robinson Crusoe", "D. DEFOE"], ["Gulliver's Travels", "J. SWIFT"],
+            ["Tristram Shandy", "L. STERNE"], ["Tom Jones", "H. FIELDING"], ["Vanity Fair", "W. M. THACKERAY"], ["The Scarlet Letter", "N. HAWTHORNE"], ["The Adventures of Huckleberry Finn", "M. TWAIN"],
+            ["The Adventures of Tom Sawyer", "M. TWAIN"], ["The Call of the Wild", "J. LONDON"], ["White Fang", "J. LONDON"], ["The Jungle Book", "R. KIPLING"], ["Kim", "R. KIPLING"],
+            ["The Time Machine", "H. G. WELLS"], ["The War of the Worlds", "H. G. WELLS"], ["The Invisible Man", "H. G. WELLS"], ["A Room with a View", "E. M. FORSTER"], ["Howards End", "E. M. FORSTER"],
+            ["A Passage to India", "E. M. FORSTER"], ["Mrs Dalloway", "V. WOOLF"], ["To the Lighthouse", "V. WOOLF"], ["Orlando", "V. WOOLF"], ["The Waves", "V. WOOLF"],
+            ["A Portrait of the Artist as a Young Man", "J. JOYCE"], ["Finnegans Wake", "J. JOYCE"], ["The Sound and the Fury", "W. FAULKNER"], ["As I Lay Dying", "W. FAULKNER"], ["Light in August", "W. FAULKNER"],
+            ["Beloved", "T. MORRISON"], ["Song of Solomon", "T. MORRISON"], ["Invisible Man", "R. ELLISON"], ["Native Son", "R. WRIGHT"], ["Things Fall Apart", "C. ACHEBE"],
+            ["One Hundred Years of Solitude", "G. G. MÁRQUEZ"], ["Love in the Time of Cholera", "G. G. MÁRQUEZ"], ["The Metamorphosis", "F. KAFKA"], ["The Trial", "F. KAFKA"], ["The Castle", "F. KAFKA"],
+            ["The Stranger", "A. CAMUS"], ["The Plague", "A. CAMUS"], ["Nausea", "J.-P. SARTRE"], ["Waiting for Godot", "S. BECKETT"], ["The Cherry Orchard", "A. CHEKHOV"],
+            ["The Seagull", "A. CHEKHOV"], ["Uncle Vanya", "A. CHEKHOV"], ["Three Sisters", "A. CHEKHOV"], ["The Death of Ivan Ilyich", "L. TOLSTOY"], ["Resurrection", "L. TOLSTOY"],
+            ["Fathers and Sons", "I. TURGENEV"], ["Dead Souls", "N. GOGOL"], ["The Overcoat", "N. GOGOL"], ["Eugene Onegin", "A. PUSHKIN"], ["The Master and Margarita", "M. BULGAKOV"],
+            ["Doctor Zhivago", "B. PASTERNAK"], ["One Day in the Life of Ivan Denisovich", "A. SOLZHENITSYN"], ["The Gulag Archipelago", "A. SOLZHENITSYN"], ["The Divine Comedy", "DANTE"], ["The Aeneid", "VIRGIL"],
+            ["The Canterbury Tales", "G. CHAUCER"], ["Paradise Lost", "J. MILTON"], ["Beowulf", "ANONYMOUS"], ["The Song of Roland", "ANONYMOUS"], ["The Nibelungenlied", "ANONYMOUS"],
+            ["Gilgamesh", "ANONYMOUS"], ["The Tale of Genji", "M. SHIKIBU"], ["The Analects", "CONFUCIUS"], ["The Art of War", "SUN TZU"], ["The Book of Five Rings", "M. MUSASHI"],
+            ["The Bhagavad Gita", "VYASA"], ["The Ramayana", "VALMIKI"], ["The Mahabharata", "VYASA"], ["The Arabian Nights", "ANONYMOUS"], ["The Decameron", "G. BOCCACCIO"],
+            ["The Prince", "N. MACHIAVELLI"], ["Utopia", "T. MORE"], ["The Praise of Folly", "ERASMUS"], ["Don Juan", "LORD BYRON"], ["Childe Harold's Pilgrimage", "LORD BYRON"],
+            ["The Rime of the Ancient Mariner", "S. T. COLERIDGE"], ["Lyrical Ballads", "W. WORDSWORTH & S. T. COLERIDGE"], ["Songs of Innocence and Experience", "W. BLAKE"], ["Leaves of Grass", "W. WHITMAN"], ["The Waste Land", "T. S. ELIOT"],
+            ["Four Quartets", "T. S. ELIOT"], ["The Raven", "E. A. POE"], ["Tales of the Grotesque and Arabesque", "E. A. POE"], ["The Complete Poems", "E. DICKINSON"], ["A Brief History of Time", "S. HAWKING"],
+            ["The Selfish Gene", "R. DAWKINS"], ["The Blind Watchmaker", "R. DAWKINS"], ["The Double Helix", "J. WATSON"], ["Pale Blue Dot", "C. SAGAN"], ["The Structure of Scientific Revolutions", "T. KUHN"],
+            ["Gödel, Escher, Bach", "D. HOFSTADTER"], ["The Feynman Lectures on Physics", "R. FEYNMAN"], ["Six Easy Pieces", "R. FEYNMAN"], ["QED", "R. FEYNMAN"], ["Relativity", "A. EINSTEIN"],
+            ["The Meaning of Relativity", "A. EINSTEIN"], ["A Mathematician's Apology", "G. H. HARDY"], ["Men of Mathematics", "E. T. BELL"], ["The Man Who Knew Infinity", "R. KANIGEL"], ["The Code Book", "S. SINGH"],
+            ["Fermat's Last Theorem", "S. SINGH"], ["The Information", "J. GLEICK"], ["Chaos", "J. GLEICK"], ["Thinking, Fast and Slow", "D. KAHNEMAN"], ["The Emperor's New Mind", "R. PENROSE"],
+            ["The Computational Brain", "P. CHURCHLAND"], ["Principles of Neural Science", "E. KANDEL"], ["Lehninger Principles of Biochemistry", "D. NELSON"], ["Molecular Biology of the Cell", "B. ALBERTS"], ["Concrete Mathematics", "R. GRAHAM"],
+            ["The Art of Computer Programming", "D. KNUTH"], ["Structure and Interpretation of Computer Programs", "H. ABELSON"], ["Introduction to Probability", "J. BLITZSTEIN"], ["Linear Algebra Done Right", "S. AXLE"], ["Calculus Made Easy", "S. THOMPSON"],
+            ["Organic Chemistry as a Second Language", "D. KLEIN"], ["Physical Chemistry", "P. ATKINS"], ["Inorganic Chemistry", "M. WIER"], ["Molecular Cell Biology", "H. LODISH"], ["Genetics: A Conceptual Approach", "B. PIERCE"],
+            ["Ecology", "R. RICKLEFS"], ["Introduction to Cosmology", "B. RYDEN"], ["Astrophysics in a Nutshell", "D. MAOZ"], ["Introduction to Quantum Mechanics", "D. GRIFFITHS"], ["Classical Mechanics", "H. GOLDSTEIN"],
+            ["Electrodynamics", "D. GRIFFITHS"], ["Statistical Mechanics", "R. PATHIA"], ["Introduction to Solid State Physics", "C. KITTEL"], ["The Elements of Statistical Learning", "T. HASTIE"], ["All of Statistics", "L. WASSERMAN"],
+            ["Pattern Recognition and Machine Learning", "C. BISHOP"], ["Deep Learning", "I. GOODFELLOW"], ["Reinforcement Learning", "R. SUTTON"], ["Artificial Intelligence: A Modern Approach", "S. RUSSELL"], ["Computer Networks", "A. TANENBAUM"],
+            ["Operating Systems", "A. TANENBAUM"], ["Database System Concepts", "A. SILBERSCHATZ"], ["Compilers", "A. AHO"], ["Introduction to the Theory of Computation", "M. SIPSER"], ["Cryptography and Network Security", "W. STALLINGS"],
+            ["The C Programming Language", "B. KERNIGHAN"], ["Nicomachean Ethics", "ARISTOTLE"], ["Politics", "ARISTOTLE"], ["Metaphysics", "ARISTOTLE"], ["The Symposium", "PLATO"],
+            ["Phaedo", "PLATO"], ["Apology", "PLATO"], ["Confessions", "AUGUSTINE"], ["City of God", "AUGUSTINE"], ["Summa Theologica", "T. AQUINAS"],
+            ["Discourse on Method", "R. DESCARTES"], ["Meditations on First Philosophy", "R. DESCARTES"], ["An Essay Concerning Human Understanding", "J. LOCKE"], ["Two Treatises of Government", "J. LOCKE"], ["A Treatise of Human Nature", "D. HUME"],
+            ["An Enquiry Concerning Human Understanding", "D. HUME"], ["Critique of Pure Reason", "I. KANT"], ["Critique of Practical Reason", "I. KANT"], ["Groundwork of the Metaphysics of Morals", "I. KANT"], ["Phenomenology of Spirit", "G. W. F. HEGEL"],
+            ["The World as Will and Representation", "A. SCHOPENHAUER"], ["Thus Spoke Zarathustra", "F. NIETZSCHE"], ["Beyond Good and Evil", "F. NIETZSCHE"], ["On the Genealogy of Morals", "F. NIETZSCHE"], ["The Gay Science", "F. NIETZSCHE"],
+            ["Being and Time", "M. HEIDEGGER"], ["Being and Nothingness", "J.-P. SARTRE"], ["The Second Sex", "S. DE BEAUVOIR"], ["The Feminine Mystique", "B. FRIEDAN"], ["A Theory of Justice", "J. RAWLS"],
+            ["On Liberty", "J. S. MILL"], ["Utilitarianism", "J. S. MILL"], ["The Subjection of Women", "J. S. MILL"], ["The Social Contract", "J.-J. ROUSSEAU"], ["Emile", "J.-J. ROUSSEAU"],
+            ["The Wealth of Nations", "A. SMITH"], ["The Theory of Moral Sentiments", "A. SMITH"], ["Das Kapital", "K. MARX"], ["The Communist Manifesto", "K. MARX & F. ENGELS"], ["The General Theory of Employment, Interest and Money", "J. M. KEYNES"],
+            ["The Road to Serfdom", "F. A. HAYEK"], ["The Constitution of Liberty", "F. A. HAYEK"], ["Capitalism and Freedom", "M. FRIEDMAN"], ["The Interpretation of Dreams", "S. FREUD"], ["Introductory Lectures on Psychoanalysis", "S. FREUD"],
+            ["Civilization and Its Discontents", "S. FREUD"], ["Beyond the Pleasure Principle", "S. FREUD"], ["The Archetypes and the Collective Unconscious", "C. G. JUNG"], ["Man and His Symbols", "C. G. JUNG"], ["The Varieties of Religious Experience", "W. JAMES"],
+            ["Pragmatism", "W. JAMES"], ["The Protestant Ethic and the Spirit of Capitalism", "M. WEBER"], ["Economy and Society", "M. WEBER"], ["Suicide", "E. DURKHEIM"], ["The Division of Labor in Society", "E. DURKHEIM"],
+            ["The Sociological Imagination", "C. W. MILLS"], ["The Presentation of Self in Everyday Life", "E. GOFFMAN"], ["The Structure of Social Action", "T. PARSONS"], ["The Elementary Forms of Religious Life", "E. DURKHEIM"], ["The Origins of Totalitarianism", "H. ARENDT"],
+            ["The Human Condition", "H. ARENDT"], ["Eichmann in Jerusalem", "H. ARENDT"], ["The Open Society and Its Enemies", "K. POPPER"], ["The Logic of Scientific Discovery", "K. POPPER"], ["Language, Truth and Logic", "A. J. AYER"],
+            ["Philosophical Investigations", "L. WITTGENSTEIN"], ["Tractatus Logico-Philosophicus", "L. WITTGENSTEIN"], ["Word and Object", "W. V. O. QUINE"], ["Naming and Necessity", "S. KRIPKE"], ["Anarchy, State, and Utopia", "R. NOZICK"],
+            ["The Idea of Justice", "A. SEN"], ["Development as Freedom", "A. SEN"], ["The End of History and the Last Man", "F. FUKUYAMA"], ["The Clash of Civilizations", "S. HUNTINGTON"], ["Guns, Germs, and Steel", "J. DIAMOND"],
+            ["Collapse", "J. DIAMOND"], ["Sapiens", "Y. N. HARARI"], ["Homo Deus", "Y. N. HARARI"], ["21 Lessons for the 21st Century", "Y. N. HARARI"], ["The Righteous Mind", "J. HAIDT"],
+            ["The Blank Slate", "S. PINKER"], ["The Better Angels of Our Nature", "S. PINKER"], ["How the Mind Works", "S. PINKER"], ["A History of the World", "A. MARWICK"], ["The Silk Roads", "P. FRANKOPAN"],
+            ["The Crusades", "T. ASBRIDGE"], ["The Decline and Fall of the Roman Empire", "E. GIBBON"], ["The History of the Peloponnesian War", "THUCYDIDES"], ["The Histories", "HERODOTUS"], ["The Annals", "TACITUS"],
+            ["The Twelve Caesars", "SUETONIUS"], ["The Persian Wars", "HERODOTUS"], ["The Alexiad", "A. KOMNENE"], ["The Muqaddimah", "I. KHALDUN"], ["The Travels", "I. BATTUTA"],
+            ["The Travels of Marco Polo", "MARCO POLO"], ["The Voyage of the Beagle", "C. DARWIN"], ["The Journals of Captain Cook", "J. COOK"], ["The Exploration of the Colorado River", "J. W. POWELL"], ["The Worst Journey in the World", "A. CHERRY-GARRARD"],
+            ["Endurance", "A. LANSING"], ["Into Thin Air", "J. KRAKAUER"], ["Into the Wild", "J. KRAKAUER"], ["The Perfect Storm", "S. JUNGER"], ["A Short History of Nearly Everything", "B. BRYSON"],
+            ["A Walk in the Woods", "B. BRYSON"], ["Notes from a Small Island", "B. BRYSON"], ["The Innocents Abroad", "M. TWAIN"], ["Roughing It", "M. TWAIN"], ["The Oregon Trail", "F. PARKMAN"],
+            ["The Prairie Traveler", "R. MARCY"], ["Seven Years in Tibet", "H. HARRER"], ["The Snow Leopard", "P. MATTHIESSEN"], ["The Songlines", "B. CHATWIN"], ["In Patagonia", "B. CHATWIN"],
+            ["The Road to Oxiana", "R. BYRON"], ["Arabian Sands", "W. THESIGER"], ["The Marsh Arabs", "W. THESIGER"], ["A Time of Gifts", "P. FERMOR"], ["Between the Woods and the Water", "P. FERMOR"],
+            ["The Great Railway Bazaar", "P. THEROUX"], ["The Old Patagonian Express", "P. THEROUX"], ["Dark Star Safari", "P. THEROUX"], ["The Geography of Nowhere", "J. H. KUNSTLER"], ["The Death and Life of Great American Cities", "J. JACOBS"],
+            ["The Image of the City", "K. LYNCH"], ["A Pattern Language", "C. ALEXANDER"], ["The Timeless Way of Building", "C. ALEXANDER"], ["How Buildings Learn", "S. BRAND"], ["The Revenge of Geography", "R. KAPLAN"],
+            ["Prisoners of Geography", "T. MARSHALL"], ["The Map That Changed the World", "S. WINCHESTER"], ["Krakatoa", "S. WINCHESTER"], ["The Professor and the Madman", "S. WINCHESTER"], ["The Meaning of Everything", "S. WINCHESTER"],
+            ["The Surgeon of Crowthorne", "S. WINCHESTER"]
+        ]; const SPINE_PAL = ["#7a1f2b", "#1f3d6b", "#1e5b3a", "#b8892b", "#4b2a6b", "#6b3f1f", "#a8452b", "#245e5e", "#d8cdb0", "#2e2e48", "#8c2f5d", "#3b4a2a", "#5a1e1e", "#16324f", "#c2a14d", "#40304f"];
         const TILE_COL = [];
         const SPINE_ATLAS = (() => {
             const CW = 64, CH = 512, COLS = 32, ROWS = 4, cv = document.createElement("canvas"); cv.width = CW * COLS; cv.height = CH * ROWS;
@@ -2312,8 +2490,10 @@ const BOOK_TITLES = [
             }))
         });
         { const coal = new THREE.Mesh(new RoundedBoxGeometry(1.6, .1, .38, 3, .04), coalMat); coal.position.set(0, .11, -6.99); scene.add(coal); }
-        { const logM = new THREE.MeshStandardMaterial({ map: BARK, bumpMap: BARK, bumpScale: 3, color: 0x7a6050, emissive: 0x3a1204, roughness: .95 });
-            [[-.3, .15, -7.0, 0], [.2, .23, -7.0, 0], [0, .34, -7.02, .35]].forEach(([x, y, z, ry]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.085, .075, 1.0, 24), logM); l.rotation.set(0, ry, Math.PI / 2); l.position.set(x, y, z); scene.add(l); }); }
+        {
+            const logM = new THREE.MeshStandardMaterial({ map: BARK, bumpMap: BARK, bumpScale: 3, color: 0x7a6050, emissive: 0x3a1204, roughness: .95 });
+            [[-.3, .15, -7.0, 0], [.2, .23, -7.0, 0], [0, .34, -7.02, .35]].forEach(([x, y, z, ry]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.085, .075, 1.0, 24), logM); l.rotation.set(0, ry, Math.PI / 2); l.position.set(x, y, z); scene.add(l); });
+        }
         const EN = 48, ePos = new Float32Array(EN * 3), eVel = [], eLife = new Float32Array(EN), eGeo = new THREE.BufferGeometry();
         eGeo.setAttribute("position", new THREE.BufferAttribute(ePos, 3));
         const emberTex = new THREE.CanvasTexture(cvs(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,240,200,1)"); g.addColorStop(.3, "rgba(255,160,60,.8)"); g.addColorStop(1, "rgba(255,80,0,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }));
@@ -2413,10 +2593,10 @@ const BOOK_TITLES = [
             const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: ceilT, roughness: .85, emissive: 0x2a1f12, emissiveMap: ceilT, emissiveIntensity: .35 })); ce.rotation.x = Math.PI / 2; ce.position.set(cx, H - .02, cz); examG.add(ce);
             for (let i = 1; i < 6; i++)sb(.32, .3, D, 0x3a2314, x0 + W * i / 6, H - .17, cz);
             /* pilasters */
-            const pil = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; examG.add(g); sb(.55, .3, .22, 0x6b4630, 0, .15, .11, g); sb(.4, 3.75, .15, 0xe4d6b8, 0, 2.17, .075, g); [-.12, 0, .12].forEach(a => sb(.04, 3.6, .02, 0x9a8a68, a, 2.17, .16, g)); sb(.56, .28, .24, 0xc9a24a, 0, 4.2, .12, g, GOLD); };
-            for (let i = 0; i <= 5; i++)pil(x0 + W * i / 5, z1, Math.PI); [-5.2, 5.2].forEach(o => pil(cx + o, z0, 0));
+            const pil = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; examG.add(g); sb(.55, .3, .22, 0x6b4630, 0, .15, .11, g); sb(.4, 3.75, .15, 0xe4d6b8, 0, 2.17, .075, g);[-.12, 0, .12].forEach(a => sb(.04, 3.6, .02, 0x9a8a68, a, 2.17, .16, g)); sb(.56, .28, .24, 0xc9a24a, 0, 4.2, .12, g, GOLD); };
+            for (let i = 0; i <= 5; i++)pil(x0 + W * i / 5, z1, Math.PI);[-5.2, 5.2].forEach(o => pil(cx + o, z0, 0));
             /* moonlit arched windows + curtains + moon pools on the floor */
-            const skyT = ctex(cvs(128, 256, (c, w, h) => { c.beginPath(); c.moveTo(0, h); c.lineTo(0, 64); c.arc(64, 64, 64, Math.PI, 0); c.lineTo(w, h); c.closePath(); c.clip(); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0b1030"); g.addColorStop(.6, "#27346e"); g.addColorStop(1, "#5a6aa8"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,255,${.3 + Math.random() * .6})`; c.fillRect(Math.random() * w, Math.random() * h * .7, 1.5, 1.5); } const m = c.createRadialGradient(88, 62, 2, 88, 62, 26); m.addColorStop(0, "#fffbe8"); m.addColorStop(.3, "#fff1c0"); m.addColorStop(1, "rgba(255,240,190,0)"); c.fillStyle = m; c.fillRect(40, 20, 100, 90); c.fillStyle = "rgba(10,14,30,.5)"; c.fillRect(0, 150, w, 106); c.fillStyle = "rgba(0,0,0,.35)"; [18, 60, 100].forEach(x => c.fillRect(x, 158, 28, 98)); }));
+            const skyT = ctex(cvs(128, 256, (c, w, h) => { c.beginPath(); c.moveTo(0, h); c.lineTo(0, 64); c.arc(64, 64, 64, Math.PI, 0); c.lineTo(w, h); c.closePath(); c.clip(); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0b1030"); g.addColorStop(.6, "#27346e"); g.addColorStop(1, "#5a6aa8"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,255,${.3 + Math.random() * .6})`; c.fillRect(Math.random() * w, Math.random() * h * .7, 1.5, 1.5); } const m = c.createRadialGradient(88, 62, 2, 88, 62, 26); m.addColorStop(0, "#fffbe8"); m.addColorStop(.3, "#fff1c0"); m.addColorStop(1, "rgba(255,240,190,0)"); c.fillStyle = m; c.fillRect(40, 20, 100, 90); c.fillStyle = "rgba(10,14,30,.5)"; c.fillRect(0, 150, w, 106); c.fillStyle = "rgba(0,0,0,.35)";[18, 60, 100].forEach(x => c.fillRect(x, 158, 28, 98)); }));
             const pool = new THREE.CanvasTexture(cvs(64, 128, (c, w, h) => { const g = c.createRadialGradient(32, 64, 2, 32, 64, 62); g.addColorStop(0, "rgba(140,170,255,.7)"); g.addColorStop(1, "rgba(140,170,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); }));
             const GM = mat(0xc9a24a, GOLD), curM = fab(0x6a1a2a);
             for (let i = 0; i < 5; i++) {
@@ -2436,11 +2616,13 @@ const BOOK_TITLES = [
             const bd = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2.45), new THREE.MeshStandardMaterial({ map: bt, roughness: .95, emissive: 0xffffff, emissiveMap: bt, emissiveIntensity: .35 })); bd.position.set(0, 2.3, .11); bg.add(bd);
             const sc = cvs(512, 160, () => { }); signCtx = sc.getContext("2d"); signTex = new THREE.CanvasTexture(sc); signTex.colorSpace = THREE.SRGBColorSpace;
             sb(3.5, .8, .12, 0x2a1a10, 0, 4.05, .06, bg); { const s = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3 * 160 / 512), new THREE.MeshBasicMaterial({ map: signTex })); s.position.set(0, 4.05, .13); bg.add(s); } drawSign("00:00:00", 0);
-            { const cg = new THREE.Group(); cg.position.set(cx - 5.3, 3.3, z0 + .08); examG.add(cg); const rim = cyl(.56, .56, .08, 0xc9a24a, 0, 0, 0, cg, GOLD); rim.rotation.x = Math.PI / 2;
-                const face = new THREE.Mesh(new THREE.CircleGeometry(.5, 40), new THREE.MeshBasicMaterial({ map: ctex(cvs(256, 256, (c, w, h) => { c.fillStyle = "#f6f0de"; c.beginPath(); c.arc(128, 128, 128, 0, 7); c.fill(); c.fillStyle = "#2a1a10"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 30px 'Playfair Display',Georgia,serif"; ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((t, i) => { const a = i / 12 * 6.283 - 1.5708; c.fillText(t, 128 + Math.cos(a) * 100, 128 + Math.sin(a) * 100); }); for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283; c.fillRect(128 + Math.cos(a) * 120 - 1, 128 + Math.sin(a) * 120 - 1, 2, i % 5 ? 4 : 8); } })) })); face.position.z = .045; cg.add(face);
-                const mk = (len, w) => { const p = new THREE.Group(); p.position.z = .06; cg.add(p); const b = new THREE.Mesh(new THREE.BoxGeometry(w, len, .012), new THREE.MeshBasicMaterial({ color: 0x1a0f08 })); b.position.y = len / 2 - .04; p.add(b); return p; }; clockMin = mk(.4, .022); clockHr = mk(.28, .034); }
+            {
+                const cg = new THREE.Group(); cg.position.set(cx - 5.3, 3.3, z0 + .08); examG.add(cg); const rim = cyl(.56, .56, .08, 0xc9a24a, 0, 0, 0, cg, GOLD); rim.rotation.x = Math.PI / 2;
+                const face = new THREE.Mesh(new THREE.CircleGeometry(.5, 40), new THREE.MeshBasicMaterial({ map: ctex(cvs(256, 256, (c, w, h) => { c.fillStyle = "#f6f0de"; c.beginPath(); c.arc(128, 128, 128, 0, 7); c.fill(); c.fillStyle = "#2a1a10"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 30px 'Playfair Display',Georgia,serif";["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((t, i) => { const a = i / 12 * 6.283 - 1.5708; c.fillText(t, 128 + Math.cos(a) * 100, 128 + Math.sin(a) * 100); }); for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283; c.fillRect(128 + Math.cos(a) * 120 - 1, 128 + Math.sin(a) * 120 - 1, 2, i % 5 ? 4 : 8); } })) })); face.position.z = .045; cg.add(face);
+                const mk = (len, w) => { const p = new THREE.Group(); p.position.z = .06; cg.add(p); const b = new THREE.Mesh(new THREE.BoxGeometry(w, len, .012), new THREE.MeshBasicMaterial({ color: 0x1a0f08 })); b.position.y = len / 2 - .04; p.add(b); return p; }; clockMin = mk(.4, .022); clockHr = mk(.28, .034);
+            }
             plate(2.2, .85, 512, 200, goldText("Honor Code", "Work with integrity"), cx + 5.3, 3.3, z0 + .06, 0, examG);
-            plate(3.4, 1.7, 512, 256, (c, w, h) => { c.fillStyle = "#efe6cf"; c.fillRect(0, 0, w, h); c.strokeStyle = "#6a1a2a"; c.lineWidth = 8; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = "#2a1a10"; c.textAlign = "center"; c.font = "700 34px 'Playfair Display',Georgia,serif"; c.fillText("EXAM RULES", w / 2, 56); c.font = "22px Inter,Arial,sans-serif"; ["1 · Take your assigned seat", "2 · Silence phones and notes", "3 · Raise a hand for questions", "4 · Stop when the bell rings"].forEach((t, i) => c.fillText(t, w / 2, 100 + i * 36)); c.font = "700 24px Inter,Arial"; c.fillText("Stay calm and focused", w / 2, 238); }, x1 - .06, 2.6, cz, -Math.PI / 2, examG);
+            plate(3.4, 1.7, 512, 256, (c, w, h) => { c.fillStyle = "#efe6cf"; c.fillRect(0, 0, w, h); c.strokeStyle = "#6a1a2a"; c.lineWidth = 8; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = "#2a1a10"; c.textAlign = "center"; c.font = "700 34px 'Playfair Display',Georgia,serif"; c.fillText("EXAM RULES", w / 2, 56); c.font = "22px Inter,Arial,sans-serif";["1 · Take your assigned seat", "2 · Silence phones and notes", "3 · Raise a hand for questions", "4 · Stop when the bell rings"].forEach((t, i) => c.fillText(t, w / 2, 100 + i * 36)); c.font = "700 24px Inter,Arial"; c.fillText("Stay calm and focused", w / 2, 238); }, x1 - .06, 2.6, cz, -Math.PI / 2, examG);
             /* proctor dais, desk, leather chair, brass lamp, bell, hourglass */
             sb(5.4, .18, 2.8, 0x3a2314, cx, .09, 5.3); sb(5.0, .1, .5, 0x4a2f1d, cx, .05, 7.0);
             const py_ = .18; sb(2.7, .08, 1.05, 0x4a2f1d, cx, py_ + .8, 5.6); sb(2.4, .012, .78, 0x1f4a3a, cx, py_ + .85, 5.6); sb(2.5, .72, .9, 0x3a2314, cx, py_ + .38, 5.6);
@@ -2449,7 +2631,7 @@ const BOOK_TITLES = [
             bellG = new THREE.Group(); bellG.position.set(cx + .85, py_ + .86, 5.5); examG.add(bellG); { cyl(.12, .12, .03, 0x2a1a10, 0, 0, 0, bellG); const bl = new THREE.Mesh(new THREE.LatheGeometry([[.001, .22], [.05, .21], [.1, .17], [.14, .08], [.17, .01], [.001, .01]].map(p => new THREE.Vector2(p[0] * 1, p[1])), 24), mat(0xd8b45a, { metalness: .9, roughness: .25, side: THREE.DoubleSide })); bl.position.y = .02; bellG.add(bl); cyl(.012, .012, .1, 0xd8b45a, 0, .27, 0, bellG, GOLD); }
             { const hg = new THREE.Group(); hg.position.set(cx + .1, py_ + .86, 5.45); examG.add(hg); const gl = { color: 0xdfeaff, transparent: true, opacity: .35, roughness: .05 }; const c1 = new THREE.Mesh(new THREE.ConeGeometry(.07, .12, 16), mat(0xdfeaff, gl)); c1.position.y = .1; hg.add(c1); const c2 = c1.clone(); c2.rotation.x = Math.PI; c2.position.y = .22; hg.add(c2); cyl(.075, .075, .02, 0x6b4630, 0, .03, 0, hg); cyl(.075, .075, .02, 0x6b4630, 0, .29, 0, hg); const sand = new THREE.Mesh(new THREE.ConeGeometry(.05, .08, 12), mat(0xe9bf7c)); sand.position.y = .08; hg.add(sand); }
             for (let k = 0; k < 4; k++)sb(.3 - k * .01, .012, .42, 0xf5f2ea, cx - .3 + k * .01, py_ + .86 + k * .012, 5.65).rotation.y = k * .12;
-            { const g = new THREE.Group(); g.position.set(cx, 0, 4.55); g.rotation.y = Math.PI; examG.add(g); fbox(.7, .14, .66, 0x4a2316, 0, .52 + py_, 0, g, .06); fbox(.7, 1.0, .14, 0x4a2316, 0, 1.05 + py_, .3, g, .08); tuft(g, -.2, 1.05 + py_, .225, 3, 3, .2, .2); [-.38, .38].forEach(s => fbox(.1, .3, .6, 0x4a2316, s, .72 + py_, 0, g, .04)); cyl(.04, .04, .4, 0x2a1a10, 0, .25 + py_, 0, g); }
+            { const g = new THREE.Group(); g.position.set(cx, 0, 4.55); g.rotation.y = Math.PI; examG.add(g); fbox(.7, .14, .66, 0x4a2316, 0, .52 + py_, 0, g, .06); fbox(.7, 1.0, .14, 0x4a2316, 0, 1.05 + py_, .3, g, .08); tuft(g, -.2, 1.05 + py_, .225, 3, 3, .2, .2);[-.38, .38].forEach(s => fbox(.1, .3, .6, 0x4a2316, s, .72 + py_, 0, g, .04)); cyl(.04, .04, .4, 0x2a1a10, 0, .25 + py_, 0, g); }
             /* student desks + chairs (instanced geometry, individual seat cushions) */
             const GG0 = new THREE.Group(), cols = [-8.2, 0, 8.2], offs = [-.95, .95], rows = [7.2, 9.8, 12.4, 15.0, 17.6], dk = [];
             cols.forEach(gc => offs.forEach(o => rows.forEach(rz => dk.push([cx + gc + o, rz]))));
@@ -2536,7 +2718,7 @@ const BOOK_TITLES = [
         function buildShelf() {
             const g = new THREE.Group(); g.position.set(-11.35, 0, 13.6); g.rotation.y = Math.PI / 2; scene.add(g);
             const S = (w, h, d, c, x, y, z, o) => sb(w, h, d, c, x, y, z, g, o);
-            S(1.76, 2.1, .04, 0x24170f, 0, 1.05, -.17); [-.88, .88].forEach(x => S(.07, 2.12, .38, 0x5a3a24, x, 1.06, 0)); [.1, .8, 1.5].forEach(y => S(1.76, .05, .38, 0x6b4630, 0, y, 0)); S(1.9, .08, .44, 0x4a2f1d, 0, 2.14, 0); S(1.82, .1, .4, 0x2a1a10, 0, .03, 0); S(1.7, .03, .03, 0xc9a24a, 0, 1.86, .19, GOLD);
+            S(1.76, 2.1, .04, 0x24170f, 0, 1.05, -.17);[-.88, .88].forEach(x => S(.07, 2.12, .38, 0x5a3a24, x, 1.06, 0));[.1, .8, 1.5].forEach(y => S(1.76, .05, .38, 0x6b4630, 0, y, 0)); S(1.9, .08, .44, 0x4a2f1d, 0, 2.14, 0); S(1.82, .1, .4, 0x2a1a10, 0, .03, 0); S(1.7, .03, .03, 0xc9a24a, 0, 1.86, .19, GOLD);
             plate(1.4, .3, 512, 110, (c, w, h) => { c.fillStyle = "#1c3a30"; c.fillRect(0, 0, w, h); c.strokeStyle = "#d8b45a"; c.lineWidth = 4; c.strokeRect(5, 5, w - 10, h - 10); c.fillStyle = "#f3d98e"; c.textAlign = "center"; c.font = "700 36px Tahoma,Arial,sans-serif"; c.fillText("My Books", w / 2, 70); }, 0, 2.38, .1, 0, g);
             for (let r = 0; r < 2; r++)for (let k = 0; k < 6; k++) {
                 const x = -.675 + k * .27, y = (r ? .825 : .125) + .27, i = r * 6 + k;
@@ -2566,7 +2748,8 @@ const BOOK_TITLES = [
         }
         function renderBookList() {
             const L = $("bookList"); if (!L) return; L.innerHTML = "";
-            myBooks.forEach((b, i) => { if (!b) return; const r = document.createElement("div"); r.className = "brow"; const f = bookFiles.get(i);
+            myBooks.forEach((b, i) => {
+                if (!b) return; const r = document.createElement("div"); r.className = "brow"; const f = bookFiles.get(i);
                 r.innerHTML = `<i style="background:hsl(${b.hue},45%,40%)"></i><span></span><button data-a="o">${f ? "Open" : "Restoring…"}</button><button data-a="x">✕</button>`; r.querySelector("span").textContent = b.title;
                 r.querySelector("[data-a=o]").disabled = !f; r.querySelector("[data-a=o]").onclick = () => openBook(i);
                 r.querySelector("[data-a=x]").onclick = async () => {
@@ -2602,10 +2785,14 @@ const BOOK_TITLES = [
         document.querySelectorAll("#examPre button").forEach(b => b.onclick = () => $("examMin").value = b.dataset.m);
         function ringBell() {
             const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-            try { examAC = examAC || new AC(); const a = examAC; a.resume?.(); const t0 = a.currentTime + .05, out = a.createGain(); out.gain.value = .5; out.connect(a.destination);
-                for (let k = 0; k < 3; k++) { const s = t0 + k * 1.8, g = a.createGain(); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(1, s + .02); g.gain.setValueAtTime(1, s + 1.2); g.gain.exponentialRampToValueAtTime(.001, s + 1.7); g.connect(out);
+            try {
+                examAC = examAC || new AC(); const a = examAC; a.resume?.(); const t0 = a.currentTime + .05, out = a.createGain(); out.gain.value = .5; out.connect(a.destination);
+                for (let k = 0; k < 3; k++) {
+                    const s = t0 + k * 1.8, g = a.createGain(); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(1, s + .02); g.gain.setValueAtTime(1, s + 1.2); g.gain.exponentialRampToValueAtTime(.001, s + 1.7); g.connect(out);
                     const am = a.createGain(); am.gain.value = .5; const lfo = a.createOscillator(); lfo.frequency.value = 24; const lg = a.createGain(); lg.gain.value = .5; lfo.connect(lg); lg.connect(am.gain); am.connect(g);
-                    [1245, 1760, 2489, 3322].forEach((f, i) => { const o = a.createOscillator(); o.type = i ? "sine" : "triangle"; o.frequency.value = f; const og = a.createGain(); og.gain.value = .35 / (i + 1); o.connect(og); og.connect(am); o.start(s); o.stop(s + 1.8); }); lfo.start(s); lfo.stop(s + 1.8); } } catch { }
+                    [1245, 1760, 2489, 3322].forEach((f, i) => { const o = a.createOscillator(); o.type = i ? "sine" : "triangle"; o.frequency.value = f; const og = a.createGain(); og.gain.value = .35 / (i + 1); o.connect(og); og.connect(am); o.start(s); o.stop(s + 1.8); }); lfo.start(s); lfo.stop(s + 1.8);
+                }
+            } catch { }
         }
         $("examStart").onclick = () => {
             const m = Math.min(600, Math.max(1, Math.floor(+$("examMin").value || 0))); if (!m) return;
@@ -2650,7 +2837,7 @@ const BOOK_TITLES = [
             document.body.appendChild(v); return v;
         }
         function makeMedia() { const v = makeVid(); const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace; return { v, tex, stream: null }; }
-const SKIN_BUMP = ctex(cvs(512, 512, c => {
+        const SKIN_BUMP = ctex(cvs(512, 512, c => {
             c.fillStyle = "#808080"; c.fillRect(0, 0, 512, 512);
             for (let i = 0; i < 9000; i++) { const v = 100 + Math.random() * 56; c.fillStyle = `rgba(${v},${v},${v},.55)`; c.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 1.5, 1 + Math.random() * 1.5); }
             for (let i = 0; i < 900; i++) { c.fillStyle = "rgba(60,60,60,.5)"; c.beginPath(); c.arc(Math.random() * 512, Math.random() * 512, .7 + Math.random() * .9, 0, 7); c.fill(); }
@@ -2679,8 +2866,8 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
             const pleat = ctex(cvs(32, 32, c => { const gr = c.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, "#222"); gr.addColorStop(.5, "#ddd"); gr.addColorStop(1, "#222"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }), 18, 1);
             const plaid = ctex(cvs(128, 128, c => {
                 c.fillStyle = "#" + pantC.getHexString(); c.fillRect(0, 0, 128, 128);
-                c.fillStyle = "rgba(255,255,255,.28)"; [20, 84].forEach(p => { c.fillRect(p, 0, 6, 128); c.fillRect(0, p, 128, 6); });
-                c.fillStyle = "rgba(0,0,0,.28)"; [48, 112].forEach(p => { c.fillRect(p, 0, 14, 128); c.fillRect(0, p, 128, 14); });
+                c.fillStyle = "rgba(255,255,255,.28)";[20, 84].forEach(p => { c.fillRect(p, 0, 6, 128); c.fillRect(0, p, 128, 6); });
+                c.fillStyle = "rgba(0,0,0,.28)";[48, 112].forEach(p => { c.fillRect(p, 0, 14, 128); c.fillRect(0, p, 128, 14); });
                 c.fillStyle = "rgba(230,196,106,.55)"; c.fillRect(60, 0, 2, 128); c.fillRect(0, 60, 128, 2);
             }), 7, 2);
             const hairTex = ctex(cvs(256, 256, c => {
@@ -2752,7 +2939,7 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
                 c.fillStyle = lipL; c.beginPath(); c.moveTo(cx - 36, 654); c.quadraticCurveTo(cx, 667, cx + 36, 654); c.quadraticCurveTo(cx + 20, 693, cx, 694); c.quadraticCurveTo(cx - 20, 693, cx - 36, 654); c.fill();
                 c.fillStyle = "rgba(255,255,255,.4)"; c.beginPath(); c.ellipse(cx - 3, 678, 12, 3.6, 0, 0, 7); c.fill();
                 c.strokeStyle = "#8a4a48"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(cx - 38, 652); c.quadraticCurveTo(cx, 668, cx + 38, 652); c.stroke();
-                c.fillStyle = "rgba(150,90,80,.3)"; [-1, 1].forEach(s => { c.beginPath(); c.arc(cx + s * 42, 651, 3, 0, 7); c.fill(); });
+                c.fillStyle = "rgba(150,90,80,.3)";[-1, 1].forEach(s => { c.beginPath(); c.arc(cx + s * 42, 651, 3, 0, 7); c.fill(); });
                 /* tiny skin highlights and delicate lower-lash accents */
                 [-1, 1].forEach(s => {
                     const ex = cx + s * 72;
@@ -3097,80 +3284,202 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
         }
         requestAnimationFrame(frame);
 
-        /* ---- peer data (position / seat) ---- */
-        function myState() { return { t: "p", x: px, z: pz, ry: yaw, seat: mySeat, y: py, g: myGender }; }
-        function sendState(c) { try { if (c?.open) c.send(myState()); } catch { } }
-        function broadcastState() { dataConns.forEach(sendState); }
-        setInterval(() => { if (joined) broadcastState(); }, 200);
+        /* ================= POSITION (sent through the socket, only when needed) ================= */
+        let lastPos = { x: 1e9, z: 1e9, ry: 0, seat: -2, y: 0, g: "", at: 0 };
+        function broadcastState(force) {
+            if (!joined || !socket?.connected) return;
+            const now = Date.now(), s = { x: px, z: pz, ry: yaw, seat: mySeat, y: py, g: myGender };
+            const moved = Math.abs(s.x - lastPos.x) > .03 || Math.abs(s.z - lastPos.z) > .03 || Math.abs(s.y - lastPos.y) > .03 ||
+                Math.abs(s.ry - lastPos.ry) > .04 || s.seat !== lastPos.seat || s.g !== lastPos.g;
+            if (!force && !moved && now - lastPos.at < 3000) return;      /* idle → one tiny keep-alive every 3 s */
+            lastPos = { ...s, at: now };
+            socket.sendPos({ x: +s.x.toFixed(2), z: +s.z.toFixed(2), ry: +s.ry.toFixed(2), seat: s.seat, y: +s.y.toFixed(2), g: s.g });
+        }
+        BG.interval(() => broadcastState(false), 250);
         function onState(id, d) {
             if (![d.x, d.z, d.ry, d.seat].every(Number.isFinite)) return;
             remoteState.set(id, { x: d.x, z: d.z, ry: d.ry, seat: Math.floor(d.seat), y: Number.isFinite(d.y) ? d.y : 0, g: d.g === "f" ? "f" : "m", at: Date.now() });
         }
-        function setupData(c) {
-            const id = c.peer;
-            c.on("open", () => { dataConns.set(id, c); sendState(c); if (REC.timer) setTimeout(recoveryTick, 0); });
-            c.on("data", d => { if (d?.t === "p") onState(id, d); else if (d?.t === "rq") answerRecovery(c, d); else if (d?.t === "rs") onRecoveryReply(id, d); });
-            const gone = () => { if (dataConns.get(id) === c) dataConns.delete(id); };
-            c.on("close", gone); c.on("error", gone);
+
+        /* ================= VIDEO OVER THE SOCKET =================
+           Camera / screen are recorded in short, self-contained segments (≈2 s each, every segment starts with a key-frame),
+           optionally AES-GCM encrypted, split into ≤30 KB packets and published through the same WebSocket connection.
+           Receivers re-assemble the segments, play them one after another and paint them on a canvas whose
+           captureStream() is handed to the 3D scene exactly like the old WebRTC stream.
+           Bandwidth savers:
+             • nobody watching  → nothing is recorded or sent (viewers announce what they watch in their heartbeat)
+             • viewer tab hidden / not in the 3D room → viewer unsubscribes from the video topics
+             • small resolution + low fps + low bitrate, adaptive bitrate when the uplink is congested              */
+        const SEG_MS = 2000, HDR = 11, CHUNK = 30000;
+        const CFG = [{ w: 320, h: 240, fps: 8, bps: 55000 }, { w: 960, h: 540, fps: 4, bps: 150000 }];   /* 0 = camera, 1 = screen */
+        const REC_MIME = (() => {
+            if (!window.MediaRecorder) return "";
+            return ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4;codecs=avc1.42E01E", "video/mp4"].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || "";
+        })();
+        let vKey = null, segCounter = (Date.now() % 1000000) >>> 0;
+        async function getVKey() {
+            if (vKey !== null) return vKey;
+            try {
+                if (!crypto?.subtle) throw 0;
+                const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(APP_NS + "|" + ROOM + "|video|v1"));
+                vKey = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+            } catch { vKey = false; }
+            return vKey;
         }
-        function connectData(id) {
-            if (!peer || !peer.open || dataConns.get(id)?.open) return;
-            if (Date.now() - (dataTry.get(id) || 0) < 6000) return;
-            dataTry.set(id, Date.now());
-            try { setupData(peer.connect(id)); } catch { }
+        async function seal(u8) {
+            const k = await getVKey(); if (!k) return [0, u8];
+            const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, u8));
+            const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return [1, out];
+        }
+        async function unseal(u8, enc) {
+            if (!enc) return u8;
+            const k = await getVKey(); if (!k) throw new Error("no key");
+            return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u8.subarray(0, 12) }, k, u8.subarray(12)));
         }
 
-        /* ================= WEBRTC ================= */
-        function capSender(call, bitrate, fps) {
-            [600, 2000, 5000].forEach(d => setTimeout(async () => {
-                try {
-                    for (const s of call.peerConnection?.getSenders() || []) {
-                        if (s.track?.kind !== "video") continue;
-                        const p = s.getParameters(); if (!p.encodings?.length) continue;
-                        p.encodings[0].maxBitrate = bitrate; p.encodings[0].maxFramerate = fps; await s.setParameters(p);
-                    }
-                } catch { }
-            }, d));
+        /* ---------- sender ---------- */
+        const uplinks = [null, null];
+        async function sendSegment(up, blob) {
+            if (up.stopped || blob.size < 500 || !socket?.connected) return;
+            if (socket.congested()) { up.q = Math.max(.35, up.q * .7); up.good = 0; return; }       /* uplink is slow → skip this segment, lower the bitrate */
+            if (++up.good >= 4) { up.q = Math.min(1, up.q * 1.15); up.good = 0; }
+            const [enc, data] = await seal(new Uint8Array(await blob.arrayBuffer()));
+            const seg = (segCounter = (segCounter + 1) >>> 0), total = Math.ceil(data.length / CHUNK);
+            for (let i = 0; i < total; i++) {
+                const part = data.subarray(i * CHUNK, (i + 1) * CHUNK), pkt = new Uint8Array(HDR + part.length), dv = new DataView(pkt.buffer);
+                pkt[0] = up.kind; dv.setUint32(1, seg); dv.setUint16(5, i); dv.setUint16(7, total); pkt[9] = REC_MIME.includes("mp4") ? 1 : 0; pkt[10] = enc;
+                pkt.set(part, HDR); socket.sendVideo(pkt);
+            }
         }
-        function callOut(map, id, stream, type) {
-            if (!peer || peer.destroyed || peer.disconnected || !peer.open || !stream || !id || id === myId) return;
-            const ex = map.get(id);
-            if (ex && (ex.open || Date.now() - ex._t < 15000)) return;
-            try { ex?.close(); } catch { }
+        function startUplink(kind, stream) {
+            stopUplink(kind);
+            const track = stream?.getVideoTracks()[0]; if (!track) return;
+            if (!REC_MIME) { setStatus("This browser cannot record video (MediaRecorder) — other members will not see your stream.", true); return; }
+            const cfg = CFG[kind], vid = makeVid(), cv = document.createElement("canvas"), ctx = cv.getContext("2d", { alpha: false });
+            const up = { kind, stopped: false, q: 1, good: 0, rec: null, timer: 0, tick: 0, vid, cv, out: null, active: false };
+            vid.srcObject = new MediaStream([track]); vid.play().catch(() => { });
+            const draw = () => {
+                if (!vid.videoWidth) return;
+                if (!up.out) {                                                     /* fixed output size, decided by the first frame */
+                    const ar = vid.videoWidth / vid.videoHeight; let w = cfg.w, h = Math.round(w / ar); if (h > cfg.h) { h = cfg.h; w = Math.round(h * ar); }
+                    cv.width = Math.max(64, w & ~1); cv.height = Math.max(64, h & ~1); up.out = cv.captureStream();
+                }
+                ctx.drawImage(vid, 0, 0, cv.width, cv.height);
+            };
+            up.tick = BG.interval(() => { if (up.active && !up.stopped) draw(); }, 1000 / cfg.fps);
+            const cycle = () => {
+                if (up.stopped) return;
+                const watched = socket?.connected && socket.watchers() > 0 && track.readyState === "live";
+                if (!watched) { up.active = false; up.timer = BG.timeout(cycle, 1000); return; }   /* nobody is watching → record nothing */
+                up.active = true; draw();
+                if (!up.out) { up.timer = BG.timeout(cycle, 300); return; }
+                const parts = []; let rec;
+                try { rec = new MediaRecorder(up.out, { mimeType: REC_MIME, videoBitsPerSecond: Math.round(cfg.bps * up.q) }); }
+                catch (e) { console.warn("MediaRecorder failed", e); up.timer = BG.timeout(cycle, 3000); return; }
+                rec.ondataavailable = e => { if (e.data?.size) parts.push(e.data); };
+                rec.onstop = () => { const blob = new Blob(parts, { type: REC_MIME }); sendSegment(up, blob).catch(() => { }); cycle(); };
+                rec.onerror = () => { try { rec.stop(); } catch { } };
+                up.rec = rec; rec.start();
+                up.timer = BG.timeout(() => { try { if (rec.state === "recording") rec.stop(); } catch { cycle(); } }, SEG_MS);
+            };
+            uplinks[kind] = up; cycle();
+        }
+        function stopUplink(kind) {
+            const up = uplinks[kind]; if (!up) return; uplinks[kind] = null; up.stopped = true;
+            BG.clear(up.timer); BG.clear(up.tick);
+            try { if (up.rec) { up.rec.onstop = null; if (up.rec.state !== "inactive") up.rec.stop(); } } catch { }
+            try { up.out?.getTracks().forEach(t => t.stop()); } catch { }
+            try { up.vid.srcObject = null; up.vid.remove(); } catch { }
+        }
+
+        /* ---------- receiver ---------- */
+        const setRemote = (id, kind, s) => (kind ? remoteScr : remoteCam).set(id, s);
+        const delRemote = (id, kind, s) => { const m = kind ? remoteScr : remoteCam; if (!s || m.get(id) === s) m.delete(id); };
+        class Rx {
+            constructor(id, kind) {
+                this.id = id; this.kind = kind; this.q = []; this.busy = false; this.dead = false; this.gen = 0; this.last = Date.now(); this.shown = false; this.url = null;
+                this.cv = document.createElement("canvas"); this.cv.width = 320; this.cv.height = 240;
+                this.ctx = this.cv.getContext("2d", { alpha: false }); this.ctx.fillStyle = "#000"; this.ctx.fillRect(0, 0, 320, 240);
+                this.stream = this.cv.captureStream(); this.v = makeVid(); this.v.muted = true;
+                this.v.onended = () => this.next(); this.v.onerror = () => this.next();
+            }
+            push(blob) {
+                this.last = Date.now(); this.q.push(blob);
+                if (this.q.length > 3) this.q.splice(0, this.q.length - 3);           /* never let the delay grow: drop the oldest segments */
+                if (!this.busy) this.next();
+            }
+            next() {
+                if (this.dead) return;
+                if (this.url) { URL.revokeObjectURL(this.url); this.url = null; }
+                const b = this.q.shift(); if (!b) { this.busy = false; return; }
+                this.busy = true; this.url = URL.createObjectURL(b);
+                const v = this.v; v.src = this.url;
+                v.play().then(() => { v.playbackRate = this.q.length >= 2 ? 1.5 : this.q.length ? 1.15 : 1; this.loop(); }).catch(() => this.next());
+            }
+            loop() {
+                const g = ++this.gen, v = this.v;
+                const step = () => {
+                    if (this.dead || g !== this.gen) return;
+                    this.paint();
+                    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(step); else this.tm = setTimeout(step, 110);
+                };
+                step();
+            }
+            paint() {
+                const v = this.v; if (!v.videoWidth) return;
+                if (this.cv.width !== v.videoWidth || this.cv.height !== v.videoHeight) { this.cv.width = v.videoWidth; this.cv.height = v.videoHeight; }
+                this.ctx.drawImage(v, 0, 0);
+                if (!this.shown) { this.shown = true; setRemote(this.id, this.kind, this.stream); }
+            }
+            close() {
+                this.dead = true; this.gen++; clearTimeout(this.tm);
+                try { this.v.pause(); this.v.removeAttribute("src"); this.v.load(); this.v.remove(); } catch { }
+                if (this.url) URL.revokeObjectURL(this.url);
+                delRemote(this.id, this.kind, this.stream);
+                try { this.stream.getTracks().forEach(t => t.stop()); } catch { }
+            }
+        }
+        const rxMap = new Map(), reasm = new Map();
+        function getRx(id, kind) { const k = id + ":" + kind; let r = rxMap.get(k); if (!r) { r = new Rx(id, kind); rxMap.set(k, r); } return r; }
+        function dropRx(id, kind) { const k = id + ":" + kind, r = rxMap.get(k); if (r) { r.close(); rxMap.delete(k); } }
+        async function finishSeg(e) {
             try {
-                const c = peer.call(id, stream, { metadata: { mediaType: type } }); if (!c) return;
-                c._t = Date.now(); map.set(id, c); capSender(c, type === "screen" ? SCREEN_BITRATE : VIDEO.maxBitrate, type === "screen" ? SCREEN_FPS : VIDEO.fps);
-                const drop = () => { if (map.get(id) === c) map.delete(id); };
-                c.on("close", drop); c.on("error", drop);
-            } catch (e) { console.warn("call failed", e); }
+                let n = 0; for (const p of e.parts) n += p.length;
+                const all = new Uint8Array(n); let o = 0; for (const p of e.parts) { all.set(p, o); o += p.length; }
+                const data = await unseal(all, e.enc);
+                if (!findMemberByPeer(e.id)) return;
+                getRx(e.id, e.kind).push(new Blob([data], { type: e.mp4 ? "video/mp4" : "video/webm" }));
+            } catch { /* corrupt / foreign packet → ignore */ }
         }
-        function handleIncoming(call) {
-            const id = call.peer, screen = call.metadata?.mediaType === "screen";
-            const inMap = screen ? scrIn : camIn, streams = screen ? remoteScr : remoteCam;
-            const old = inMap.get(id); if (old && old !== call) { try { old.close(); } catch { } }
-            try { call.answer(); } catch { return; }
-            inMap.set(id, call);
-            call.on("stream", s => { if (inMap.get(id) === call) streams.set(id, s); });
-            const gone = () => { if (inMap.get(id) === call) { inMap.delete(id); streams.delete(id); } };
-            call.on("close", gone); call.on("error", gone);
+        function onVideoPacket(id, buf) {
+            if (!buf || buf.length <= HDR || buf[0] > 1) return;
+            const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), kind = buf[0];
+            const seg = dv.getUint32(1), idx = dv.getUint16(5), total = dv.getUint16(7);
+            if (!total || idx >= total || total > 400) return;
+            const key = id + ":" + kind + ":" + seg; let e = reasm.get(key);
+            if (!e) { e = { id, kind, seg, parts: new Array(total), got: 0, total, mp4: buf[9] === 1, enc: buf[10] === 1, t: Date.now() }; reasm.set(key, e); }
+            if (e.parts[idx]) return;
+            e.parts[idx] = Uint8Array.prototype.slice.call(buf, HDR); e.got++;
+            if (e.got === e.total) { reasm.delete(key); finishSeg(e); }
         }
-        function closeAll(map) { map.forEach(c => { try { c.close(); } catch { } }); map.clear(); }
+        BG.interval(() => { const now = Date.now(); reasm.forEach((e, k) => { if (now - e.t > 9000) reasm.delete(k); }); }, 5000);
+
         function removePeer(id) {
-            [camOut, scrOut, camIn, scrIn].forEach(m => { try { m.get(id)?.close(); } catch { } m.delete(id); });
+            dropRx(id, 0); dropRx(id, 1);
             remoteCam.delete(id); remoteScr.delete(id); remoteState.delete(id);
-            try { dataConns.get(id)?.close(); } catch { } dataConns.delete(id);
         }
-        function ensureConnections() {
-            if (!peer || peer.destroyed) return;
-            if (peer.disconnected) { try { peer.reconnect(); } catch { } return; }
-            remoteMembers.forEach(m => {
-                const id = m.peerId; if (!id) return;
-                if (myId < id) connectData(id);
-                if (isCamOn && liveStream(shareStream)) callOut(camOut, id, shareStream, "camera");
-                if (isScreenSharing && liveStream(screenStream)) callOut(scrOut, id, screenStream, "screen");
-            });
+        /* decide which video topics we need right now */
+        function ensureStreams() {
+            if (!socket?.connected) return;
+            const want = new Set();
+            if (joined && view === "room" && !document.hidden) remoteMembers.forEach(m => { if (m.peerId && (m.camOn || m.scrOn)) want.add(m.peerId); });
+            socket.watch([...want]);
+            remoteMembers.forEach(m => { const id = m.peerId; if (!id) return; if (!m.camOn) dropRx(id, 0); if (!m.scrOn) dropRx(id, 1); });
+            const now = Date.now();
+            [...rxMap.values()].forEach(r => { if (now - r.last > 14000) dropRx(r.id, r.kind); });   /* sender vanished → free the monitor */
         }
-        setInterval(ensureConnections, 3000);
+        BG.interval(ensureStreams, 1500);
+        document.addEventListener("visibilitychange", ensureStreams);
 
         /* ================= CAMERA / SCREEN (mutually exclusive) ================= */
         function updateButtons() {
@@ -3186,18 +3495,19 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
                     shareStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: VIDEO.width }, height: { ideal: VIDEO.height }, frameRate: { ideal: VIDEO.fps, max: VIDEO.fps }, facingMode: "user" } });
                     shareStream.getVideoTracks()[0].addEventListener("ended", () => { if (isCamOn) stopCamera(); }, { once: true });
                 }
-                isCamOn = true; updateButtons(); updateCamStatus(); ensureConnections(); setStatus("Camera sharing started. Screen sharing is disabled while the camera is on.");
+                isCamOn = true; updateButtons(); updateCamStatus(); startUplink(0, shareStream); ensureStreams(); setStatus("Camera sharing started. Screen sharing is disabled while the camera is on.");
             } catch (e) {
                 console.error(e); isCamOn = false; shareStream?.getTracks().forEach(t => t.stop()); shareStream = null; updateButtons();
                 setStatus(e.message || "Could not start camera.", true);
             } finally { $("camBtn").disabled = false; }
         }
         async function stopCamera() {
-            isCamOn = false; closeAll(camOut);
+            isCamOn = false; stopUplink(0);
             if (!isStudying) { shareStream?.getTracks().forEach(t => t.stop()); shareStream = null; }
             else { shareStream?.getTracks().forEach(t => t.stop()); shareStream = null; }
             updateButtons(); updateCamStatus(); setStatus("Camera sharing stopped.");
         }
+        function updateScrStatus() { if (socket?.connected) socket.emit("scr-status", { on: isScreenSharing }); }
         function updateCamStatus() { if (socket?.connected) socket.emit("cam-status", { camOn: isCamOn }); }
         $("camBtn").addEventListener("click", () => isCamOn ? stopCamera() : startCamera());
 
@@ -3209,7 +3519,7 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
             try {
                 screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 12, max: 15 } }, audio: false });
                 const t = screenStream.getVideoTracks()[0]; if (!t) throw new Error("No screen track.");
-                isScreenSharing = true; updateButtons(); ensureConnections();
+                isScreenSharing = true; updateButtons(); startUplink(1, screenStream); updateScrStatus();
                 t.addEventListener("ended", stopScreenSharing, { once: true });
                 setStatus("Your screen is shown on your monitor. Camera is disabled while sharing.");
             } catch (e) {
@@ -3219,7 +3529,7 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
         }
         function stopScreenSharing() {
             screenStream?.getTracks().forEach(t => { try { t.stop(); } catch { } });
-            screenStream = null; isScreenSharing = false; closeAll(scrOut); updateButtons(); setStatus("Screen sharing stopped.");
+            screenStream = null; isScreenSharing = false; stopUplink(1); updateScrStatus(); updateButtons(); setStatus("Screen sharing stopped.");
         }
         $("screenBtn").addEventListener("click", () => isScreenSharing ? stopScreenSharing() : startScreenSharing());
 
@@ -3229,16 +3539,19 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
             const key = m.userId || m.peerId, prev = remoteMembers.get(key) || {};
             if (prev.peerId && prev.peerId !== m.peerId) removePeer(prev.peerId);
             remoteMembers.set(key, { ...prev, ...m, userId: key });
-            setTimeout(ensureConnections, 400);
+            setTimeout(ensureStreams, 400);
         }
         /* ============================================================
-           SERVERLESS ROOM CHANNEL  (replaces Socket.IO + Node server)
-           Uses a public MQTT broker over secure WebSocket as a message bus.
-           Exposes the same tiny API the app already used:
-           socket.on / socket.emit / socket.connected / socket.disconnect
+           SERVERLESS ROOM CHANNEL — everything goes through ONE WebSocket (TCP / wss :443)
+           MQTT is used purely as a message bus. No WebRTC, no UDP, no STUN/TURN, no PeerJS cloud.
+           Topics:  <base>/m  membership + reactions + profile     <base>/p  positions
+                    <base>/v/<id>  video segments of member <id>    <base>/d/<id>  direct messages to <id>
+           Tip: for the best stability run ONE private broker of your own (e.g. EMQX / Mosquitto behind
+           wss://your-domain:443/mqtt) and put it first (or alone) in MQTT_BROKERS.
            ============================================================ */
         const APP_NS = "focushall-cswfr-k7q2x9";   // <-- change to any private random string
-        const MQTT_BROKERS = [
+        const MQTT_BROKERS = window.FH_BROKERS || [
+            "wss://mqtt.eclipseprojects.io:443/mqtt",   /* port 443 passes through almost every mobile operator */
             "wss://broker.emqx.io:8084/mqtt",
             "wss://broker.hivemq.com:8884/mqtt",
             "wss://test.mosquitto.org:8081"
@@ -3249,51 +3562,72 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
         const validUid = v => typeof v === "string" && /^[a-f0-9]{64}$/i.test(v);
 
         function createRoomSocket(room) {
-            const topic = `${APP_NS}/${String(room).replace(/[^a-zA-Z0-9_-]/g, "")}/m`;
+            const base = `${APP_NS}/${String(room).replace(/[^a-zA-Z0-9_-]/g, "")}`;
             const cid = "fh" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
-            const handlers = {}, members = new Map(), rate = new Map();
-            let client = null, brokerIdx = 0, hbTimer = null, sweepTimer = null, retryTimer = null, closed = false, everConnected = false;
-            let me = null;   // { peerId, userId, name, camOn, studying }
+            const TM = base + "/m", TP = base + "/p", TD = `${base}/d/${cid}`, TVo = `${base}/v/${cid}`, TV = id => `${base}/v/${id}`;
+            const handlers = {}, members = new Map(), rate = new Map(), vsubs = new Set();
+            let client = null, brokerIdx = 0, hbTimer = 0, sweepTimer = 0, probeTimer = 0, retryTimer = null, closed = false, pendingPub = 0, me = null, watchList = [];
 
             const sock = {
-                connected: false,
+                id: cid, connected: false,
                 on(ev, fn) { (handlers[ev] = handlers[ev] || []).push(fn); return sock; },
                 emit(ev, p = {}) { local(ev, p); },
                 disconnect() {
-                    closed = true; clearInterval(hbTimer); clearInterval(sweepTimer); clearTimeout(retryTimer);
-                    try { if (client?.connected) pub({ k: "bye" }); } catch { }
+                    closed = true; BG.clear(hbTimer); BG.clear(sweepTimer); BG.clear(probeTimer); clearTimeout(retryTimer);
+                    try { if (client?.connected) pub({ k: "bye" }, 1); } catch { }
                     try { client?.end(true); } catch { }
                     sock.connected = false;
+                },
+                sendPos(d) { raw(TP, JSON.stringify({ id: cid, ...d }), 0); },
+                direct(to, obj) { if (typeof to === "string") raw(`${base}/d/${to}`, JSON.stringify({ id: cid, ...obj }), 1); },
+                sendVideo(u8) { return raw(TVo, u8, 0); },
+                congested() {
+                    let ba = 0; try { const s = client?.stream; ba = (s?.socket || s?._socket || s)?.bufferedAmount || 0; } catch { }
+                    return pendingPub > 6 || ba > 400000;
+                },
+                watchers() { const now = Date.now(); let n = 0; members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid)) n++; }); return n; },
+                watch(ids) {
+                    const want = new Set(ids.filter(x => typeof x === "string" && x !== cid && /^[a-z0-9]+$/i.test(x))); let changed = false;
+                    for (const id of want) if (!vsubs.has(id)) { vsubs.add(id); try { if (client?.connected) client.subscribe(TV(id), { qos: 0 }); } catch { } changed = true; }
+                    for (const id of [...vsubs]) if (!want.has(id)) { vsubs.delete(id); try { if (client?.connected) client.unsubscribe(TV(id)); } catch { } changed = true; }
+                    if (changed) { watchList = [...want].slice(0, 40); if (me) hello(false); }
                 }
             };
             const fire = (ev, p) => (handlers[ev] || []).forEach(fn => { try { fn(p); } catch (e) { console.error(e); } });
-            const pub = obj => { try { if (client?.connected) client.publish(topic, JSON.stringify({ id: cid, ...obj }), { qos: 0 }); } catch { } };
-            const view = (sid, m) => ({ socketId: sid, peerId: m.peerId, userId: m.userId, name: m.name, camOn: m.camOn, studying: m.studying });
+            function raw(topic, payload, qos) {
+                const c = client; if (!c?.connected) return false;
+                pendingPub++;
+                try { c.publish(topic, payload, { qos }, () => { pendingPub = Math.max(0, pendingPub - 1); }); return true; }
+                catch { pendingPub = Math.max(0, pendingPub - 1); return false; }
+            }
+            const pub = (obj, qos = 0) => raw(TM, JSON.stringify({ id: cid, ...obj }), qos);
+            const view = (sid, m) => ({ socketId: sid, peerId: m.peerId, userId: m.userId, name: m.name, camOn: m.camOn, scrOn: m.scrOn, studying: m.studying });
             const list = () => { const a = []; if (me) a.push(view(cid, me)); members.forEach((m, sid) => a.push(view(sid, m))); return a; };
             const sendList = () => fire("member-list", list());
-            const hello = reply => pub({ k: "hi", r: reply ? 1 : 0, peerId: me.peerId, userId: me.userId, name: me.name, camOn: me.camOn, studying: me.studying });
+            const hello = reply => pub({ k: "hi", r: reply ? 1 : 0, peerId: me.peerId, userId: me.userId, name: me.name, camOn: me.camOn, sc: me.scrOn, studying: me.studying, w: watchList });
 
-            /* ---- things this client sends (was: socket.emit to the server) ---- */
+            /* ---- things this client sends ---- */
             function local(ev, p) {
                 if (ev === "join") {
                     if (me) return;
                     const peerId = cleanTxt(p.peerId, 100), name = cleanTxt(p.name, 30) || "User";
                     if (!peerId || !validUid(p.userId)) { fire("join-error", { message: "Invalid peer ID or user ID." }); return; }
-                    me = { peerId, userId: p.userId, name, camOn: false, studying: false };
-                    hello(false); pub({ k: "spr" }); fire("others", list().filter(x => x.socketId !== cid)); sendList();
+                    me = { peerId, userId: p.userId, name, camOn: false, scrOn: false, studying: false };
+                    hello(false); pub({ k: "spr" }, 1); fire("others", list().filter(x => x.socketId !== cid)); sendList();
                 } else if (!me) { return; }
                 else if (ev === "cam-status") { me.camOn = p.camOn === true; hello(false); }
+                else if (ev === "scr-status") { me.scrOn = p.on === true; hello(false); }
                 else if (ev === "study-status") { me.studying = p.studying === true; hello(false); }
                 else if (ev === "room-reaction") {
                     const message = cleanTxt(p.message, 20); if (!ALLOWED_REACTIONS.has(message)) return;
-                    pub({ k: "react", message, name: me.name, userId: me.userId });
+                    pub({ k: "react", message, name: me.name, userId: me.userId }, 1);
                 }
-                else if (ev === "study-profile-request") pub({ k: "spr" });
+                else if (ev === "study-profile-request") pub({ k: "spr" }, 1);
                 else if (ev === "study-profile") {
                     const data = p.data; if (!data || typeof data !== "object" || Array.isArray(data)) return;
                     let s; try { s = JSON.stringify(data); } catch { return; }
                     if (!s || s.length > MAX_PROFILE_BYTES) return;
-                    pub({ k: "sp", userId: me.userId, name: me.name, data });
+                    pub({ k: "sp", userId: me.userId, name: me.name, data }, 1);
                 }
             }
 
@@ -3304,27 +3638,26 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
                 fire("peer-left", { socketId: sid, peerId: m.peerId, userId: m.userId });
                 if (!silent) sendList();
             }
+            const parse = buf => { try { const d = JSON.parse(buf.toString()); return d && typeof d === "object" && typeof d.id === "string" && d.id !== cid ? d : null; } catch { return null; } };
             function onMessage(buf) {
-                let d; try { d = JSON.parse(buf.toString()); } catch { return; }
-                if (!d || typeof d !== "object" || typeof d.id !== "string" || d.id === cid) return;
+                const d = parse(buf); if (!d) return;
                 if (d.k === "bye") { remove(d.id); return; }
                 if (!me) return;
                 if (d.k === "hi") {
                     const peerId = cleanTxt(d.peerId, 100), name = cleanTxt(d.name, 30) || "User";
                     if (!peerId || !validUid(d.userId) || d.userId === me.userId) return;
-                    const info = { peerId, userId: d.userId, name, camOn: d.camOn === true, studying: d.studying === true, seen: Date.now() };
+                    const watch = Array.isArray(d.w) ? d.w.filter(x => typeof x === "string").slice(0, 40) : [];
+                    const info = { peerId, userId: d.userId, name, camOn: d.camOn === true, scrOn: d.sc === true, studying: d.studying === true, watch, seen: Date.now() };
                     const prev = members.get(d.id);
-                    // same account reconnected with a new socket → drop the stale entry
-                    for (const [sid, m] of members) if (sid !== d.id && m.userId === info.userId) remove(sid, true);
+                    for (const [sid, m] of members) if (sid !== d.id && m.userId === info.userId) remove(sid, true);   // same account reconnected
                     members.set(d.id, info);
                     if (!prev) {
-                        fire("peer-joined", view(d.id, { ...info, camOn: false, studying: false }));
-                        if (!d.r) hello(true);                       // let the newcomer discover us
+                        fire("peer-joined", view(d.id, { ...info, camOn: false, scrOn: false, studying: false }));
+                        if (!d.r) hello(true);
                         sendList();
                     } else {
-                        const changed = prev.studying !== info.studying || prev.camOn !== info.camOn || prev.peerId !== info.peerId || prev.name !== info.name;
+                        const changed = prev.studying !== info.studying || prev.camOn !== info.camOn || prev.scrOn !== info.scrOn || prev.peerId !== info.peerId || prev.name !== info.name;
                         if (prev.studying !== info.studying) fire("peer-study-status", { userId: info.userId, peerId: info.peerId, studying: info.studying });
-                        if (prev.camOn !== info.camOn) fire("peer-cam-status", { peerId: info.peerId, camOn: info.camOn });
                         if (changed) sendList();
                     }
                 } else if (d.k === "react") {
@@ -3337,72 +3670,114 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
                     fire("study-profile-request", { requesterUserId: members.get(d.id)?.userId });
                 } else if (d.k === "sp") {
                     const m = members.get(d.id); if (!m || !d.data || typeof d.data !== "object" || Array.isArray(d.data)) return;
-                    fire("study-profile", { userId: m.userId, name: m.name, data: d.data });   // identity comes from the member table, not from the payload
+                    fire("study-profile", { userId: m.userId, name: m.name, data: d.data });
                 }
             }
+            function onPos(buf) {
+                const d = parse(buf); if (!d || !members.has(d.id)) return;
+                fire("pos", { id: members.get(d.id).peerId, d });
+            }
+            function onDirect(buf) {
+                const d = parse(buf); if (!d || !members.has(d.id)) return;
+                fire("direct", { from: members.get(d.id).peerId, d });
+            }
 
-            /* ---- connection to the broker (with fail-over between brokers) ---- */
+            /* ---- connection (fail-over between brokers, automatic return to the preferred one) ---- */
             function connect() {
                 if (closed) return;
                 const url = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
                 let opened = false;
                 const c = mqtt.connect(url, {
-                    clientId: cid, clean: true, keepalive: 30, connectTimeout: 8000, reconnectPeriod: 0, resubscribeOnReconnect: false,
-                    will: { topic, payload: JSON.stringify({ id: cid, k: "bye" }), qos: 0, retain: false }
+                    clientId: cid, clean: true, keepalive: 20, connectTimeout: 7000, reconnectPeriod: 0, resubscribeOnReconnect: false,
+                    will: { topic: TM, payload: JSON.stringify({ id: cid, k: "bye" }), qos: 0, retain: false }
                 });
-                client = c;
+                client = c; pendingPub = 0;
                 c.on("connect", () => {
-                    opened = true; everConnected = true;
-                    c.subscribe(topic, { qos: 0 }, err => {
+                    opened = true;
+                    const topics = [TM, TP, TD, ...[...vsubs].map(TV)];
+                    c.subscribe(topics, { qos: 0 }, err => {
                         if (err || closed || client !== c) return;
                         sock.connected = true; fire("connect");
+                        if (me) hello(false);
                     });
                 });
-                c.on("message", (_t, payload) => onMessage(payload));
+                c.on("message", (topic, payload) => {
+                    if (topic === TP) onPos(payload);
+                    else if (topic === TM) onMessage(payload);
+                    else if (topic === TD) onDirect(payload);
+                    else if (topic.startsWith(base + "/v/")) fire("video", { id: topic.slice(base.length + 3), buf: payload });
+                });
                 const failed = () => {
-                    if (client !== c) return; sock.connected = false;
+                    if (client !== c) return;
+                    const was = sock.connected; sock.connected = false;
                     try { c.end(true); } catch { }
                     if (closed) return;
-                    if (!opened) { brokerIdx++; fire("connect_error", new Error("broker unreachable")); }
-                    clearTimeout(retryTimer); retryTimer = setTimeout(connect, opened ? 1500 : 2500);
+                    if (!opened) { brokerIdx++; fire("connect_error", new Error("broker unreachable")); } else if (was) fire("disconnect");
+                    clearTimeout(retryTimer); retryTimer = setTimeout(connect, opened ? 1200 : 2000);
                 };
                 c.on("close", failed); c.on("error", () => { });
             }
+            /* while on a fall-back broker, periodically check whether a better (earlier) one works again */
+            function probe() {
+                const cur = brokerIdx % MQTT_BROKERS.length; if (closed || !sock.connected || cur === 0) return;
+                let j = 0;
+                const next = () => {
+                    if (closed || j >= cur) return;
+                    const k = j++, t = mqtt.connect(MQTT_BROKERS[k], { clientId: cid + "p", clean: true, connectTimeout: 5000, reconnectPeriod: 0 });
+                    let done = false; const end = () => { try { t.end(true); } catch { } };
+                    t.on("connect", () => { if (done) return; done = true; end(); if (!closed && sock.connected) { brokerIdx = k; const old = client; client = null; try { old.end(true); } catch { } sock.connected = false; connect(); } });
+                    t.on("error", () => { });
+                    t.on("close", () => { if (!done) { done = true; end(); next(); } });
+                };
+                next();
+            }
 
-            hbTimer = setInterval(() => { if (me && sock.connected) hello(false); }, HEARTBEAT_MS);
-            sweepTimer = setInterval(() => {
+            hbTimer = BG.interval(() => { if (me && sock.connected) hello(false); }, HEARTBEAT_MS);
+            sweepTimer = BG.interval(() => {
                 const now = Date.now(); let any = false;
                 for (const [sid, m] of [...members]) if (now - m.seen > MEMBER_TTL_MS) { remove(sid, true); any = true; }
                 if (any) sendList();
             }, 4000);
+            probeTimer = BG.interval(probe, 45000);
             connect();
             return sock;
         }
 
+        let joinFails = 0;
         function setupSocket() {
             if (socket) socket.disconnect();
-            socket = createRoomSocket(ROOM);
+            socket = createRoomSocket(ROOM); myId = socket.id;
             socket.on("connect", () => {
+                enterRoom();
                 socket.emit("join", { room: ROOM, peerId: myId, userId, name: userName });
                 if (isCamOn) socket.emit("cam-status", { camOn: true });
+                if (isScreenSharing) socket.emit("scr-status", { on: true });
                 if (isStudying && facePresent) socket.emit("study-status", { studying: true });
+                lastPos.at = 0; broadcastState(true); ensureStreams();
             });
-            socket.on("connect_error", () => setStatus("Could not connect to the room server.", true));
+            socket.on("disconnect", () => setStatus("Connection lost — reconnecting…", true));
+            socket.on("connect_error", () => {
+                if (!joined) { if (++joinFails >= MQTT_BROKERS.length * 2) { socket.disconnect(); showJoinError("Could not reach any relay server. Check your connection and try again."); } }
+                else setStatus("Could not reach the room server — retrying…", true);
+            });
             socket.on("join-error", p => setStatus(p?.message || "Could not join the room.", true));
             socket.on("others", o => { if (Array.isArray(o)) { o.forEach(upsertMember); renderLeaderboard(); } });
-            socket.on("peer-joined", m => { upsertMember(m); renderLeaderboard(); });
+            socket.on("peer-joined", m => { upsertMember(m); renderLeaderboard(); broadcastState(true); });
             socket.on("member-list", list => {
                 if (!Array.isArray(list)) return;
                 const active = new Set();
                 list.forEach(m => { if (m?.userId && m.userId !== userId) { active.add(m.userId); upsertMember(m); } });
                 for (const [k, m] of [...remoteMembers]) if (!active.has(k)) { if (m.peerId) removePeer(m.peerId); remoteMembers.delete(k); }
-                renderLeaderboard();
+                renderLeaderboard(); ensureStreams();
             });
             socket.on("peer-left", m => { if (!m) return; if (m.peerId) removePeer(m.peerId); if (m.userId) remoteMembers.delete(m.userId); renderLeaderboard(); });
             socket.on("peer-study-status", p => { const m = remoteMembers.get(p?.userId); if (m) m.studying = p.studying === true; });
             socket.on("study-profile-request", sendMyProfile);
             socket.on("study-profile", receiveProfile);
             socket.on("room-reaction", p => { if (p?.userId !== userId) showRoomReaction(p); });
+            socket.on("pos", ({ id, d }) => onState(id, d));
+            socket.on("direct", ({ from, d }) => { if (d?.t === "rq") answerRecovery(from, d); else if (d?.t === "rs") onRecoveryReply(from, d); });
+            socket.on("video", ({ id, buf }) => onVideoPacket(id, buf));
         }
 
         /* ================= STUDY CLOCK + FACE PRESENCE ================= */
@@ -3736,13 +4111,23 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
             try {
                 sessionStorage.setItem("fh_skip", "1");
                 if (isStudying) stopStudy(); if (isScreenSharing) stopScreenSharing(); if (isCamOn) await stopCamera();
-                stopRecovery(); saveOwnStats(); socket?.disconnect(); if (peer && !peer.destroyed) peer.destroy();
+                stopRecovery(); saveOwnStats(); socket?.disconnect(); stopUplink(0); stopUplink(1); rxMap.forEach(r => r.close()); rxMap.clear();
             } catch (e) { console.warn(e); }
             location.reload();
         });
 
         /* ================= JOIN (with auto-login) ================= */
         const showJoinError = m => { $("errorMsg").textContent = m; $("joinBtn").disabled = false; $("joinBtn").textContent = "Join Study Room"; };
+        function enterRoom() {
+            if (joined) { setStatus("Connected."); return; }
+            try { localStorage.setItem(LOGIN_KEY, JSON.stringify(savedLogin)); } catch { }
+            $("roomNameLabel").textContent = ROOM; $("userNameLabel").textContent = userName; $("userAvatar").textContent = userName.charAt(0).toUpperCase();
+            $("joinScreen").style.display = "none"; $("roomScreen").classList.add("active");
+            $("studyTimer").textContent = formatTime(totalSecs(ownStats.days));
+            joined = true; px = (Math.random() - .5) * 10; pz = 11.5; setView("room");
+            renderLeaderboard(); updateStudyUI(); updateButtons(); startRecovery();
+            setStatus("Connected. Walk to a free chair and press E to sit.");
+        }
         async function joinRoom() {
             const name = $("nameInput").value.trim(), password = $("passwordInput").value;
             if (!name) return showJoinError("Please enter your name.");
@@ -3752,68 +4137,7 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
                 userName = name.slice(0, 30); userId = await hashPassword(password);
                 savedLogin = { name: userName, password, gender: myGender };
                 loadOwnStats(); loadRemoteProfiles();
-                peer = new Peer(`conf-${ROOM}-${crypto.randomUUID()}`, {
-                    // no host given → PeerJS public cloud (0.peerjs.com), no own server needed
-                    config: {
-                        iceCandidatePoolSize: 4,
-                        iceServers: [
-                            // ---- STUN ----
-                            { urls: "stun:stun.cloudflare.com:3478" },
-                            { urls: "stun:stun.nextcloud.com:443" },
-                            { urls: "stun:stun.stunprotocol.org:3478" },
-                            { urls: "stun:global.stun.twilio.com:3478" },
-                            { urls: "stun:stun.l.google.com:19302" },
-
-                            // ---- TURN عمومی (آدرس جدید openrelay به جای آدرس قدیمی) ----
-                            {
-                                urls: [
-                                    "turn:staticauth.openrelay.metered.ca:80",
-                                    "turn:staticauth.openrelay.metered.ca:443",
-                                    "turn:staticauth.openrelay.metered.ca:443?transport=tcp",
-                                    "turns:staticauth.openrelay.metered.ca:443?transport=tcp"
-                                ],
-                                username: "openrelayproject",
-                                credential: "openrelayproject"
-                            },
-
-                            // ---- TURN عمومی دوم ----
-                            {
-                                urls: [
-                                    "turn:freestun.net:3478",
-                                    "turns:freestun.net:5349"
-                                ],
-                                username: "free",
-                                credential: "free"
-                            },
-
-                            // ---- TURN عمومی سوم (پورت 443 روی TCP، برای عبور از فایروال) ----
-                            {
-                                urls: "turn:turn.anyfirewall.com:443?transport=tcp",
-                                username: "webrtc",
-                                credential: "webrtc"
-                            }
-                        ]
-                    }
-                });
-                peer.on("open", id => {
-                    myId = id;
-                    try { localStorage.setItem(LOGIN_KEY, JSON.stringify(savedLogin)); } catch { }
-                    $("roomNameLabel").textContent = ROOM; $("userNameLabel").textContent = userName; $("userAvatar").textContent = userName.charAt(0).toUpperCase();
-                    $("joinScreen").style.display = "none"; $("roomScreen").classList.add("active");
-                    $("studyTimer").textContent = formatTime(totalSecs(ownStats.days));
-                    joined = true; px = (Math.random() - .5) * 10; pz = 11.5; setView("room");
-                    setupSocket(); renderLeaderboard(); updateStudyUI(); updateButtons(); startRecovery();
-                    setStatus("Connected. Walk to a free chair and press E to sit.");
-                });
-                peer.on("call", handleIncoming);
-                peer.on("connection", setupData);
-                peer.on("disconnected", () => { if (peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch { } }, 1000); });
-                peer.on("error", e => {
-                    console.error("PeerJS error:", e);
-                    if (e.type === "peer-unavailable") return;
-                    if (!joined) return showJoinError("Could not connect: " + e.type);
-                    setStatus(["server-error", "network", "socket-error"].includes(e.type) ? "Reconnecting to the peer server…" : "Peer connection error: " + e.type, true);
-                });
+                joinFails = 0; setupSocket();
             } catch (e) { console.error(e); showJoinError(e.message || "Could not initialize your account."); }
         }
         $("joinBtn").addEventListener("click", joinRoom);
@@ -3829,7 +4153,7 @@ const SKIN_BUMP = ctex(cvs(512, 512, c => {
         window.addEventListener("beforeunload", () => {
             saveOwnStats(); if (isStudying && socket?.connected) socket.emit("study-status", { studying: false });
             socket?.disconnect(); shareStream?.getTracks().forEach(t => t.stop()); screenStream?.getTracks().forEach(t => t.stop());
-            if (peer && !peer.destroyed) { try { peer.destroy(); } catch { } }
+            stopUplink(0); stopUplink(1);
         });
         setInterval(() => { if (userId) { saveOwnStats(); sendMyProfile(); } }, 60000);
     </script>
