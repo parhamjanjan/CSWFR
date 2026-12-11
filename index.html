@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0910" />
     <title>CSWFR Focus Hall — Study Together</title>
     <link
@@ -1291,6 +1291,546 @@
             text-overflow: ellipsis;
             white-space: nowrap
         }
+
+        /* ============================================================
+           MOBILE / TOUCH UPGRADE  (joystick · action buttons · compact landscape · immersive mode)
+           html classes set from JS:  .touch (coarse pointer)  .compact (small screen)  .land (short landscape)
+           .seated  .nohud (interface hidden)
+           ============================================================ */
+        :root {
+            --topH: 64px;
+            --dockH: 84px;
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+            --sal: env(safe-area-inset-left, 0px);
+            --sar: env(safe-area-inset-right, 0px)
+        }
+
+        html,
+        body {
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        #stage,
+        .dock,
+        .top,
+        .act {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none
+        }
+
+        button {
+            touch-action: manipulation
+        }
+
+        .top {
+            top: max(12px, var(--sat));
+            left: max(12px, var(--sal));
+            right: max(12px, var(--sar))
+        }
+
+        .dock {
+            bottom: max(14px, var(--sab))
+        }
+
+        @media(pointer:coarse) {
+            .field input {
+                font-size: 16px
+            }
+        }
+
+        /* --- joystick --- */
+        #joyZone,
+        #acts,
+        #uiShow,
+        #peopleBtn,
+        #hudBtn,
+        #fsBtn {
+            display: none
+        }
+
+        html.touch:not(.seated) #joyZone {
+            display: block
+        }
+
+        #joyZone {
+            position: fixed;
+            z-index: 20;
+            left: var(--sal);
+            bottom: calc(var(--dockH) + 10px);
+            width: 52vw;
+            height: min(50vh, 320px);
+            touch-action: none
+        }
+
+        #joy {
+            position: absolute;
+            left: 86px;
+            top: calc(100% - 86px);
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid rgba(255, 226, 180, .24);
+            background: radial-gradient(circle, rgba(255, 255, 255, .07), rgba(24, 19, 31, .38));
+            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px);
+            opacity: .55;
+            transition: opacity .15s;
+            pointer-events: none
+        }
+
+        #joy::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            border: 2px dashed rgba(233, 191, 124, .0);
+            transition: .15s
+        }
+
+        #joy.on {
+            opacity: 1
+        }
+
+        #joy.run::before {
+            border-color: rgba(233, 191, 124, .85)
+        }
+
+        #joyKnob {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 56px;
+            height: 56px;
+            margin: -28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f3d398, #d9a04a);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .5)
+        }
+
+        /* --- action buttons (right thumb) --- */
+        html.touch #acts {
+            display: flex
+        }
+
+        #acts {
+            position: fixed;
+            z-index: 25;
+            right: calc(var(--sar) + 14px);
+            bottom: calc(var(--dockH) + 14px);
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px
+        }
+
+        .act {
+            width: 62px;
+            height: 62px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid var(--bd);
+            background: rgba(24, 19, 31, .78);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            color: var(--tx);
+            font-size: 22px;
+            line-height: 1;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+            transition: transform .12s, background .2s
+        }
+
+        .act small {
+            display: block;
+            margin-top: 3px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .4px
+        }
+
+        .act.big {
+            width: 78px;
+            height: 78px;
+            font-size: 26px
+        }
+
+        .act.on {
+            color: #1d1307;
+            background: linear-gradient(135deg, #f3d398, #d9a04a)
+        }
+
+        .act:active {
+            transform: scale(.9)
+        }
+
+        .act:disabled {
+            opacity: .35
+        }
+
+        html.touch.seated #actInteract {
+            display: none
+        }
+
+        /* --- compact HUD (phones, any orientation) --- */
+        html.compact .top {
+            top: max(6px, var(--sat));
+            padding: 5px 8px 5px 10px;
+            border-radius: 16px;
+            gap: 8px
+        }
+
+        html.compact .brand {
+            font-size: 14px;
+            gap: 6px
+        }
+
+        html.compact .brand svg {
+            width: 20px !important
+        }
+
+        html.compact .tab {
+            padding: 7px 10px;
+            font-size: 11px
+        }
+
+        html.compact .chip {
+            padding: 3px 8px 3px 4px;
+            font-size: 11px
+        }
+
+        html.compact #studyBar {
+            top: calc(var(--topH) + 8px);
+            left: max(8px, var(--sal));
+            min-width: 0;
+            padding: 7px 12px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        html.compact #studyBar strong {
+            font-size: 10px
+        }
+
+        html.compact #presenceText {
+            display: none
+        }
+
+        html.compact #studyTimer {
+            margin: 0;
+            font-size: 17px
+        }
+
+        html.compact #peopleBtn {
+            position: fixed;
+            z-index: 26;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            top: calc(var(--topH) + 8px);
+            right: max(8px, var(--sar));
+            padding: 8px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--glass);
+            border: 1px solid var(--bd);
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px)
+        }
+
+        html.compact #people {
+            display: none;
+            top: calc(var(--topH) + 52px);
+            right: max(8px, var(--sar));
+            max-height: calc(100dvh - var(--topH) - var(--dockH) - 70px);
+            overflow: auto;
+            pointer-events: auto;
+            padding: 10px 12px;
+            font-size: 11px;
+            line-height: 1.7;
+            max-width: min(240px, 70vw)
+        }
+
+        html.compact #people.open {
+            display: block
+        }
+
+        html.compact #hint {
+            top: calc(var(--topH) + 56px);
+            bottom: auto;
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            max-width: 92vw
+        }
+
+        html.compact #statusMsg {
+            top: calc(var(--topH) + 92px);
+            bottom: auto;
+            font-size: 11px;
+            opacity: 0;
+            transition: opacity .4s
+        }
+
+        html.compact #statusMsg.show {
+            opacity: 1
+        }
+
+        html.compact #cross {
+            display: none
+        }
+
+        html.compact .dock {
+            bottom: max(8px, var(--sab));
+            padding: 6px;
+            gap: 5px;
+            border-radius: 20px
+        }
+
+        html.compact .dk {
+            min-width: 0;
+            min-height: 46px;
+            padding: 6px 2px;
+            flex: 1 1 44px
+        }
+
+        html.compact .dk span {
+            display: none
+        }
+
+        html.compact .dk svg {
+            width: 22px;
+            height: 22px
+        }
+
+        html.compact #hudBtn,
+        html.compact #fsBtn {
+            display: flex
+        }
+
+        html.compact .xpanel {
+            top: calc(var(--topH) + 10px);
+            max-height: calc(100dvh - var(--topH) - var(--dockH) - 30px);
+            overflow: auto
+        }
+
+        html.compact #examHud {
+            top: calc(var(--topH) + 8px);
+            right: calc(max(8px, var(--sar)) + 78px);
+            padding: 6px 10px;
+            font-size: 12px
+        }
+
+        html.compact #reactionLayer {
+            top: calc(var(--topH) + 10px)
+        }
+
+        html.compact #gameTab {
+            padding-top: calc(var(--topH) + 16px);
+            padding-bottom: calc(var(--dockH) + 24px)
+        }
+
+        /* --- short landscape phones --- */
+        html.land .brand .serif,
+        html.land .brand small,
+        html.land #userNameLabel {
+            display: none
+        }
+
+        html.land .top {
+            flex-wrap: nowrap
+        }
+
+        html.land .tabs {
+            order: 0;
+            width: auto
+        }
+
+        html.land .chip {
+            padding: 3px
+        }
+
+        html.land .dock {
+            max-width: max(250px, calc(100vw - 2 * (var(--sal) + var(--sar)) - 360px))
+        }
+
+        html.land #joyZone {
+            bottom: 0;
+            width: 42vw;
+            height: min(72vh, 300px)
+        }
+
+        html.land #acts {
+            flex-direction: row-reverse;
+            align-items: flex-end;
+            bottom: calc(var(--sab) + 12px);
+            gap: 10px
+        }
+
+        html.land .act {
+            width: 54px;
+            height: 54px;
+            font-size: 19px
+        }
+
+        html.land .act.big {
+            width: 68px;
+            height: 68px;
+            font-size: 23px
+        }
+
+        html.land #hint {
+            top: calc(var(--topH) + 8px);
+            max-width: 40vw
+        }
+
+        html.land #statusMsg {
+            top: calc(var(--topH) + 44px)
+        }
+
+        html.land .xpanel {
+            left: auto;
+            right: max(8px, var(--sar));
+            transform: none;
+            width: min(340px, 46vw);
+            padding: 12px 14px
+        }
+
+        html.land .xbig {
+            font-size: 30px;
+            margin: 2px 0 6px
+        }
+
+        html.land .reaction-menu {
+            width: 270px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px
+        }
+
+        html.land .reaction-menu button {
+            padding: 9px 10px;
+            font-size: 12px
+        }
+
+        html.land #gameTab {
+            padding-bottom: calc(var(--dockH) + 12px)
+        }
+
+        html.land .gl {
+            grid-template-columns: minmax(0, 1fr) 260px
+        }
+
+        html.land .gp {
+            padding: 14px;
+            border-radius: 20px
+        }
+
+        html.land .gp h2 {
+            font-size: 22px;
+            margin: 2px 0 8px
+        }
+
+        html.land .gp .sub,
+        html.land .eyebrow {
+            display: none
+        }
+
+        html.land .bf {
+            display: flex;
+            justify-content: center;
+            padding: 8px
+        }
+
+        html.land #boardSvg {
+            width: auto;
+            max-width: 100%;
+            max-height: calc(100dvh - 170px)
+        }
+
+        /* --- immersive mode --- */
+        html.nohud .top,
+        html.nohud .dock,
+        html.nohud #studyBar,
+        html.nohud #people,
+        html.nohud #peopleBtn,
+        html.nohud #hint,
+        html.nohud #statusMsg,
+        html.nohud #examHud {
+            display: none !important
+        }
+
+        html.nohud #joyZone {
+            bottom: 0;
+            height: 60vh
+        }
+
+        html.nohud #acts {
+            bottom: calc(var(--sab) + 18px)
+        }
+
+        html.nohud #uiShow {
+            display: grid
+        }
+
+        #uiShow {
+            position: fixed;
+            z-index: 45;
+            top: max(8px, var(--sat));
+            right: max(8px, var(--sar));
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border-radius: 50%;
+            border: 1px solid var(--bd);
+            background: rgba(24, 19, 31, .6);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            font-size: 16px;
+            opacity: .6
+        }
+
+        /* --- join screen on short landscape phones --- */
+        @media (orientation:landscape) and (max-height:520px) {
+
+            #joinScreen {
+                align-items: flex-start;
+                padding: 10px
+            }
+
+            .join-card {
+                margin: auto;
+                padding: 16px 22px;
+                max-width: 560px
+            }
+
+            .join-card h1 {
+                font-size: 26px;
+                margin-top: 0 !important
+            }
+
+            .logo {
+                width: 44px;
+                height: 44px;
+                margin-bottom: 0
+            }
+
+            .join-card p {
+                margin-bottom: 12px;
+                font-size: 12px
+            }
+
+            .field {
+                margin-bottom: 10px
+            }
+        }
     </style>
 </head>
 
@@ -1350,8 +1890,17 @@
             <div class="hud" id="cross"></div>
             <div class="hud glass" id="hint"></div>
             <div class="hud" id="statusMsg"></div>
-            <div id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button
-                    data-k="b">▼</button><button data-k="r">▶</button></div>
+            <div id="joyZone">
+                <div id="joy"><i id="joyKnob"></i></div>
+            </div>
+            <div id="acts">
+                <button class="act" id="actInteract" type="button"
+                    aria-label="Interact"><span>✋</span><small>ACT</small></button>
+                <button class="act big" id="actSeat" type="button" aria-label="Sit or stand"><span>🪑</span><small
+                        id="actSeatT">Sit</small></button>
+            </div>
+            <button id="peopleBtn" type="button" aria-label="Participants">👥 <b id="peopleN">1</b></button>
+            <button id="uiShow" type="button" aria-label="Show interface">☰</button>
         </div>
 
         <div id="gameBg" style="display:none"></div>
@@ -1423,6 +1972,14 @@
                     <button type="button" data-reaction="Good night"><span>🌙</span><span>Good night</span></button>
                 </div>
             </div>
+            <button class="dk" id="hudBtn"><svg viewBox="0 0 24 24">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                </svg><span>Hide UI</span></button>
+            <button class="dk" id="fsBtn"><svg viewBox="0 0 24 24">
+                    <path
+                        d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />
+                </svg><span>Fullscreen</span></button>
             <button class="dk leave" id="leaveBtn"><svg viewBox="0 0 24 24">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
                 </svg><span>Leave</span></button>
@@ -1470,6 +2027,7 @@
         import { Reflector } from "three/addons/objects/Reflector.js";
         import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
         /* ================= CONFIG ================= */
+        const TOUCH = matchMedia("(pointer:coarse)").matches, PR_CAP = TOUCH ? 1.5 : 2;   /* lighter rendering on phones */
         const VIDEO = { width: 640, height: 480, fps: 10 };   /* local capture only (face detection / preview) */
         /* Timers that keep running at full speed even when the tab is in the background (Web Worker based) */
         const BG = (() => {
@@ -1505,7 +2063,11 @@
         let savedLogin = null;
 
         /* ================= HELPERS ================= */
-        function setStatus(m, err = false) { $("statusMsg").textContent = m; $("statusMsg").classList.toggle("err", err); }
+        let statusTimer = 0;
+        function setStatus(m, err = false) {
+            const el = $("statusMsg"); el.textContent = m; el.classList.toggle("err", err); el.classList.add("show");
+            clearTimeout(statusTimer); statusTimer = setTimeout(() => el.classList.remove("show"), err ? 7000 : 4500);
+        }
         function formatTime(s) { s = Math.max(0, Math.floor(s || 0)); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(v => String(v).padStart(2, "0")).join(":"); }
         function tehranDate(d = new Date()) {
             const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
@@ -1631,7 +2193,7 @@
         const canvas = $("c3d");
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
         // Keep GPU cost predictable on laptops and integrated graphics.
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PR_CAP));
         renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
         // The scene uses layered materials, emissive details and rugs for depth; realtime
         // shadow maps were the largest recurring GPU cost, so they are intentionally off.
@@ -1640,11 +2202,11 @@
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x120d12); scene.fog = new THREE.Fog(0x120d12, 24, 55);
         const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 100); camera.rotation.order = "YXZ";
-        const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, stencilBuffer: false }));
+        const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: PR_CAP < 2 ? 2 : 4, depthBuffer: true, stencilBuffer: false }));
         composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .3, .6, .86)); composer.addPass(new OutputPass());
         const hemi = new THREE.HemisphereLight(0xffe2bd, 0x2a1d33, 1.0); scene.add(hemi);
         const moon = new THREE.DirectionalLight(0xc4cfff, .95); moon.position.set(-6, 10, 8); moon.castShadow = true;
-        { const c = moon.shadow.camera; c.left = -15; c.right = 15; c.top = 15; c.bottom = -15; c.near = 1; c.far = 60; } moon.shadow.bias = -.0004; moon.shadow.normalBias = .03; moon.shadow.mapSize.set(2048, 2048); moon.shadow.radius = 4;
+        { const c = moon.shadow.camera; c.left = -15; c.right = 15; c.top = 15; c.bottom = -15; c.near = 1; c.far = 60; } moon.shadow.bias = -.0004; moon.shadow.normalBias = .03; moon.shadow.mapSize.set(PR_CAP < 2 ? 1024 : 2048, PR_CAP < 2 ? 1024 : 2048); moon.shadow.radius = 4;
         moon.target.position.set(0, 0, 6); scene.add(moon.target); scene.add(moon);
 
         const envMats = []; const mat = (c, o = {}) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: .66, envMap: ENV, envMapIntensity: .45, bumpMap: GRAIN, bumpScale: .35, ...o }); envMats.push(m); return m; };
@@ -2813,7 +3375,7 @@
         }
         setInterval(() => { if (bkKey !== bookKey()) loadBooks(); if (exam && Date.now() >= exam.end) finishExam(); else examUI(); }, 250);
         examUI();
-        let fcount = 0, ft = 16, prNow = Math.min(window.devicePixelRatio || 1, 2), prT = 0;
+        let fcount = 0, ft = 16, prNow = Math.min(window.devicePixelRatio || 1, PR_CAP), prT = 0;
         function extraTick(now, dt) {
             examG.visible = level === 0 && px > 4.5;
             const d = new Date(); if (clockMin) { clockMin.rotation.z = -(d.getMinutes() + d.getSeconds() / 60) / 60 * 6.283; clockHr.rotation.z = -((d.getHours() % 12) + d.getMinutes() / 60) / 12 * 6.283; }
@@ -2827,7 +3389,7 @@
                 else if (px > 12.8) h.textContent = exam ? "Exam in progress · take a seat (E) · good luck 🍀" : "Exam Hall · take a seat (E) · set the timer with the Exam button";
             }
             ft += (dt * 1000 - ft) * .05;
-            if (now - prT > 4000) { const cap = Math.min(window.devicePixelRatio || 1, 2); let n = prNow; if (ft > 34 && prNow > 1) n = Math.max(1, prNow - .15); else if (ft < 19 && prNow < cap) n = Math.min(cap, prNow + .1); if (n !== prNow) { prNow = n; renderer.setPixelRatio(n); composer.setPixelRatio(n); composer.setSize(innerWidth, innerHeight); prT = now; ft = 17; } }
+            if (now - prT > 4000) { const cap = Math.min(window.devicePixelRatio || 1, PR_CAP); let n = prNow; if (ft > 34 && prNow > 1) n = Math.max(1, prNow - .15); else if (ft < 19 && prNow < cap) n = Math.min(cap, prNow + .1); if (n !== prNow) { prNow = n; renderer.setPixelRatio(n); composer.setPixelRatio(n); composer.setSize(innerWidth, innerHeight); prT = now; ft = 17; } }
         }
 
         /* ---- avatars ---- */
@@ -3168,13 +3730,36 @@
             if (e.code === "KeyE") toggleSeat(); else if (e.code === "KeyF") upInteract(); else keys.add(e.code);
         });
         window.addEventListener("keyup", e => keys.delete(e.code));
+        /* ================= LOOK / ORBIT / PINCH (mouse + multi-touch) ================= */
         let dragging = false, lastX = 0, lastY = 0;
+        const LOOK_TOUCH = .0042, ORBIT_TOUCH = .0065;     /* radians per pixel */
+        const pts = new Map(); let pinchD = 0;
+        const ptDist = () => { const a = [...pts.values()]; return a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0; };
         canvas.addEventListener("pointerdown", e => {
-            dragging = true; lastX = e.clientX; lastY = e.clientY;
-            if (mySeat < 0 && e.pointerType === "mouse") { try { canvas.requestPointerLock(); } catch { } }
+            $("people")?.classList.remove("open");
+            if (e.pointerType === "mouse") {
+                dragging = true; lastX = e.clientX; lastY = e.clientY;
+                if (mySeat < 0) { try { canvas.requestPointerLock(); } catch { } }
+                return;
+            }
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            try { canvas.setPointerCapture(e.pointerId); } catch { }
+            if (pts.size === 2) pinchD = ptDist();
         });
-        window.addEventListener("pointerup", () => dragging = false);
+        const endPt = e => { pts.delete(e.pointerId); pinchD = pts.size === 2 ? ptDist() : 0; if (e.pointerType === "mouse") dragging = false; };
+        window.addEventListener("pointerup", endPt); window.addEventListener("pointercancel", endPt);
         window.addEventListener("pointermove", e => {
+            if (e.pointerType !== "mouse") {
+                const p = pts.get(e.pointerId); if (!p) return;
+                const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+                if (pts.size >= 2) {                                              /* two fingers = pinch to zoom (while seated) */
+                    if (mySeat >= 0) { const d = ptDist(); if (pinchD) tdist = Math.max(1.8, Math.min(7, tdist - (d - pinchD) * .02)); pinchD = d; }
+                    return;
+                }
+                if (mySeat < 0) { yaw -= dx * LOOK_TOUCH; pitch = Math.max(-1.3, Math.min(1.3, pitch - dy * LOOK_TOUCH)); }
+                else { tyaw -= dx * ORBIT_TOUCH; tpitch = Math.max(.05, Math.min(1.3, tpitch + dy * ORBIT_TOUCH * .85)); }
+                return;
+            }
             const locked = document.pointerLockElement === canvas;
             if (!locked && !dragging) return;
             const dx = locked ? e.movementX : e.clientX - lastX, dy = locked ? e.movementY : e.clientY - lastY;
@@ -3183,18 +3768,99 @@
             else { tyaw -= dx * .006; tpitch = Math.max(.05, Math.min(1.3, tpitch + dy * .005)); }
         });
         canvas.addEventListener("wheel", e => { if (mySeat >= 0) { tdist = Math.max(1.8, Math.min(7, tdist + e.deltaY * .004)); e.preventDefault(); } }, { passive: false });
-        document.querySelectorAll("#pad button").forEach(b => {
-            const k = b.dataset.k;
-            b.addEventListener("pointerdown", e => { e.stopPropagation(); touchDirs.add(k); });
-            ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => touchDirs.delete(k)));
+
+        /* ================= MOBILE UI: analog joystick · action buttons · compact HUD ================= */
+        const root = document.documentElement;
+        const mqCompact = matchMedia("(max-width:700px), (orientation:landscape) and (max-height:520px)");
+        const mqLand = matchMedia("(orientation:landscape) and (max-height:520px)");
+        function applyMq() { root.classList.toggle("touch", TOUCH); root.classList.toggle("compact", mqCompact.matches); root.classList.toggle("land", mqLand.matches); measureUI(); }
+        function measureUI() {
+            const t = document.querySelector(".top"), d = document.querySelector(".dock");
+            const tr = t?.getBoundingClientRect(), dr = d?.getBoundingClientRect();
+            if (tr && tr.height > 0) root.style.setProperty("--topH", Math.ceil(tr.bottom) + "px");
+            if (dr && dr.height > 0) root.style.setProperty("--dockH", Math.ceil(innerHeight - dr.top) + "px");
+        }
+        mqCompact.addEventListener?.("change", applyMq); mqLand.addEventListener?.("change", applyMq);
+        window.addEventListener("resize", measureUI); window.addEventListener("orientationchange", () => setTimeout(measureUI, 250));
+        if (window.ResizeObserver) { const ro = new ResizeObserver(measureUI); document.querySelectorAll(".top,.dock").forEach(el => ro.observe(el)); }
+        applyMq();
+        document.querySelectorAll(".dk").forEach(b => { b.title = b.textContent.trim(); });
+
+        const buzz = ms => { if (TOUCH) { try { navigator.vibrate?.(ms); } catch { } } };
+        const joy = { x: 0, y: 0, mag: 0, id: -1 };
+        const joyZone = $("joyZone"), joyBase = $("joy"), joyKnob = $("joyKnob"), JR = 50;
+        let jcx = 0, jcy = 0;
+        function resetJoy() {
+            joy.x = joy.y = joy.mag = 0; joy.id = -1;
+            joyKnob.style.transform = ""; joyBase.style.left = joyBase.style.top = ""; joyBase.classList.remove("on", "run");
+        }
+        function joyUpdate(e) {
+            const r = joyZone.getBoundingClientRect();
+            let dx = e.clientX - r.left - jcx, dy = e.clientY - r.top - jcy; const d = Math.hypot(dx, dy) || 1;
+            const cl = Math.min(d, JR); dx = dx / d * cl; dy = dy / d * cl;
+            joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
+            let m = cl / JR; if (m < .14) { joy.x = joy.y = joy.mag = 0; joyBase.classList.remove("run"); return; }
+            m = (m - .14) / .86; joy.x = dx / cl * m; joy.y = dy / cl * m; joy.mag = m;
+            joyBase.classList.toggle("run", m > .92);
+        }
+        joyZone.addEventListener("pointerdown", e => {
+            if (joy.id !== -1) return; e.preventDefault(); joy.id = e.pointerId;
+            try { joyZone.setPointerCapture(e.pointerId); } catch { }
+            const r = joyZone.getBoundingClientRect();
+            jcx = Math.max(JR + 18, Math.min(r.width - JR - 18, e.clientX - r.left)); jcy = Math.max(JR + 18, Math.min(r.height - JR - 18, e.clientY - r.top));
+            joyBase.style.left = jcx + "px"; joyBase.style.top = jcy + "px"; joyBase.classList.add("on"); joyUpdate(e);
         });
+        joyZone.addEventListener("pointermove", e => { if (e.pointerId === joy.id) joyUpdate(e); });
+        ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => joyZone.addEventListener(ev, e => { if (e.pointerId === joy.id) resetJoy(); }));
+        window.addEventListener("blur", resetJoy);
+
+        $("actSeat").addEventListener("click", () => { buzz(18); toggleSeat(); });
+        $("actInteract").addEventListener("click", () => { buzz(18); upInteract(); });
+        $("peopleBtn").addEventListener("click", () => $("people").classList.toggle("open"));
+        $("hudBtn").addEventListener("click", () => root.classList.add("nohud"));
+        $("uiShow").addEventListener("click", () => root.classList.remove("nohud"));
+        const fsEl = root.requestFullscreen ? root : root.webkitRequestFullscreen ? root : null;
+        if (!fsEl) $("fsBtn").remove();
+        else $("fsBtn").addEventListener("click", () => {
+            const on = document.fullscreenElement || document.webkitFullscreenElement;
+            try { on ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl, { navigationUI: "hide" }); } catch { }
+        });
+        function syncMobileUI() {
+            const seated = mySeat >= 0; root.classList.toggle("seated", seated);
+            const sb = $("seatBtn"), as = $("actSeat");
+            as.disabled = sb.disabled; as.classList.toggle("on", seated); $("actSeatT").textContent = $("seatText").textContent;
+            if (seated && joy.id !== -1) resetJoy();
+            $("peopleN").textContent = remoteMembers.size + 1;
+            if (view !== "room") root.classList.remove("nohud");
+        }
+        setInterval(syncMobileUI, 150);
+        window.addEventListener("contextmenu", e => { if (TOUCH && e.target.closest?.("#stage,.dock,.act")) e.preventDefault(); });
+
+        /* touch-friendly wording for the on-screen hint (keyboard hints → gestures) */
+        if (TOUCH) {
+            const hintEl = $("hint"), nd = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+            const fix = s => s.replace(/Press E \(or tap Sit\)/g, "Tap Sit").replace(/\(E\)/g, "(Sit)").replace(/Press E/g, "Tap Sit").replace(/Press F/g, "Tap ✋ Act")
+                .replace(/WASD to move/g, "Joystick to move").replace(/click & drag to look/g, "drag to look").replace(/scroll to zoom/g, "pinch to zoom").replace(/E to stand up/g, "tap Stand");
+            Object.defineProperty(hintEl, "textContent", { get() { return nd.get.call(this); }, set(v) { const t = fix(String(v)); if (nd.get.call(this) !== t) nd.set.call(this, t); } });
+        }
+
+        /* keep the screen awake while studying on a phone */
+        let wakeLock = null;
+        async function keepAwake() {
+            try { if (!wakeLock && joined && !document.hidden && "wakeLock" in navigator) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch { }
+        }
+        document.addEventListener("visibilitychange", keepAwake); setInterval(keepAwake, 20000);
+
 
         function movePlayer(dt) {
             if (mySeat >= 0) return;
-            const f = (keys.has("KeyW") || keys.has("ArrowUp") || touchDirs.has("f") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") || touchDirs.has("b") ? 1 : 0);
-            const r = (keys.has("KeyD") || keys.has("ArrowRight") || touchDirs.has("r") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") || touchDirs.has("l") ? 1 : 0);
-            if (!f && !r) return;
-            const sp = (keys.has("ShiftLeft") ? 5.5 : 3.2) * dt;
+            const kf = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+            const kr = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+            const kb = kf !== 0 || kr !== 0;
+            if (!kb && !joy.mag) return;
+            const f = kb ? kf : -joy.y, r = kb ? kr : joy.x;                           /* keyboard = digital, joystick = analog */
+            const run = keys.has("ShiftLeft") || (!kb && joy.mag > .92);
+            const sp = (run ? 5.5 : 3.2) * dt * (kb ? 1 : Math.max(.3, joy.mag));
             let dx = -Math.sin(yaw) * f + Math.cos(yaw) * r, dz = -Math.cos(yaw) * f - Math.sin(yaw) * r;
             const l = Math.hypot(dx, dz) || 1; dx = dx / l * sp; dz = dz / l * sp;
             const nextX = px + dx;
@@ -4100,7 +4766,7 @@
         function setView(v) {
             view = v; $("stage").classList.toggle("hide", v !== "room"); $("gameTab").classList.toggle("active", v === "game");
             document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
-            ["camBtn", "screenBtn", "seatBtn"].forEach(id => $(id).style.display = v === "room" ? "" : "none"); if (v !== "room") { $("examPanel").hidden = true; $("bookPanel").hidden = true; $("examBtn").style.display = "none"; $("bookBtn").style.display = "none"; }
+            ["camBtn", "screenBtn", "seatBtn", "hudBtn"].forEach(id => { const el = $(id); if (el) el.style.display = v === "room" ? "" : "none"; }); if (v !== "room") { $("examPanel").hidden = true; $("bookPanel").hidden = true; $("examBtn").style.display = "none"; $("bookBtn").style.display = "none"; }
             $("gameBg").style.display = v === "game" ? "block" : "none";
             if (v !== "room") document.exitPointerLock?.();
             if (v === "game") renderLeaderboard();
@@ -4126,7 +4792,7 @@
             $("studyTimer").textContent = formatTime(totalSecs(ownStats.days));
             joined = true; px = (Math.random() - .5) * 10; pz = 11.5; setView("room");
             renderLeaderboard(); updateStudyUI(); updateButtons(); startRecovery();
-            setStatus("Connected. Walk to a free chair and press E to sit.");
+            setStatus(TOUCH ? "Connected. Left thumb moves · drag to look · tap Sit near a free chair." : "Connected. Walk to a free chair and press E to sit.");
         }
         async function joinRoom() {
             const name = $("nameInput").value.trim(), password = $("passwordInput").value;
