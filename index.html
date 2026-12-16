@@ -720,6 +720,127 @@
             display: block
         }
 
+        /* RANKING */
+        #rankTab {
+            padding: 96px 16px 130px;
+            max-width: 820px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2
+        }
+
+        #rankTab.active {
+            display: block
+        }
+
+        .rseg {
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, .28);
+            width: fit-content;
+            max-width: 100%;
+            margin: 0 0 18px;
+            overflow-x: auto
+        }
+
+        .rseg button {
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: #a69daf;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+            white-space: nowrap
+        }
+
+        .rseg button:hover {
+            color: #fff
+        }
+
+        .rseg button.on {
+            color: #1d1307;
+            background: linear-gradient(115deg, #f3d398, #d9a04a)
+        }
+
+        .rrow {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            margin-top: 8px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .045);
+            border: 1px solid transparent;
+            overflow: hidden
+        }
+
+        .rrow.me {
+            border-color: rgba(233, 191, 124, .4);
+            background: rgba(233, 191, 124, .08)
+        }
+
+        .rrow .bar {
+            position: absolute;
+            inset: 0 auto 0 0;
+            background: linear-gradient(90deg, rgba(233, 191, 124, .16), rgba(233, 191, 124, 0));
+            pointer-events: none;
+            transition: width .5s
+        }
+
+        .rrow>* {
+            position: relative
+        }
+
+        .rrow .rk {
+            width: 30px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 800;
+            color: #8e90ad
+        }
+
+        .rrow .rn {
+            flex: 1;
+            min-width: 0;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .rrow .rn small {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            color: #8e90ad;
+            letter-spacing: .5px
+        }
+
+        .rrow .rn small.live {
+            color: #6fe3a1
+        }
+
+        .rrow .rt {
+            font-weight: 800;
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+            color: #f3d398
+        }
+
+        .rempty {
+            padding: 28px 8px;
+            text-align: center;
+            color: #8e90ad;
+            font-size: 13px
+        }
+
         #gameBg {
             position: fixed;
             inset: 0;
@@ -1875,6 +1996,7 @@
                 <button class="tab active" data-view="room">Reading Room</button>
                 <button class="tab" data-view="game">Snakes &amp; Ladders<span class="badge"
                         id="diceBadge"></span></button>
+                <button class="tab" data-view="rank">Ranking</button>
             </div>
             <div class="chip"><i id="userAvatar">?</i><span id="userNameLabel"></span></div>
         </header>
@@ -1929,6 +2051,22 @@
                         </div>
                     </aside>
                 </div>
+            </div>
+        </section>
+
+        <section class="panel" id="rankTab">
+            <div class="gp glass">
+                <div class="eyebrow">LEADERBOARD</div>
+                <h2>Ranking</h2>
+                <div class="sub">Members ranked by study time. Weekly starts on Saturday and monthly follows the Persian
+                    calendar.</div>
+                <div class="rseg" id="rankSeg">
+                    <button class="on" data-p="day" type="button">Daily</button>
+                    <button data-p="week" type="button">Weekly</button>
+                    <button data-p="month" type="button">Monthly</button>
+                    <button data-p="all" type="button">All time</button>
+                </div>
+                <div id="rankList"></div>
             </div>
         </section>
 
@@ -3989,7 +4127,7 @@
            Loss / reordering is handled with frame numbers: if a frame is missing the viewer asks the sender for a key-frame.
            Browsers without WebCodecs automatically use the old segment path (it is kept as a fallback).                    */
         const WC_OK = typeof VideoEncoder === "function" && typeof VideoDecoder === "function" && typeof VideoFrame === "function";
-        const WC_HDR = 16, WC_GAP_MS = 300;
+        const WC_HDR = 16, WC_GAP_MS = 300, WC_CHUNK = 15000;   /* 15 KB keeps every packet inside the safe WebRTC data-channel message size */
         const WC_CODECS = [{ id: 0, c: "vp8" }, { id: 1, c: "vp09.00.10.08" }, { id: 2, c: "avc1.42001f" }];
         const WC_CFG = [{ w: 384, h: 288, fps: 15, bps: 140000, key: 2500 }, { w: 1024, h: 576, fps: 8, bps: 320000, key: 4000 }];   /* 0 = camera, 1 = screen */
         const WC_DEC = { ok: false };
@@ -4057,19 +4195,20 @@
             const key = chunk.type === "key", seq = (up.fseq = (up.fseq + 1) >>> 0), w = up.cv.width, h = up.cv.height, codec = up.codec;
             up.sealQ = up.sealQ.then(async () => {                      /* keeps the frames in order even though encryption is async */
                 if (up.stopped) return;
-                const [e, data] = await seal(raw), T = socket.videoTargets(), total = Math.max(1, Math.ceil(data.length / CHUNK));
+                const [e, data] = await seal(raw), total = Math.max(1, Math.ceil(data.length / WC_CHUNK)), pk = [];
                 for (let i = 0; i < total; i++) {
-                    const part = data.subarray(i * CHUNK, (i + 1) * CHUNK), pkt = new Uint8Array(WC_HDR + part.length), dv = new DataView(pkt.buffer);
+                    const part = data.subarray(i * WC_CHUNK, (i + 1) * WC_CHUNK), pkt = new Uint8Array(WC_HDR + part.length), dv = new DataView(pkt.buffer);
                     pkt[0] = 2 + up.kind; dv.setUint32(1, seq); dv.setUint16(5, i); dv.setUint16(7, total); pkt[9] = (key ? 1 : 0) | (e ? 2 : 0); pkt[10] = codec; dv.setUint16(11, w); dv.setUint16(13, h);
-                    pkt.set(part, WC_HDR); socket.sendVideo(pkt, T);
+                    pkt.set(part, WC_HDR); pk.push(pkt);
                 }
+                rtcDeliver(pk);
             }).catch(() => { });
         }
         function encodeFrame(up) {
             const enc = up.enc; if (!enc || !up.wcReady || enc.state !== "configured") return;
             const cfg = WC_CFG[up.kind];
             if (enc.encodeQueueSize > 2) return;                                          /* encoder is behind → drop this capture, never queue (queue = delay) */
-            if (socket.congested()) { up.q = Math.max(.35, up.q * .85); up.good = 0; return; }   /* uplink is slow → send fewer frames + lower bitrate */
+            if (uplinkCongested()) { up.q = Math.max(.35, up.q * .85); up.good = 0; return; }   /* uplink is slow → send fewer frames + lower bitrate */
             if (++up.good >= 60) { up.q = Math.min(1, up.q * 1.12); up.good = 0; }
             if (Math.abs(up.q - up.qApplied) / up.qApplied > .12) {
                 try { up.conf.bitrate = Math.round(cfg.bps * up.q); enc.configure(up.conf); up.qApplied = up.q; up.forceKey = true; } catch { }
@@ -4319,7 +4458,7 @@
         BG.interval(() => { const now = Date.now(); reasm.forEach((e, k) => { if (now - e.t > (e.f ? 2500 : 9000)) reasm.delete(k); }); doneSeg.forEach((t, k) => { if (now - t > 20000) doneSeg.delete(k); }); }, 5000);
 
         function removePeer(id) {
-            dropRx(id, 0); dropRx(id, 1);
+            dropRx(id, 0); dropRx(id, 1); rtcClose(rtcIn, id); rtcDrop(id, false);
             remoteCam.delete(id); remoteScr.delete(id); remoteState.delete(id);
         }
         /* decide which video topics we need right now */
@@ -4334,6 +4473,94 @@
         }
         BG.interval(ensureStreams, 700);
         document.addEventListener("visibilitychange", ensureStreams);
+
+        /* ================= DIRECT UDP PATH (WebRTC data channel) =================
+           Browsers cannot open raw UDP sockets. The only UDP they can use is WebRTC, so a data channel is opened sender → viewer
+           (signalling travels over the existing MQTT direct messages, STUN is a free public server, TURN is an optional relay).
+           The very same frame packets that go through MQTT are sent over this channel. Whoever has an open channel gets the video
+           peer-to-peer (lowest delay, no broker); everyone else keeps getting it through the brokers → nothing breaks when UDP is blocked.
+           Override the servers with  window.FH_ICE = [{ urls: "...", username: "...", credential: "..." }]  before the module loads. */
+        const RTC_OK = typeof RTCPeerConnection === "function";
+        const RTC_ICE = window.FH_ICE || [
+            { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun.cloudflare.com:3478"] },
+            { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turn:openrelay.metered.ca:443?transport=tcp"], username: "openrelayproject", credential: "openrelayproject" }
+        ];
+        const rtcOut = new Map(), rtcIn = new Map(), rtcRetry = new Map(), rtcEarly = new Map();
+        const rtcSig = (to, o) => { try { socket?.direct(to, { t: "rtc", ...o }); } catch { } };
+        function rtcClose(map, id) { const p = map.get(id); if (!p) return; map.delete(id); try { p.dc?.close(); } catch { } try { p.pc.close(); } catch { } }
+        function rtcDrop(id, fail) {
+            rtcClose(rtcOut, id);
+            if (fail) { const r = rtcRetry.get(id) || { n: 0, next: 0 }; r.n++; r.next = Date.now() + Math.min(60000, 4000 * 2 ** Math.min(r.n, 5)); rtcRetry.set(id, r); }
+        }
+        function rtcOffer(id) {
+            const pc = new RTCPeerConnection({ iceServers: RTC_ICE }), p = { pc, dc: null, open: false, t: Date.now(), cand: [], rd: false, idle: 0 };
+            rtcOut.set(id, p);
+            const dc = pc.createDataChannel("v", { ordered: true, maxPacketLifeTime: 400 }); dc.binaryType = "arraybuffer"; p.dc = dc;
+            dc.onopen = () => { p.open = true; rtcRetry.delete(id); uplinks.forEach(u => { if (u) u.forceKey = true; }); };
+            dc.onclose = () => { p.open = false; };
+            pc.onicecandidate = e => { if (e.candidate) rtcSig(id, { k: "c", r: "s", c: e.candidate.toJSON() }); };
+            pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" || pc.connectionState === "closed") { if (rtcOut.get(id) === p) rtcDrop(id, true); } };
+            pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => rtcSig(id, { k: "o", sdp: pc.localDescription.sdp })).catch(() => { if (rtcOut.get(id) === p) rtcDrop(id, true); });
+        }
+        async function rtcSignal(from, d) {
+            if (!RTC_OK || !findMemberByPeer(from)) return;
+            try {
+                if (d.k === "o" && typeof d.sdp === "string") {                         /* we are the viewer */
+                    rtcClose(rtcIn, from);
+                    const pc = new RTCPeerConnection({ iceServers: RTC_ICE }), p = { pc, dc: null, open: false, t: Date.now(), cand: rtcEarly.get(from) || [], rd: false };
+                    rtcEarly.delete(from); rtcIn.set(from, p);
+                    pc.onicecandidate = e => { if (e.candidate) rtcSig(from, { k: "c", r: "v", c: e.candidate.toJSON() }); };
+                    pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" || pc.connectionState === "closed") { if (rtcIn.get(from) === p) rtcClose(rtcIn, from); } };
+                    pc.ondatachannel = e => {
+                        const dc = e.channel; dc.binaryType = "arraybuffer"; p.dc = dc;
+                        dc.onopen = () => { p.open = true; }; dc.onclose = () => { p.open = false; };
+                        dc.onmessage = ev => { if (ev.data instanceof ArrayBuffer) onVideoPacket(from, new Uint8Array(ev.data)); };
+                    };
+                    await pc.setRemoteDescription({ type: "offer", sdp: d.sdp }); p.rd = true;
+                    for (const c of p.cand.splice(0)) { try { await pc.addIceCandidate(c); } catch { } }
+                    const a = await pc.createAnswer(); await pc.setLocalDescription(a);
+                    rtcSig(from, { k: "a", sdp: pc.localDescription.sdp });
+                } else if (d.k === "a" && typeof d.sdp === "string") {                   /* we are the sender */
+                    const p = rtcOut.get(from); if (!p || p.rd) return;
+                    await p.pc.setRemoteDescription({ type: "answer", sdp: d.sdp }); p.rd = true;
+                    for (const c of p.cand.splice(0)) { try { await p.pc.addIceCandidate(c); } catch { } }
+                } else if (d.k === "c" && d.c && typeof d.c === "object") {
+                    const p = (d.r === "s" ? rtcIn : rtcOut).get(from);
+                    if (!p) { if (d.r === "s") { const a = rtcEarly.get(from) || []; if (a.length < 40) a.push(d.c); rtcEarly.set(from, a); } return; }
+                    if (p.rd) { try { await p.pc.addIceCandidate(d.c); } catch { } } else p.cand.push(d.c);
+                }
+            } catch (e) { console.warn("rtc signalling", e); }
+        }
+        function rtcTick() {
+            if (!RTC_OK || !socket?.connected) return;
+            const now = Date.now(), want = new Set((isCamOn || isScreenSharing) ? socket.watcherIds(true).slice(0, 12) : []);
+            want.forEach(id => {
+                const p = rtcOut.get(id);
+                if (p) { if (!p.open && now - p.t > 15000) rtcDrop(id, true); return; }
+                const r = rtcRetry.get(id); if (r && now < r.next) return;
+                if (findMemberByPeer(id)) rtcOffer(id);
+            });
+            rtcOut.forEach((p, id) => { if (want.has(id)) p.idle = 0; else { p.idle = p.idle || now; if (now - p.idle > 10000) rtcDrop(id, false); } });
+            rtcIn.forEach((p, id) => { if (!findMemberByPeer(id)) rtcClose(rtcIn, id); });
+        }
+        BG.interval(rtcTick, 1000);
+        /* send one encoded frame: peer-to-peer where a channel is open, through the brokers for everybody else */
+        function rtcDeliver(pk) {
+            const ids = socket.watcherIds(false); let mq = ids.length === 0;
+            for (const id of ids) {
+                const p = rtcOut.get(id);
+                if (p?.open && p.dc?.readyState === "open") {
+                    if (p.dc.bufferedAmount < 262144) { try { for (const k of pk) p.dc.send(k); } catch { mq = true; } }
+                } else mq = true;
+            }
+            if (mq) { const T = socket.videoTargets(); for (const k of pk) socket.sendVideo(k, T); }
+        }
+        function uplinkCongested() {
+            const ids = socket.watcherIds(false); let mq = ids.length === 0, bad = false;
+            for (const id of ids) { const p = rtcOut.get(id); if (p?.open) { if (p.dc.bufferedAmount > 200000) bad = true; } else mq = true; }
+            return bad || (mq && socket.congested());
+        }
+        window.fhNet = () => ({ out: [...rtcOut].map(([id, p]) => ({ id, open: p.open, state: p.pc.connectionState })), in: [...rtcIn].map(([id, p]) => ({ id, open: p.open, state: p.pc.connectionState })), relays: socket?.links() });
 
         /* ================= CAMERA / SCREEN (mutually exclusive) ================= */
         function updateButtons() {
@@ -4458,6 +4685,7 @@
                 videoTargets() { return videoTargets(); },
                 sendVideo(u8, T) { let ok = false; (T || videoTargets()).forEach(L => { if (pubTo(L, TVo, u8, 0)) ok = true; }); return ok; },
                 congested() { const t = videoLinks(); return t.length > 0 && t.every(busy); },
+                watcherIds(wcOnly) { const now = Date.now(), a = []; members.forEach((m, sid) => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid) && (!wcOnly || m.wc)) a.push(sid); }); return a; },
                 watchers(mode) { const now = Date.now(); let n = 0; members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid) && (mode !== "legacy" || !m.wc)) n++; }); return n; },
                 watch(ids) {
                     const want = new Set(ids.filter(x => typeof x === "string" && x !== cid && /^[a-z0-9]+$/i.test(x))); let changed = false;
@@ -4705,7 +4933,7 @@
             socket.on("study-profile", receiveProfile);
             socket.on("room-reaction", p => { if (p?.userId !== userId) showRoomReaction(p); });
             socket.on("pos", ({ id, d }) => onState(id, d));
-            socket.on("direct", ({ from, d }) => { if (d?.t === "rq") answerRecovery(from, d); else if (d?.t === "rs") onRecoveryReply(from, d); else if (d?.t === "kf") onKeyRequest(d); });
+            socket.on("direct", ({ from, d }) => { if (d?.t === "rq") answerRecovery(from, d); else if (d?.t === "rs") onRecoveryReply(from, d); else if (d?.t === "kf") onKeyRequest(d); else if (d?.t === "rtc") rtcSignal(from, d); });
             socket.on("video", ({ id, buf }) => onVideoPacket(id, buf));
         }
 
@@ -4926,10 +5154,48 @@
             const die = $("die"); if (die.dataset.v === String(n)) return; die.dataset.v = String(n);
             die.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[n].includes(i) ? "on" : ""}"></i>`).join("");
         }
+        /* ================= RANKING ================= */
+        let rankPeriod = "day";
+        const addDays = (ds, n) => { const d = new Date(ds + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+        function periodStart(p) {
+            const today = tehranDate();
+            if (p === "day") return today;
+            if (p === "week") {
+                const wd = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tehran", weekday: "short" }).format(new Date());
+                return addDays(today, -({ Sat: 0, Sun: 1, Mon: 2, Tue: 3, Wed: 4, Thu: 5, Fri: 6 }[wd] ?? 0));
+            }
+            if (p === "month") {
+                let day = 1;
+                try { const x = new Intl.DateTimeFormat("en-US-u-ca-persian", { timeZone: "Asia/Tehran", day: "numeric" }).formatToParts(new Date()).find(t => t.type === "day"); day = parseInt(x.value, 10) || 1; } catch { }
+                return addDays(today, -(day - 1));
+            }
+            return "0000-00-00";
+        }
+        const periodSecs = (days, a, b) => { let t = 0; for (const [d, v] of Object.entries(days || {})) if (d >= a && d <= b) t += Number(v) || 0; return t; };
+        const fmtHM = sec => { sec = Math.max(0, Math.floor(sec || 0)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`; };
+        function renderRanking() {
+            if (!userId) return;
+            const a = periodStart(rankPeriod), b = tehranDate(), rows = [];
+            remoteProfiles.forEach((pr, id) => { if (id === userId) return; const m = remoteMembers.get(id); rows.push({ id, name: m?.name || pr.name || "Participant", secs: periodSecs(pr.data?.days, a, b), me: false, online: !!m, live: !!m?.studying }); });
+            rows.push({ id: userId, name: userName, secs: periodSecs(ownStats.days, a, b), me: true, online: true, live: isStudying && facePresent });
+            const list = rows.filter(r => r.me || r.secs > 0).sort((x, y) => y.secs - x.secs || (x.me ? -1 : 1));
+            const top = Math.max(1, list[0]?.secs || 1), medals = ["🥇", "🥈", "🥉"]; let rank = 0, prev = -1;
+            $("rankList").innerHTML = list.length ? list.map((r, i) => {
+                if (r.secs !== prev) { rank = i + 1; prev = r.secs; }
+                const sub = r.live ? '<small class="live">● STUDYING NOW</small>' : r.online ? "<small>ONLINE</small>" : "<small>OFFLINE</small>";
+                return `<div class="rrow${r.me ? " me" : ""}"><i class="bar" style="width:${(r.secs / top * 100).toFixed(1)}%"></i><span class="rk">${r.secs > 0 && rank <= 3 ? medals[rank - 1] : rank}</span><span class="pav" style="background:hsl(${hueOf(r.id)} 62% 48%)">${esc((r.name || "?").trim().charAt(0).toUpperCase())}</span><div class="rn">${esc(r.name || "Participant")}${r.me ? " (you)" : ""}${sub}</div><span class="rt">${fmtHM(r.secs)}</span></div>`;
+            }).join("") : '<div class="rempty">Nobody has studied in this period yet.</div>';
+        }
+        document.querySelectorAll("#rankSeg button").forEach(b => b.addEventListener("click", () => {
+            rankPeriod = b.dataset.p; document.querySelectorAll("#rankSeg button").forEach(x => x.classList.toggle("on", x === b)); renderRanking();
+        }));
+        BG.interval(() => { if (view === "rank") renderRanking(); }, 5000);
+
         function renderLeaderboard() {
             if (!userId) return;
             const secs = totalSecs(ownStats.days), available = Math.max(0, Math.floor(secs / DICE_EVERY) - ownStats.rolls.length);
             $("diceBadge").textContent = available > 0 ? `🎲 ${available}` : "";
+            if (view === "rank") renderRanking();
             if (view !== "game") return;
             if (!boardBuilt) buildBoard();
             const myWins = computeState(ownStats.rolls).wins, toNext = DICE_EVERY - (secs % DICE_EVERY);
@@ -5027,12 +5293,13 @@
 
         /* ================= VIEWS / LEAVE ================= */
         function setView(v) {
-            view = v; $("stage").classList.toggle("hide", v !== "room"); $("gameTab").classList.toggle("active", v === "game");
+            view = v; $("stage").classList.toggle("hide", v !== "room"); $("gameTab").classList.toggle("active", v === "game"); $("rankTab").classList.toggle("active", v === "rank");
             document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
             ["camBtn", "screenBtn", "seatBtn", "hudBtn"].forEach(id => { const el = $(id); if (el) el.style.display = v === "room" ? "" : "none"; }); if (v !== "room") { $("examPanel").hidden = true; $("bookPanel").hidden = true; $("examBtn").style.display = "none"; $("bookBtn").style.display = "none"; }
-            $("gameBg").style.display = v === "game" ? "block" : "none";
+            $("gameBg").style.display = v === "game" || v === "rank" ? "block" : "none";
             if (v !== "room") document.exitPointerLock?.();
             if (v === "game") renderLeaderboard();
+            if (v === "rank") renderRanking();
         }
         document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
         $("leaveBtn").addEventListener("click", async () => {
