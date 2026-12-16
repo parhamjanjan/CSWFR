@@ -4105,7 +4105,7 @@
                 try { this.stream.getTracks().forEach(t => t.stop()); } catch { }
             }
         }
-        const rxMap = new Map(), reasm = new Map();
+        const rxMap = new Map(), reasm = new Map(), doneSeg = new Map();
         function getRx(id, kind) { const k = id + ":" + kind; let r = rxMap.get(k); if (!r) { r = new Rx(id, kind); rxMap.set(k, r); } return r; }
         function dropRx(id, kind) { const k = id + ":" + kind, r = rxMap.get(k); if (r) { r.close(); rxMap.delete(k); } }
         async function finishSeg(e) {
@@ -4122,13 +4122,13 @@
             const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), kind = buf[0];
             const seg = dv.getUint32(1), idx = dv.getUint16(5), total = dv.getUint16(7);
             if (!total || idx >= total || total > 400) return;
-            const key = id + ":" + kind + ":" + seg; let e = reasm.get(key);
+            const key = id + ":" + kind + ":" + seg; if (doneSeg.has(key)) return; let e = reasm.get(key);
             if (!e) { e = { id, kind, seg, parts: new Array(total), got: 0, total, mp4: buf[9] === 1, enc: buf[10] === 1, t: Date.now() }; reasm.set(key, e); }
             if (e.parts[idx]) return;
             e.parts[idx] = Uint8Array.prototype.slice.call(buf, HDR); e.got++;
-            if (e.got === e.total) { reasm.delete(key); finishSeg(e); }
+            if (e.got === e.total) { reasm.delete(key); doneSeg.set(key, Date.now()); finishSeg(e); }
         }
-        BG.interval(() => { const now = Date.now(); reasm.forEach((e, k) => { if (now - e.t > 9000) reasm.delete(k); }); }, 5000);
+        BG.interval(() => { const now = Date.now(); reasm.forEach((e, k) => { if (now - e.t > 9000) reasm.delete(k); }); doneSeg.forEach((t, k) => { if (now - t > 20000) doneSeg.delete(k); }); }, 5000);
 
         function removePeer(id) {
             dropRx(id, 0); dropRx(id, 1);
@@ -4210,6 +4210,7 @@
         /* ============================================================
            SERVERLESS ROOM CHANNEL — everything goes through ONE WebSocket (TCP / wss :443)
            MQTT is used purely as a message bus. No WebRTC, no UDP, no STUN/TURN, no PeerJS cloud.
+           ALL brokers below are connected simultaneously (multi-homing): people who reach different brokers still meet each other.
            Topics:  <base>/m  membership + reactions + profile     <base>/p  positions
                     <base>/v/<id>  video segments of member <id>    <base>/d/<id>  direct messages to <id>
            Tip: for the best stability run ONE private broker of your own (e.g. EMQX / Mosquitto behind
@@ -4222,7 +4223,7 @@
             "wss://broker.hivemq.com:8884/mqtt",
             "wss://test.mosquitto.org:8081"
         ];
-        const HEARTBEAT_MS = 5000, MEMBER_TTL_MS = 16000, MAX_PROFILE_BYTES = 20 * 1024;
+        const HEARTBEAT_MS = 5000, MEMBER_TTL_MS = 20000, MAX_PROFILE_BYTES = 20 * 1024;
         const ALLOWED_REACTIONS = new Set(["Hi", "Good morning", "Bye", "Good night"]);
         const cleanTxt = (v, n) => String(v || "").replace(/[<>\u0000-\u001F]/g, "").trim().slice(0, n);
         const validUid = v => typeof v === "string" && /^[a-f0-9]{64}$/i.test(v);
@@ -4231,46 +4232,84 @@
             const base = `${APP_NS}/${String(room).replace(/[^a-zA-Z0-9_-]/g, "")}`;
             const cid = "fh" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
             const TM = base + "/m", TP = base + "/p", TD = `${base}/d/${cid}`, TVo = `${base}/v/${cid}`, TV = id => `${base}/v/${id}`;
-            const handlers = {}, members = new Map(), rate = new Map(), vsubs = new Set();
-            let client = null, brokerIdx = 0, hbTimer = 0, sweepTimer = 0, probeTimer = 0, retryTimer = null, closed = false, pendingPub = 0, me = null, watchList = [];
+            const handlers = {}, members = new Map(), rate = new Map(), vsubs = new Set(), seenMsg = new Map();
+            let hbTimer = 0, sweepTimer = 0, closed = false, me = null, watchList = [], seq = 0, lastUp = -1;
+
+            /* ONE LINK PER BROKER — all brokers stay connected AT THE SAME TIME (multi-homing).
+               Two people can always see each other as long as they share at least ONE reachable broker.
+               (The old version used a single broker per user, so people on different brokers were in "the same room" but never met.) */
+            const links = MQTT_BROKERS.map((url, i) => ({ i, url, c: null, up: false, fails: 0, pending: 0, timer: 0 }));
+            const upLinks = () => links.filter(l => l.up && l.c);
 
             const sock = {
                 id: cid, connected: false,
                 on(ev, fn) { (handlers[ev] = handlers[ev] || []).push(fn); return sock; },
                 emit(ev, p = {}) { local(ev, p); },
+                links() { return links.map(l => ({ url: l.url, up: l.up, fails: l.fails })); },
                 disconnect() {
-                    closed = true; BG.clear(hbTimer); BG.clear(sweepTimer); BG.clear(probeTimer); clearTimeout(retryTimer);
-                    try { if (client?.connected) pub({ k: "bye" }, 1); } catch { }
-                    try { client?.end(true); } catch { }
+                    closed = true; BG.clear(hbTimer); BG.clear(sweepTimer);
+                    try { window.removeEventListener("online", onOnline); } catch { }
+                    for (const L of links) {
+                        BG.clear(L.timer);
+                        try { if (L.up && L.c) L.c.publish(TM, JSON.stringify({ id: cid, s: ++seq, k: "bye" }), { qos: 1 }); } catch { }
+                        try { L.c?.end(true); } catch { }
+                        L.up = false; L.c = null;
+                    }
                     sock.connected = false;
                 },
-                sendPos(d) { raw(TP, JSON.stringify({ id: cid, ...d }), 0); },
-                direct(to, obj) { if (typeof to === "string") raw(`${base}/d/${to}`, JSON.stringify({ id: cid, ...obj }), 1); },
-                sendVideo(u8) { return raw(TVo, u8, 0); },
-                congested() {
-                    let ba = 0; try { const s = client?.stream; ba = (s?.socket || s?._socket || s)?.bufferedAmount || 0; } catch { }
-                    return pendingPub > 6 || ba > 400000;
+                sendPos(d) { sendAll(TP, JSON.stringify({ id: cid, ...d }), 0); },
+                direct(to, obj) {
+                    if (typeof to !== "string") return;
+                    const m = members.get(to);
+                    let t = m ? [...m.via].map(i => links[i]).filter(l => l.up) : [];
+                    if (!t.length) t = upLinks();
+                    const s = JSON.stringify({ id: cid, s: ++seq, ...obj });
+                    t.forEach(L => pubTo(L, `${base}/d/${to}`, s, 1));
                 },
+                /* video goes only to the brokers on which a watcher was actually seen (saves bandwidth) */
+                sendVideo(u8) { let ok = false; videoLinks().forEach(L => { if (pubTo(L, TVo, u8, 0)) ok = true; }); return ok; },
+                congested() { const t = videoLinks(); return t.length > 0 && t.every(busy); },
                 watchers() { const now = Date.now(); let n = 0; members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid)) n++; }); return n; },
                 watch(ids) {
                     const want = new Set(ids.filter(x => typeof x === "string" && x !== cid && /^[a-z0-9]+$/i.test(x))); let changed = false;
-                    for (const id of want) if (!vsubs.has(id)) { vsubs.add(id); try { if (client?.connected) client.subscribe(TV(id), { qos: 0 }); } catch { } changed = true; }
-                    for (const id of [...vsubs]) if (!want.has(id)) { vsubs.delete(id); try { if (client?.connected) client.unsubscribe(TV(id)); } catch { } changed = true; }
+                    for (const id of want) if (!vsubs.has(id)) { vsubs.add(id); upLinks().forEach(L => { try { L.c.subscribe(TV(id), { qos: 0 }); } catch { } }); changed = true; }
+                    for (const id of [...vsubs]) if (!want.has(id)) { vsubs.delete(id); upLinks().forEach(L => { try { L.c.unsubscribe(TV(id)); } catch { } }); changed = true; }
                     if (changed) { watchList = [...want].slice(0, 40); if (me) hello(false); }
                 }
             };
             const fire = (ev, p) => (handlers[ev] || []).forEach(fn => { try { fn(p); } catch (e) { console.error(e); } });
-            function raw(topic, payload, qos) {
-                const c = client; if (!c?.connected) return false;
-                pendingPub++;
-                try { c.publish(topic, payload, { qos }, () => { pendingPub = Math.max(0, pendingPub - 1); }); return true; }
-                catch { pendingPub = Math.max(0, pendingPub - 1); return false; }
+
+            /* ---- publishing ---- */
+            function pubTo(L, topic, payload, qos) {
+                const c = L.c; if (!L.up || !c?.connected) return false;
+                L.pending++;
+                try { c.publish(topic, payload, { qos }, () => { if (L.c === c) L.pending = Math.max(0, L.pending - 1); }); return true; }
+                catch { L.pending = Math.max(0, L.pending - 1); return false; }
             }
-            const pub = (obj, qos = 0) => raw(TM, JSON.stringify({ id: cid, ...obj }), qos);
+            const sendAll = (topic, payload, qos) => { let ok = false; for (const L of links) if (pubTo(L, topic, payload, qos)) ok = true; return ok; };
+            const msg = obj => JSON.stringify({ id: cid, s: ++seq, ...obj });
+            const pub = (obj, qos = 0) => sendAll(TM, msg(obj), qos);
+            const busy = L => { let ba = 0; try { const s = L.c?.stream; ba = (s?.socket || s?._socket || s)?.bufferedAmount || 0; } catch { } return L.pending > 6 || ba > 400000; };
+            const videoLinks = () => {
+                const now = Date.now(), set = new Set();
+                members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid)) m.via.forEach(i => { if (links[i]?.up) set.add(i); }); });
+                const t = [...set].map(i => links[i]);
+                return t.length ? t : upLinks().slice(0, 1);
+            };
             const view = (sid, m) => ({ socketId: sid, peerId: m.peerId, userId: m.userId, name: m.name, camOn: m.camOn, scrOn: m.scrOn, studying: m.studying });
             const list = () => { const a = []; if (me) a.push(view(cid, me)); members.forEach((m, sid) => a.push(view(sid, m))); return a; };
             const sendList = () => fire("member-list", list());
-            const hello = reply => pub({ k: "hi", r: reply ? 1 : 0, peerId: me.peerId, userId: me.userId, name: me.name, camOn: me.camOn, sc: me.scrOn, studying: me.studying, w: watchList });
+            const hello = (reply, only) => {
+                const s = msg({ k: "hi", r: reply ? 1 : 0, peerId: me.peerId, userId: me.userId, name: me.name, camOn: me.camOn, sc: me.scrOn, studying: me.studying, w: watchList });
+                if (only) pubTo(only, TM, s, 0); else sendAll(TM, s, 0);
+            };
+            /* the same message arrives once per shared broker → drop the copies */
+            const isDup = key => {
+                if (seenMsg.has(key)) return true;
+                seenMsg.set(key, Date.now());
+                if (seenMsg.size > 800) { const cut = Date.now() - 30000; for (const [k, t] of seenMsg) { if (t < cut) seenMsg.delete(k); else break; } }
+                return false;
+            };
 
             /* ---- things this client sends ---- */
             function local(ev, p) {
@@ -4305,16 +4344,23 @@
                 if (!silent) sendList();
             }
             const parse = buf => { try { const d = JSON.parse(buf.toString()); return d && typeof d === "object" && typeof d.id === "string" && d.id !== cid ? d : null; } catch { return null; } };
-            function onMessage(buf) {
+            function onMessage(buf, L) {
                 const d = parse(buf); if (!d) return;
-                if (d.k === "bye") { remove(d.id); return; }
+                const known = members.get(d.id); if (known) known.via.add(L.i);          /* remember on which brokers this member is reachable */
+                if (d.k === "bye") {
+                    /* a "bye" from ONE broker (its will message) only means the member left THAT broker */
+                    if (known) { known.via.delete(L.i); if (!known.via.size) remove(d.id); }
+                    return;
+                }
                 if (!me) return;
+                if (d.s !== undefined && isDup(d.id + ":" + d.s)) return;
                 if (d.k === "hi") {
                     const peerId = cleanTxt(d.peerId, 100), name = cleanTxt(d.name, 30) || "User";
                     if (!peerId || !validUid(d.userId) || d.userId === me.userId) return;
                     const watch = Array.isArray(d.w) ? d.w.filter(x => typeof x === "string").slice(0, 40) : [];
-                    const info = { peerId, userId: d.userId, name, camOn: d.camOn === true, scrOn: d.sc === true, studying: d.studying === true, watch, seen: Date.now() };
                     const prev = members.get(d.id);
+                    const info = { peerId, userId: d.userId, name, camOn: d.camOn === true, scrOn: d.sc === true, studying: d.studying === true, watch, seen: Date.now(), via: prev ? prev.via : new Set() };
+                    info.via.add(L.i);
                     for (const [sid, m] of members) if (sid !== d.id && m.userId === info.userId) remove(sid, true);   // same account reconnected
                     members.set(d.id, info);
                     if (!prev) {
@@ -4339,64 +4385,71 @@
                     fire("study-profile", { userId: m.userId, name: m.name, data: d.data });
                 }
             }
-            function onPos(buf) {
-                const d = parse(buf); if (!d || !members.has(d.id)) return;
-                fire("pos", { id: members.get(d.id).peerId, d });
+            function onPos(buf, L) {
+                const d = parse(buf); if (!d) return;
+                const m = members.get(d.id); if (!m) return;
+                m.via.add(L.i); m.seen = Date.now();                                      /* a position packet is also proof of life */
+                fire("pos", { id: m.peerId, d });
             }
-            function onDirect(buf) {
-                const d = parse(buf); if (!d || !members.has(d.id)) return;
-                fire("direct", { from: members.get(d.id).peerId, d });
+            function onDirect(buf, L) {
+                const d = parse(buf); if (!d) return;
+                const m = members.get(d.id); if (!m) return;
+                m.via.add(L.i);
+                if (d.s !== undefined && isDup(d.id + ":" + d.s)) return;
+                fire("direct", { from: m.peerId, d });
             }
 
-            /* ---- connection (fail-over between brokers, automatic return to the preferred one) ---- */
-            function connect() {
+            /* ---- connections ---- */
+            function refresh() {
+                const n = links.reduce((a, l) => a + (l.up ? 1 : 0), 0);
+                if (n !== lastUp) { lastUp = n; fire("relays", { up: n, total: links.length }); }
+                if (n > 0 && !sock.connected) { sock.connected = true; fire("connect"); }
+                else if (n === 0 && sock.connected) { sock.connected = false; fire("disconnect"); }
+            }
+            function drop(L, c, opened) {
+                if (L.c !== c) return;
+                const was = L.up; L.up = false; L.c = null; L.pending = 0;
+                try { c.end(true); } catch { }
                 if (closed) return;
-                const url = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
-                let opened = false;
-                const c = mqtt.connect(url, {
-                    clientId: cid, clean: true, keepalive: 20, connectTimeout: 7000, reconnectPeriod: 0, resubscribeOnReconnect: false,
-                    will: { topic: TM, payload: JSON.stringify({ id: cid, k: "bye" }), qos: 0, retain: false }
-                });
-                client = c; pendingPub = 0;
+                members.forEach(m => m.via.delete(L.i));
+                L.fails++;
+                refresh();
+                /* report an error only when EVERY broker is down and nothing is still connecting */
+                if (!links.some(l => l.up || l.c)) fire("connect_error", new Error("no broker reachable"));
+                const wait = was ? 1200 : Math.min(1500 * Math.pow(2, Math.min(L.fails - 1, 4)), 20000);
+                BG.clear(L.timer); L.timer = BG.timeout(() => openLink(L), wait);
+            }
+            function openLink(L) {
+                if (closed || L.c) return;
+                let opened = false, c;
+                try {
+                    c = mqtt.connect(L.url, {
+                        clientId: cid, clean: true, keepalive: 20, connectTimeout: 7000, reconnectPeriod: 0, resubscribeOnReconnect: false,
+                        will: { topic: TM, payload: JSON.stringify({ id: cid, k: "bye" }), qos: 0, retain: false }
+                    });
+                } catch (e) { L.fails++; BG.clear(L.timer); L.timer = BG.timeout(() => openLink(L), 5000); return; }
+                L.c = c; L.pending = 0;
                 c.on("connect", () => {
                     opened = true;
-                    const topics = [TM, TP, TD, ...[...vsubs].map(TV)];
-                    c.subscribe(topics, { qos: 0 }, err => {
-                        if (err || closed || client !== c) return;
-                        sock.connected = true; fire("connect");
-                        if (me) hello(false);
+                    c.subscribe([TM, TP, TD, ...[...vsubs].map(TV)], { qos: 0 }, err => {
+                        if (closed || L.c !== c) return;
+                        if (err) { drop(L, c, opened); return; }                          /* subscribe refused → try again later instead of hanging */
+                        L.up = true; L.fails = 0; refresh();
+                        if (me) hello(false, L);                                           /* introduce ourselves on this broker right away */
                     });
                 });
                 c.on("message", (topic, payload) => {
-                    if (topic === TP) onPos(payload);
-                    else if (topic === TM) onMessage(payload);
-                    else if (topic === TD) onDirect(payload);
+                    if (topic === TP) onPos(payload, L);
+                    else if (topic === TM) onMessage(payload, L);
+                    else if (topic === TD) onDirect(payload, L);
                     else if (topic.startsWith(base + "/v/")) fire("video", { id: topic.slice(base.length + 3), buf: payload });
                 });
-                const failed = () => {
-                    if (client !== c) return;
-                    const was = sock.connected; sock.connected = false;
-                    try { c.end(true); } catch { }
-                    if (closed) return;
-                    if (!opened) { brokerIdx++; fire("connect_error", new Error("broker unreachable")); } else if (was) fire("disconnect");
-                    clearTimeout(retryTimer); retryTimer = setTimeout(connect, opened ? 1200 : 2000);
-                };
-                c.on("close", failed); c.on("error", () => { });
+                c.on("close", () => drop(L, c, opened));
+                c.on("error", () => { });
             }
-            /* while on a fall-back broker, periodically check whether a better (earlier) one works again */
-            function probe() {
-                const cur = brokerIdx % MQTT_BROKERS.length; if (closed || !sock.connected || cur === 0) return;
-                let j = 0;
-                const next = () => {
-                    if (closed || j >= cur) return;
-                    const k = j++, t = mqtt.connect(MQTT_BROKERS[k], { clientId: cid + "p", clean: true, connectTimeout: 5000, reconnectPeriod: 0 });
-                    let done = false; const end = () => { try { t.end(true); } catch { } };
-                    t.on("connect", () => { if (done) return; done = true; end(); if (!closed && sock.connected) { brokerIdx = k; const old = client; client = null; try { old.end(true); } catch { } sock.connected = false; connect(); } });
-                    t.on("error", () => { });
-                    t.on("close", () => { if (!done) { done = true; end(); next(); } });
-                };
-                next();
-            }
+            /* network came back (Wi-Fi ↔ mobile data, airplane mode…) → reconnect immediately instead of waiting for the back-off */
+            const onOnline = () => { if (closed) return; links.forEach(L => { if (!L.c) { BG.clear(L.timer); openLink(L); } }); };
+            try { window.addEventListener("online", onOnline); } catch { }
 
             hbTimer = BG.interval(() => { if (me && sock.connected) hello(false); }, HEARTBEAT_MS);
             sweepTimer = BG.interval(() => {
@@ -4404,8 +4457,7 @@
                 for (const [sid, m] of [...members]) if (now - m.seen > MEMBER_TTL_MS) { remove(sid, true); any = true; }
                 if (any) sendList();
             }, 4000);
-            probeTimer = BG.interval(probe, 45000);
-            connect();
+            links.forEach(openLink);
             return sock;
         }
 
@@ -4413,6 +4465,8 @@
         function setupSocket() {
             if (socket) socket.disconnect();
             socket = createRoomSocket(ROOM); myId = socket.id;
+            socket.on("relays", r => console.info("[FocusHall] relays up:", r.up + "/" + r.total));
+            window.fhDebug = () => ({ relays: socket.links(), peers: [...remoteMembers.values()].map(m => ({ name: m.name, peerId: m.peerId })) });
             socket.on("connect", () => {
                 enterRoom();
                 socket.emit("join", { room: ROOM, peerId: myId, userId, name: userName });
@@ -4423,7 +4477,7 @@
             });
             socket.on("disconnect", () => setStatus("Connection lost — reconnecting…", true));
             socket.on("connect_error", () => {
-                if (!joined) { if (++joinFails >= MQTT_BROKERS.length * 2) { socket.disconnect(); showJoinError("Could not reach any relay server. Check your connection and try again."); } }
+                if (!joined) { if (++joinFails >= 3) { socket.disconnect(); showJoinError("Could not reach any relay server. Check your connection and try again."); } }
                 else setStatus("Could not reach the room server — retrying…", true);
             });
             socket.on("join-error", p => setStatus(p?.message || "Could not join the room.", true));
