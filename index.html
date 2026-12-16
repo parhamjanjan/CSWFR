@@ -2028,7 +2028,7 @@
         import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
         /* ================= CONFIG ================= */
         const TOUCH = matchMedia("(pointer:coarse)").matches, PR_CAP = TOUCH ? 1.5 : 2;   /* lighter rendering on phones */
-        const VIDEO = { width: 640, height: 480, fps: 10 };   /* local capture only (face detection / preview) */
+        const VIDEO = { width: 640, height: 480, fps: 15 };   /* local capture only (face detection / preview) */
         /* Timers that keep running at full speed even when the tab is in the background (Web Worker based) */
         const BG = (() => {
             let w = null, n = 0; const cbs = new Map();
@@ -3976,12 +3976,24 @@
              • nobody watching  → nothing is recorded or sent (viewers announce what they watch in their heartbeat)
              • viewer tab hidden / not in the 3D room → viewer unsubscribes from the video topics
              • small resolution + low fps + low bitrate, adaptive bitrate when the uplink is congested              */
-        const SEG_MS = 2000, HDR = 11, CHUNK = 30000;
+        const SEG_MS = 1200, HDR = 11, CHUNK = 30000;   /* legacy (fallback) path only */
         const CFG = [{ w: 320, h: 240, fps: 8, bps: 55000 }, { w: 960, h: 540, fps: 4, bps: 150000 }];   /* 0 = camera, 1 = screen */
         const REC_MIME = (() => {
             if (!window.MediaRecorder) return "";
             return ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4;codecs=avc1.42E01E", "video/mp4"].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || "";
         })();
+
+        /* ================= LOW-LATENCY PATH (WebCodecs) =================
+           Every frame is encoded on its own (VP8, realtime mode), sent as a few packets and decoded + painted immediately by the viewer.
+           No 2-second segments, no blob URLs, no <video> start-up → typical delay 0.3-0.8 s instead of 4-8 s.
+           Loss / reordering is handled with frame numbers: if a frame is missing the viewer asks the sender for a key-frame.
+           Browsers without WebCodecs automatically use the old segment path (it is kept as a fallback).                    */
+        const WC_OK = typeof VideoEncoder === "function" && typeof VideoDecoder === "function" && typeof VideoFrame === "function";
+        const WC_HDR = 16, WC_GAP_MS = 300;
+        const WC_CODECS = [{ id: 0, c: "vp8" }, { id: 1, c: "vp09.00.10.08" }, { id: 2, c: "avc1.42001f" }];
+        const WC_CFG = [{ w: 384, h: 288, fps: 15, bps: 140000, key: 2500 }, { w: 1024, h: 576, fps: 8, bps: 320000, key: 4000 }];   /* 0 = camera, 1 = screen */
+        const WC_DEC = { ok: false };
+        if (WC_OK) { try { VideoDecoder.isConfigSupported({ codec: "vp8" }).then(r => { WC_DEC.ok = !!r?.supported; }).catch(() => { }); } catch { } }
         let vKey = null, segCounter = (Date.now() % 1000000) >>> 0;
         async function getVKey() {
             if (vKey !== null) return vKey;
@@ -4017,28 +4029,99 @@
                 pkt.set(part, HDR); socket.sendVideo(pkt);
             }
         }
+        /* ---- WebCodecs sender ---- */
+        async function initEncoder(up) {
+            if (up.wcBusy || up.stopped) return; up.wcBusy = true;
+            const cfg = WC_CFG[up.kind];
+            try {
+                for (const k of WC_CODECS) {
+                    const conf = { codec: k.c, width: up.cv.width, height: up.cv.height, bitrate: Math.round(cfg.bps * up.q), framerate: cfg.fps, latencyMode: "realtime" };
+                    if (k.id === 2) conf.avc = { format: "annexb" };
+                    let r; try { r = await VideoEncoder.isConfigSupported(conf); } catch { continue; }
+                    if (!r?.supported) continue;
+                    if (up.stopped) return;
+                    const enc = new VideoEncoder({
+                        output: chunk => onEncoded(up, enc, chunk),
+                        error: e => { console.warn("VideoEncoder error", e); if (up.enc === enc) { up.enc = null; up.wcReady = false; up.retryAt = Date.now() + 4000; } try { enc.close(); } catch { } }
+                    });
+                    enc.configure(r.config || conf);
+                    up.enc = enc; up.conf = { ...(r.config || conf) }; up.qApplied = up.q; up.codec = k.id; up.forceKey = true; up.wcReady = true;
+                    return;
+                }
+                up.retryAt = Date.now() + 15000;      /* nothing usable → the legacy path keeps working */
+            } finally { up.wcBusy = false; }
+        }
+        function onEncoded(up, enc, chunk) {
+            if (up.stopped || up.enc !== enc || !socket?.connected) return;
+            const raw = new Uint8Array(chunk.byteLength); chunk.copyTo(raw);
+            const key = chunk.type === "key", seq = (up.fseq = (up.fseq + 1) >>> 0), w = up.cv.width, h = up.cv.height, codec = up.codec;
+            up.sealQ = up.sealQ.then(async () => {                      /* keeps the frames in order even though encryption is async */
+                if (up.stopped) return;
+                const [e, data] = await seal(raw), T = socket.videoTargets(), total = Math.max(1, Math.ceil(data.length / CHUNK));
+                for (let i = 0; i < total; i++) {
+                    const part = data.subarray(i * CHUNK, (i + 1) * CHUNK), pkt = new Uint8Array(WC_HDR + part.length), dv = new DataView(pkt.buffer);
+                    pkt[0] = 2 + up.kind; dv.setUint32(1, seq); dv.setUint16(5, i); dv.setUint16(7, total); pkt[9] = (key ? 1 : 0) | (e ? 2 : 0); pkt[10] = codec; dv.setUint16(11, w); dv.setUint16(13, h);
+                    pkt.set(part, WC_HDR); socket.sendVideo(pkt, T);
+                }
+            }).catch(() => { });
+        }
+        function encodeFrame(up) {
+            const enc = up.enc; if (!enc || !up.wcReady || enc.state !== "configured") return;
+            const cfg = WC_CFG[up.kind];
+            if (enc.encodeQueueSize > 2) return;                                          /* encoder is behind → drop this capture, never queue (queue = delay) */
+            if (socket.congested()) { up.q = Math.max(.35, up.q * .85); up.good = 0; return; }   /* uplink is slow → send fewer frames + lower bitrate */
+            if (++up.good >= 60) { up.q = Math.min(1, up.q * 1.12); up.good = 0; }
+            if (Math.abs(up.q - up.qApplied) / up.qApplied > .12) {
+                try { up.conf.bitrate = Math.round(cfg.bps * up.q); enc.configure(up.conf); up.qApplied = up.q; up.forceKey = true; } catch { }
+            }
+            const now = performance.now(), key = up.forceKey || now - up.lastKey >= cfg.key;
+            let fr; try { fr = new VideoFrame(up.cv, { timestamp: Math.round(now * 1000) }); } catch { return; }
+            try { enc.encode(fr, { keyFrame: key }); if (key) { up.forceKey = false; up.lastKey = now; } } catch (e) { console.warn("encode failed", e); } finally { fr.close(); }
+        }
         function startUplink(kind, stream) {
             stopUplink(kind);
             const track = stream?.getVideoTracks()[0]; if (!track) return;
-            if (!REC_MIME) { setStatus("This browser cannot record video (MediaRecorder) — other members will not see your stream.", true); return; }
-            const cfg = CFG[kind], vid = makeVid(), cv = document.createElement("canvas"), ctx = cv.getContext("2d", { alpha: false });
-            const up = { kind, stopped: false, q: 1, good: 0, rec: null, timer: 0, tick: 0, vid, cv, out: null, active: false };
+            if (!REC_MIME && !WC_OK) { setStatus("This browser cannot record video — other members will not see your stream.", true); return; }
+            try { track.contentHint = kind ? "detail" : "motion"; } catch { }
+            const cfg = CFG[kind], wcfg = WC_CFG[kind], vid = makeVid(), cv = document.createElement("canvas"), ctx = cv.getContext("2d", { alpha: false });
+            ctx.imageSmoothingQuality = "high";
+            const up = {
+                kind, stopped: false, q: 1, good: 0, rec: null, timer: 0, tick: 0, ctl: 0, vid, cv, out: null, watched: false, needLegacy: false,
+                enc: null, conf: null, qApplied: 1, codec: 0, wcReady: false, wcBusy: false, retryAt: 0, forceKey: true, lastKey: 0, fseq: (Math.random() * 1e6) >>> 0, sealQ: Promise.resolve(), nw: 0
+            };
             vid.srcObject = new MediaStream([track]); vid.play().catch(() => { });
             const draw = () => {
                 if (!vid.videoWidth) return;
-                if (!up.out) {                                                     /* fixed output size, decided by the first frame */
-                    const ar = vid.videoWidth / vid.videoHeight; let w = cfg.w, h = Math.round(w / ar); if (h > cfg.h) { h = cfg.h; w = Math.round(h * ar); }
-                    cv.width = Math.max(64, w & ~1); cv.height = Math.max(64, h & ~1); up.out = cv.captureStream();
+                if (!cv.width || cv.width === 300) {                                   /* fixed output size, decided by the first frame */
+                    const lim = WC_OK ? wcfg : cfg, ar = vid.videoWidth / vid.videoHeight; let w = lim.w, h = Math.round(w / ar); if (h > lim.h) { h = lim.h; w = Math.round(h * ar); }
+                    cv.width = Math.max(64, w & ~1); cv.height = Math.max(64, h & ~1); up.sized = true;
                 }
                 ctx.drawImage(vid, 0, 0, cv.width, cv.height);
             };
-            up.tick = BG.interval(() => { if (up.active && !up.stopped) draw(); }, 1000 / cfg.fps);
+            up.draw = draw;
+            const fps = WC_OK ? wcfg.fps : cfg.fps;
+            up.tick = BG.interval(() => {
+                if (up.stopped) return;
+                if (!up.sized && !up.watched) draw();                                   /* size is known early → encoder is ready before the first viewer arrives */
+                if (!up.watched) return;
+                draw(); if (up.wcReady) encodeFrame(up);
+            }, 1000 / fps);
+            up.ctl = BG.interval(() => {
+                if (up.stopped) return;
+                const ok = !!socket?.connected && track.readyState === "live", n = ok ? socket.watchers() : 0;
+                up.watched = n > 0;
+                if (n > up.nw) up.forceKey = true;                                      /* a new viewer needs a key-frame right now */
+                up.nw = n;
+                up.needLegacy = !!REC_MIME && up.watched && (!up.wcReady || up.codec !== 0 || socket.watchers("legacy") > 0);
+                if (WC_OK && up.sized && !up.enc && !up.wcBusy && Date.now() >= up.retryAt) initEncoder(up);
+            }, 300);
+            /* legacy segment recorder: only runs when somebody cannot decode the WebCodecs stream */
             const cycle = () => {
                 if (up.stopped) return;
-                const watched = socket?.connected && socket.watchers() > 0 && track.readyState === "live";
-                if (!watched) { up.active = false; up.timer = BG.timeout(cycle, 1000); return; }   /* nobody is watching → record nothing */
+                if (!up.needLegacy) { up.active = false; up.timer = BG.timeout(cycle, 500); return; }
                 up.active = true; draw();
-                if (!up.out) { up.timer = BG.timeout(cycle, 300); return; }
+                if (!up.sized) { up.timer = BG.timeout(cycle, 300); return; }
+                if (!up.out) up.out = cv.captureStream();
                 const parts = []; let rec;
                 try { rec = new MediaRecorder(up.out, { mimeType: REC_MIME, videoBitsPerSecond: Math.round(cfg.bps * up.q) }); }
                 catch (e) { console.warn("MediaRecorder failed", e); up.timer = BG.timeout(cycle, 3000); return; }
@@ -4052,11 +4135,14 @@
         }
         function stopUplink(kind) {
             const up = uplinks[kind]; if (!up) return; uplinks[kind] = null; up.stopped = true;
-            BG.clear(up.timer); BG.clear(up.tick);
+            BG.clear(up.timer); BG.clear(up.tick); BG.clear(up.ctl);
             try { if (up.rec) { up.rec.onstop = null; if (up.rec.state !== "inactive") up.rec.stop(); } } catch { }
+            try { up.enc?.close(); } catch { } up.enc = null;
             try { up.out?.getTracks().forEach(t => t.stop()); } catch { }
             try { up.vid.srcObject = null; up.vid.remove(); } catch { }
         }
+        /* a viewer lost a frame → send a key-frame now (rate-limited) */
+        function onKeyRequest(d) { const up = uplinks[d?.k === 1 ? 1 : 0]; if (up && performance.now() - up.lastKey > 400) up.forceKey = true; }
 
         /* ---------- receiver ---------- */
         const setRemote = (id, kind, s) => (kind ? remoteScr : remoteCam).set(id, s);
@@ -4095,7 +4181,8 @@
                 const v = this.v; if (!v.videoWidth) return;
                 if (this.cv.width !== v.videoWidth || this.cv.height !== v.videoHeight) { this.cv.width = v.videoWidth; this.cv.height = v.videoHeight; }
                 this.ctx.drawImage(v, 0, 0);
-                if (!this.shown) { this.shown = true; setRemote(this.id, this.kind, this.stream); }
+                const m = this.kind ? remoteScr : remoteCam;
+                if (!this.shown || (m.get(this.id) !== this.stream && !wcFresh(this.id, this.kind))) { this.shown = true; setRemote(this.id, this.kind, this.stream); }
             }
             close() {
                 this.dead = true; this.gen++; clearTimeout(this.tm);
@@ -4105,19 +4192,120 @@
                 try { this.stream.getTracks().forEach(t => t.stop()); } catch { }
             }
         }
+        /* ---- WebCodecs receiver ---- */
+        const rxWcMap = new Map();
+        const wcFresh = (id, kind) => { const r = rxWcMap.get(id + ":" + kind); return !!r && r.fresh(); };
+        class RxWC {
+            constructor(id, kind) {
+                this.id = id; this.kind = kind; this.dead = false; this.last = Date.now(); this.lastOut = 0; this.lastKeyReq = 0;
+                this.dec = null; this.cfgKey = ""; this.expect = -1; this.needKey = true; this.pend = new Map(); this.gapAt = 0; this.tm = 0;
+                this.cv = document.createElement("canvas"); this.cv.width = 320; this.cv.height = 240;
+                this.ctx = this.cv.getContext("2d", { alpha: false }); this.ctx.fillStyle = "#000"; this.ctx.fillRect(0, 0, 320, 240);
+                this.stream = this.cv.captureStream();
+            }
+            fresh() { return Date.now() - this.lastOut < 3000; }
+            reqKey() {
+                const now = Date.now(); if (now - this.lastKeyReq < 1000) return; this.lastKeyReq = now;
+                try { if (socket?.connected) socket.direct(this.id, { t: "kf", k: this.kind }); } catch { }
+            }
+            onFrame(f) {
+                if (this.dead) return; this.last = Date.now();
+                if (f.key && this.expect >= 0 && (f.seq < this.expect || f.seq > this.expect + 1000)) { this.pend.clear(); this.expect = -1; this.needKey = true; }   /* sender restarted */
+                else if (this.expect >= 0 && !this.needKey && f.seq < this.expect) return;                                                                        /* old / duplicate */
+                this.pend.set(f.seq, f); this.pump();
+            }
+            jump(k) { for (const q of [...this.pend.keys()]) if (q < k.seq) this.pend.delete(q); this.expect = k.seq; this.needKey = false; this.gapAt = 0; }
+            pump() {
+                if (this.dead) return;
+                for (; ;) {
+                    if (!this.needKey && this.expect >= 0 && this.pend.has(this.expect)) { const f = this.pend.get(this.expect); this.pend.delete(this.expect); this.expect++; this.gapAt = 0; this.decode(f); continue; }
+                    break;
+                }
+                if (!this.pend.size) return;
+                let k = null; for (const f of this.pend.values()) if (f.key && (!k || f.seq > k.seq)) k = f;
+                if (this.needKey || this.expect < 0) {
+                    if (k) { this.jump(k); return this.pump(); }
+                    this.reqKey();
+                } else {
+                    if (k && k.seq > this.expect) { this.jump(k); return this.pump(); }          /* a newer key-frame makes the missing frames unnecessary */
+                    const now = Date.now();
+                    if (!this.gapAt) this.gapAt = now;
+                    else if (now - this.gapAt > WC_GAP_MS) { this.needKey = true; this.gapAt = 0; this.reqKey(); }
+                }
+                while (this.pend.size > 40) { let mn = Infinity; for (const q of this.pend.keys()) if (q < mn) mn = q; this.pend.delete(mn); }
+                if (!this.tm) this.tm = BG.timeout(() => { this.tm = 0; this.pump(); }, 100);
+            }
+            configure(f) {
+                const kd = WC_CODECS.find(x => x.id === f.codec); if (!kd) return;
+                try { this.dec?.close(); } catch { }
+                const dec = new VideoDecoder({
+                    output: fr => this.out(fr),
+                    error: e => { console.warn("VideoDecoder error", e); if (this.dec === dec) { this.dec = null; this.needKey = true; this.reqKey(); } }
+                });
+                try { dec.configure({ codec: kd.c, codedWidth: f.w, codedHeight: f.h, optimizeForLatency: true }); this.dec = dec; this.cfgKey = f.codec + ":" + f.w + "x" + f.h; }
+                catch (e) { console.warn("decoder configure failed", e); this.dec = null; }
+            }
+            decode(f) {
+                if (f.key && (!this.dec || this.dec.state !== "configured" || this.cfgKey !== f.codec + ":" + f.w + "x" + f.h)) this.configure(f);
+                const d = this.dec; if (!d || d.state !== "configured") { this.needKey = true; return; }
+                if (!f.key && d.decodeQueueSize > 8) { this.needKey = true; this.reqKey(); return; }    /* decoder is behind → skip to the next key-frame instead of growing the delay */
+                try { d.decode(new EncodedVideoChunk({ type: f.key ? "key" : "delta", timestamp: f.seq * 1000, data: f.data })); }
+                catch { this.needKey = true; this.reqKey(); }
+            }
+            out(fr) {
+                if (this.dead) { fr.close(); return; }
+                const w = fr.displayWidth, h = fr.displayHeight;
+                if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
+                this.ctx.drawImage(fr, 0, 0); fr.close(); this.lastOut = Date.now();
+                const m = this.kind ? remoteScr : remoteCam;
+                if (m.get(this.id) !== this.stream) setRemote(this.id, this.kind, this.stream);
+            }
+            close() {
+                this.dead = true; BG.clear(this.tm); this.pend.clear();
+                try { this.dec?.close(); } catch { }
+                delRemote(this.id, this.kind, this.stream);
+                try { this.stream.getTracks().forEach(t => t.stop()); } catch { }
+            }
+        }
+        function getRxWC(id, kind) { const k = id + ":" + kind; let r = rxWcMap.get(k); if (!r) { r = new RxWC(id, kind); rxWcMap.set(k, r); } return r; }
         const rxMap = new Map(), reasm = new Map(), doneSeg = new Map();
         function getRx(id, kind) { const k = id + ":" + kind; let r = rxMap.get(k); if (!r) { r = new Rx(id, kind); rxMap.set(k, r); } return r; }
-        function dropRx(id, kind) { const k = id + ":" + kind, r = rxMap.get(k); if (r) { r.close(); rxMap.delete(k); } }
+        function dropRx(id, kind) { const k = id + ":" + kind, r = rxMap.get(k); if (r) { r.close(); rxMap.delete(k); } const w = rxWcMap.get(k); if (w) { w.close(); rxWcMap.delete(k); } }
         async function finishSeg(e) {
             try {
                 let n = 0; for (const p of e.parts) n += p.length;
                 const all = new Uint8Array(n); let o = 0; for (const p of e.parts) { all.set(p, o); o += p.length; }
                 const data = await unseal(all, e.enc);
                 if (!findMemberByPeer(e.id)) return;
+                if (wcFresh(e.id, e.kind)) return;                                   /* the low-latency stream is working → ignore the legacy one */
                 getRx(e.id, e.kind).push(new Blob([data], { type: e.mp4 ? "video/mp4" : "video/webm" }));
             } catch { /* corrupt / foreign packet → ignore */ }
         }
+        async function finishFrame(e) {
+            try {
+                let data;
+                if (e.parts.length === 1) data = e.parts[0]; else { let n = 0; for (const p of e.parts) n += p.length; data = new Uint8Array(n); let o = 0; for (const p of e.parts) { data.set(p, o); o += p.length; } }
+                data = await unseal(data, e.enc);
+                if (!findMemberByPeer(e.id)) return;
+                getRxWC(e.id, e.kind).onFrame({ seq: e.seq, key: e.key, codec: e.codec, w: e.w, h: e.h, data });
+            } catch { /* corrupt / foreign packet → ignore */ }
+        }
+        function onFramePacket(id, buf) {
+            if (!WC_DEC.ok || buf.length <= WC_HDR) return;
+            const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), kind = buf[0] - 2;
+            const seq = dv.getUint32(1), idx = dv.getUint16(5), total = dv.getUint16(7), fl = buf[9];
+            if (!total || idx >= total || total > 64) return;
+            const key = "f:" + id + ":" + kind + ":" + seq; if (doneSeg.has(key)) return;
+            const meta = { id, kind, seq, key: (fl & 1) === 1, enc: (fl & 2) === 2, codec: buf[10], w: dv.getUint16(11), h: dv.getUint16(13) };
+            if (total === 1) { doneSeg.set(key, Date.now()); finishFrame({ ...meta, parts: [Uint8Array.prototype.slice.call(buf, WC_HDR)] }); return; }
+            let e = reasm.get(key);
+            if (!e) { e = { ...meta, f: 1, parts: new Array(total), got: 0, total, t: Date.now() }; reasm.set(key, e); }
+            if (e.parts[idx]) return;
+            e.parts[idx] = Uint8Array.prototype.slice.call(buf, WC_HDR); e.got++;
+            if (e.got === e.total) { reasm.delete(key); doneSeg.set(key, Date.now()); finishFrame(e); }
+        }
         function onVideoPacket(id, buf) {
+            if (buf && buf[0] >= 2 && buf[0] <= 3) { onFramePacket(id, buf); return; }
             if (!buf || buf.length <= HDR || buf[0] > 1) return;
             const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), kind = buf[0];
             const seg = dv.getUint32(1), idx = dv.getUint16(5), total = dv.getUint16(7);
@@ -4128,7 +4316,7 @@
             e.parts[idx] = Uint8Array.prototype.slice.call(buf, HDR); e.got++;
             if (e.got === e.total) { reasm.delete(key); doneSeg.set(key, Date.now()); finishSeg(e); }
         }
-        BG.interval(() => { const now = Date.now(); reasm.forEach((e, k) => { if (now - e.t > 9000) reasm.delete(k); }); doneSeg.forEach((t, k) => { if (now - t > 20000) doneSeg.delete(k); }); }, 5000);
+        BG.interval(() => { const now = Date.now(); reasm.forEach((e, k) => { if (now - e.t > (e.f ? 2500 : 9000)) reasm.delete(k); }); doneSeg.forEach((t, k) => { if (now - t > 20000) doneSeg.delete(k); }); }, 5000);
 
         function removePeer(id) {
             dropRx(id, 0); dropRx(id, 1);
@@ -4142,9 +4330,9 @@
             socket.watch([...want]);
             remoteMembers.forEach(m => { const id = m.peerId; if (!id) return; if (!m.camOn) dropRx(id, 0); if (!m.scrOn) dropRx(id, 1); });
             const now = Date.now();
-            [...rxMap.values()].forEach(r => { if (now - r.last > 14000) dropRx(r.id, r.kind); });   /* sender vanished → free the monitor */
+            [...rxMap.values(), ...rxWcMap.values()].forEach(r => { if (now - r.last > 14000) dropRx(r.id, r.kind); });   /* sender vanished → free the monitor */
         }
-        BG.interval(ensureStreams, 1500);
+        BG.interval(ensureStreams, 700);
         document.addEventListener("visibilitychange", ensureStreams);
 
         /* ================= CAMERA / SCREEN (mutually exclusive) ================= */
@@ -4183,7 +4371,7 @@
             if (isCamOn) await stopCamera();
             $("screenBtn").disabled = true;
             try {
-                screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 12, max: 15 } }, audio: false });
+                screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 10, max: 15 } }, audio: false });
                 const t = screenStream.getVideoTracks()[0]; if (!t) throw new Error("No screen track.");
                 isScreenSharing = true; updateButtons(); startUplink(1, screenStream); updateScrStatus();
                 t.addEventListener("ended", stopScreenSharing, { once: true });
@@ -4267,9 +4455,10 @@
                     t.forEach(L => pubTo(L, `${base}/d/${to}`, s, 1));
                 },
                 /* video goes only to the brokers on which a watcher was actually seen (saves bandwidth) */
-                sendVideo(u8) { let ok = false; videoLinks().forEach(L => { if (pubTo(L, TVo, u8, 0)) ok = true; }); return ok; },
+                videoTargets,
+                sendVideo(u8, T) { let ok = false; (T || videoTargets()).forEach(L => { if (pubTo(L, TVo, u8, 0)) ok = true; }); return ok; },
                 congested() { const t = videoLinks(); return t.length > 0 && t.every(busy); },
-                watchers() { const now = Date.now(); let n = 0; members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid)) n++; }); return n; },
+                watchers(mode) { const now = Date.now(); let n = 0; members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid) && (mode !== "legacy" || !m.wc)) n++; }); return n; },
                 watch(ids) {
                     const want = new Set(ids.filter(x => typeof x === "string" && x !== cid && /^[a-z0-9]+$/i.test(x))); let changed = false;
                     for (const id of want) if (!vsubs.has(id)) { vsubs.add(id); upLinks().forEach(L => { try { L.c.subscribe(TV(id), { qos: 0 }); } catch { } }); changed = true; }
@@ -4289,18 +4478,38 @@
             const sendAll = (topic, payload, qos) => { let ok = false; for (const L of links) if (pubTo(L, topic, payload, qos)) ok = true; return ok; };
             const msg = obj => JSON.stringify({ id: cid, s: ++seq, ...obj });
             const pub = (obj, qos = 0) => sendAll(TM, msg(obj), qos);
-            const busy = L => { let ba = 0; try { const s = L.c?.stream; ba = (s?.socket || s?._socket || s)?.bufferedAmount || 0; } catch { } return L.pending > 6 || ba > 400000; };
+            const busy = L => { let ba = 0; try { const s = L.c?.stream; ba = ((s?.socket || s?._socket || s)?.bufferedAmount || 0) + (s?.writableLength || 0); } catch { } return L.pending > 8 || ba > 100000; };   /* small threshold = small queue = low delay */
+            /* choose the smallest set of brokers that reaches every watcher (+ one hot spare) instead of flooding all brokers */
+            const LINK_FRESH_MS = 12000;
+            const touch = (m, i) => { m.via.add(i); (m.vt || (m.vt = {}))[i] = Date.now(); };
             const videoLinks = () => {
-                const now = Date.now(), set = new Set();
-                members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid)) m.via.forEach(i => { if (links[i]?.up) set.add(i); }); });
-                const t = [...set].map(i => links[i]);
-                return t.length ? t : upLinks().slice(0, 1);
+                const now = Date.now(), W = [];
+                members.forEach(m => {
+                    if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid)) {
+                        const a = [...m.via].filter(i => links[i]?.up && now - ((m.vt || {})[i] || 0) < LINK_FRESH_MS);
+                        if (a.length) W.push(a);
+                    }
+                });
+                if (!W.length) return upLinks().slice(0, 1);
+                const chosen = new Set(), left = W.slice();
+                while (left.length) {
+                    const cand = new Map(); left.forEach(a => a.forEach(i => cand.set(i, (cand.get(i) || 0) + 1)));
+                    let best = -1, bs = -1e9; cand.forEach((n, i) => { const sc = n * 1000 - links[i].pending * 10 - links[i].fails; if (sc > bs) { bs = sc; best = i; } });
+                    chosen.add(best);
+                    for (let k = left.length - 1; k >= 0; k--) if (left[k].includes(best)) left.splice(k, 1);
+                }
+                if (chosen.size === 1) {
+                    const spare = upLinks().filter(l => !chosen.has(l.i) && W.some(a => a.includes(l.i))).sort((a, b) => a.pending - b.pending)[0];
+                    if (spare) chosen.add(spare.i);
+                }
+                return [...chosen].map(i => links[i]);
             };
+            const videoTargets = () => { const t = videoLinks(), ok = t.filter(L => !busy(L)); return ok.length ? ok : t.slice(0, 1); };
             const view = (sid, m) => ({ socketId: sid, peerId: m.peerId, userId: m.userId, name: m.name, camOn: m.camOn, scrOn: m.scrOn, studying: m.studying });
             const list = () => { const a = []; if (me) a.push(view(cid, me)); members.forEach((m, sid) => a.push(view(sid, m))); return a; };
             const sendList = () => fire("member-list", list());
             const hello = (reply, only) => {
-                const s = msg({ k: "hi", r: reply ? 1 : 0, peerId: me.peerId, userId: me.userId, name: me.name, camOn: me.camOn, sc: me.scrOn, studying: me.studying, w: watchList });
+                const s = msg({ k: "hi", r: reply ? 1 : 0, peerId: me.peerId, userId: me.userId, name: me.name, camOn: me.camOn, sc: me.scrOn, studying: me.studying, w: watchList, wc: WC_DEC.ok ? 1 : 0 });
                 if (only) pubTo(only, TM, s, 0); else sendAll(TM, s, 0);
             };
             /* the same message arrives once per shared broker → drop the copies */
@@ -4346,7 +4555,7 @@
             const parse = buf => { try { const d = JSON.parse(buf.toString()); return d && typeof d === "object" && typeof d.id === "string" && d.id !== cid ? d : null; } catch { return null; } };
             function onMessage(buf, L) {
                 const d = parse(buf); if (!d) return;
-                const known = members.get(d.id); if (known) known.via.add(L.i);          /* remember on which brokers this member is reachable */
+                const known = members.get(d.id); if (known) touch(known, L.i);          /* remember on which brokers this member is reachable */
                 if (d.k === "bye") {
                     /* a "bye" from ONE broker (its will message) only means the member left THAT broker */
                     if (known) { known.via.delete(L.i); if (!known.via.size) remove(d.id); }
@@ -4359,8 +4568,8 @@
                     if (!peerId || !validUid(d.userId) || d.userId === me.userId) return;
                     const watch = Array.isArray(d.w) ? d.w.filter(x => typeof x === "string").slice(0, 40) : [];
                     const prev = members.get(d.id);
-                    const info = { peerId, userId: d.userId, name, camOn: d.camOn === true, scrOn: d.sc === true, studying: d.studying === true, watch, seen: Date.now(), via: prev ? prev.via : new Set() };
-                    info.via.add(L.i);
+                    const info = { peerId, userId: d.userId, name, camOn: d.camOn === true, scrOn: d.sc === true, studying: d.studying === true, watch, wc: d.wc === 1, seen: Date.now(), via: prev ? prev.via : new Set(), vt: prev ? prev.vt : {} };
+                    touch(info, L.i);
                     for (const [sid, m] of members) if (sid !== d.id && m.userId === info.userId) remove(sid, true);   // same account reconnected
                     members.set(d.id, info);
                     if (!prev) {
@@ -4388,13 +4597,13 @@
             function onPos(buf, L) {
                 const d = parse(buf); if (!d) return;
                 const m = members.get(d.id); if (!m) return;
-                m.via.add(L.i); m.seen = Date.now();                                      /* a position packet is also proof of life */
+                touch(m, L.i); m.seen = Date.now();                                      /* a position packet is also proof of life */
                 fire("pos", { id: m.peerId, d });
             }
             function onDirect(buf, L) {
                 const d = parse(buf); if (!d) return;
                 const m = members.get(d.id); if (!m) return;
-                m.via.add(L.i);
+                touch(m, L.i);
                 if (d.s !== undefined && isDup(d.id + ":" + d.s)) return;
                 fire("direct", { from: m.peerId, d });
             }
@@ -4496,7 +4705,7 @@
             socket.on("study-profile", receiveProfile);
             socket.on("room-reaction", p => { if (p?.userId !== userId) showRoomReaction(p); });
             socket.on("pos", ({ id, d }) => onState(id, d));
-            socket.on("direct", ({ from, d }) => { if (d?.t === "rq") answerRecovery(from, d); else if (d?.t === "rs") onRecoveryReply(from, d); });
+            socket.on("direct", ({ from, d }) => { if (d?.t === "rq") answerRecovery(from, d); else if (d?.t === "rs") onRecoveryReply(from, d); else if (d?.t === "kf") onKeyRequest(d); });
             socket.on("video", ({ id, buf }) => onVideoPacket(id, buf));
         }
 
