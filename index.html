@@ -4455,7 +4455,7 @@
                     t.forEach(L => pubTo(L, `${base}/d/${to}`, s, 1));
                 },
                 /* video goes only to the brokers on which a watcher was actually seen (saves bandwidth) */
-                videoTargets,
+                videoTargets() { return videoTargets(); },
                 sendVideo(u8, T) { let ok = false; (T || videoTargets()).forEach(L => { if (pubTo(L, TVo, u8, 0)) ok = true; }); return ok; },
                 congested() { const t = videoLinks(); return t.length > 0 && t.every(busy); },
                 watchers(mode) { const now = Date.now(); let n = 0; members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid) && (mode !== "legacy" || !m.wc)) n++; }); return n; },
