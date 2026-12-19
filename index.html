@@ -2398,6 +2398,283 @@
                 margin-bottom: 10px
             }
         }
+
+
+        /* NORMAL MEETING — balanced two-up layout and reliable vertical scrolling */
+        #meetingView .meeting-grid {
+            display: grid !important;
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            width: 100%;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 340px));
+            grid-auto-rows: max-content;
+            justify-content: center;
+            align-content: start !important;
+            align-items: start !important;
+            justify-items: stretch !important;
+            gap: clamp(10px, 1.2vw, 16px);
+            padding: 10px 8px 22px;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(233, 191, 124, .48) transparent;
+            scroll-padding-block: 10px 20px;
+        }
+
+        #meetingView .meeting-grid::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        #meetingView .meeting-grid::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #meetingView .meeting-grid::-webkit-scrollbar-thumb {
+            border: 2px solid transparent;
+            border-radius: 10px;
+            background: rgba(233, 191, 124, .42);
+            background-clip: padding-box;
+        }
+
+        #meetingView .meeting-grid[data-tiles="1"] {
+            grid-template-columns: minmax(0, 420px);
+        }
+
+        /* Two participants always share one row whenever the screen can show two cards. */
+        #meetingView .meeting-grid[data-tiles="2"] {
+            grid-template-columns: repeat(2, minmax(0, 390px));
+        }
+
+        #meetingView .meeting-grid[data-tiles="3"],
+        #meetingView .meeting-grid[data-tiles="4"] {
+            grid-template-columns: repeat(2, minmax(0, 360px));
+        }
+
+        #meetingView .meeting-tile {
+            display: flex !important;
+            flex-direction: column;
+            align-self: start;
+            justify-self: stretch;
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0;
+            height: auto;
+            min-height: 0;
+        }
+
+        #meetingView .meeting-media,
+        #meetingView .meeting-tile.is-screen .meeting-media {
+            display: grid;
+            position: relative;
+            flex: 0 0 auto;
+            width: 100% !important;
+            height: auto !important;
+            min-width: 0;
+            min-height: 0 !important;
+            max-width: 100%;
+            max-height: none !important;
+            aspect-ratio: var(--meeting-aspect, 4 / 3) !important;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #meetingView .meeting-video,
+        #meetingView .meeting-tile.is-screen .meeting-video {
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain !important;
+            background: transparent;
+        }
+
+        #meetingView .meeting-meta {
+            width: 100%;
+            min-width: 0;
+            flex: 0 0 auto;
+        }
+
+        @media (max-width: 700px) {
+
+            /* Keep two participant cards side by side on phones too. */
+            #meetingView .meeting-grid[data-tiles="2"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            #meetingView .meeting-grid[data-tiles="3"],
+            #meetingView .meeting-grid[data-tiles="4"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            #meetingView .meeting-grid {
+                justify-content: stretch;
+                align-content: start !important;
+                padding: 8px 4px 18px;
+                gap: 9px;
+            }
+
+            #meetingView .meeting-meta {
+                gap: 7px;
+                padding: 8px 9px;
+            }
+
+            #meetingView .meeting-meta-avatar {
+                width: 28px;
+                height: 28px;
+                border-radius: 9px;
+            }
+
+            #meetingView .meeting-name {
+                font-size: 10px;
+            }
+
+            #meetingView .meeting-status {
+                font-size: 8px;
+            }
+
+            #meetingView .meeting-you {
+                padding: 3px 5px;
+                font-size: 7px;
+            }
+        }
+
+        @media (max-width: 390px) {
+
+            #meetingView .meeting-grid[data-tiles="2"],
+            #meetingView .meeting-grid[data-tiles="3"],
+            #meetingView .meeting-grid[data-tiles="4"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 7px;
+            }
+
+            #meetingView .meeting-meta {
+                padding: 7px;
+            }
+
+            #meetingView .meeting-meta-avatar {
+                display: none;
+            }
+
+            #meetingView .meeting-study-tag {
+                padding: 4px 6px;
+                font-size: 7px;
+            }
+        }
+
+
+
+        /* NORMAL MEETING — fixed gallery tracks, independent of participant count.
+           Desktop always has three equal columns. A room with one or two people
+           therefore uses exactly the same per-tile width as a larger room. */
+        #meetingView .meeting-grid,
+        #meetingView .meeting-grid.solo,
+        #meetingView .meeting-grid[data-tiles="1"],
+        #meetingView .meeting-grid[data-tiles="2"] {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            grid-auto-flow: row;
+            grid-auto-rows: max-content;
+            align-content: start !important;
+            align-items: start !important;
+            justify-content: stretch !important;
+            justify-items: stretch !important;
+            gap: clamp(10px, 1.2vw, 16px);
+            min-width: 0;
+            min-height: 0;
+            flex: 1 1 0;
+            overflow-x: hidden;
+            overflow-y: auto !important;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
+            padding: 4px 6px 16px 2px;
+        }
+
+        /* Every tile occupies one grid track. Do not expand solo or two-person tiles. */
+        #meetingView .meeting-tile,
+        #meetingView .meeting-grid.solo .meeting-tile,
+        #meetingView .meeting-grid[data-tiles="1"] .meeting-tile,
+        #meetingView .meeting-grid[data-tiles="2"] .meeting-tile {
+            display: flex;
+            flex-direction: column;
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0;
+            justify-self: stretch !important;
+            align-self: start;
+            margin: 0;
+        }
+
+        /* The frame follows the real source ratio but always fills the same-width tile. */
+        #meetingView .meeting-media,
+        #meetingView .meeting-tile.is-screen .meeting-media {
+            display: grid;
+            position: relative;
+            width: 100% !important;
+            height: auto !important;
+            min-width: 0;
+            min-height: 0 !important;
+            max-width: 100%;
+            max-height: none !important;
+            aspect-ratio: var(--meeting-aspect, 4 / 3) !important;
+            flex: 0 0 auto;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #meetingView .meeting-video,
+        #meetingView .meeting-tile.is-screen .meeting-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: transparent;
+        }
+
+        #meetingView .meeting-meta {
+            width: 100%;
+            min-width: 0;
+        }
+
+        /* Smaller viewports reduce the number of columns, never based on headcount. */
+        @media (max-width: 900px) {
+
+            #meetingView .meeting-grid,
+            #meetingView .meeting-grid.solo,
+            #meetingView .meeting-grid[data-tiles="1"],
+            #meetingView .meeting-grid[data-tiles="2"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        /* Keep two people side by side on mobile as long as two usable tracks fit. */
+        @media (max-width: 520px) {
+
+            #meetingView .meeting-grid,
+            #meetingView .meeting-grid.solo,
+            #meetingView .meeting-grid[data-tiles="1"],
+            #meetingView .meeting-grid[data-tiles="2"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px;
+                padding-right: 4px;
+            }
+
+            #meetingView .meeting-tile {
+                border-radius: 14px;
+            }
+
+            #meetingView .meeting-meta {
+                padding: 8px 9px;
+            }
+        }
+
+        @media (max-width: 359px) {
+
+            #meetingView .meeting-grid,
+            #meetingView .meeting-grid.solo,
+            #meetingView .meeting-grid[data-tiles="1"],
+            #meetingView .meeting-grid[data-tiles="2"] {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+        }
     </style>
 
     <style id="cafeEnhancementStyles">
@@ -2696,6 +2973,996 @@
                 bottom: calc(var(--dockH, 84px) + 84px);
             }
         }
+
+        /* READING ROOM DISPLAY MODES · 3D / NORMAL */
+        .room-mode-switch {
+            position: fixed;
+            z-index: 45;
+            top: calc(var(--topH, 64px) + 18px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            align-items: center;
+            gap: 4px;
+            padding: 5px;
+            border-radius: 16px;
+            background: rgba(18, 14, 24, .88);
+            border-color: rgba(233, 191, 124, .2);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .07);
+            backdrop-filter: blur(24px) saturate(1.25);
+            -webkit-backdrop-filter: blur(24px) saturate(1.25);
+        }
+
+        #roomScreen.reading-room-active #roomModeSwitch {
+            display: flex;
+        }
+
+        .mode-choice {
+            min-width: 112px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 13px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            color: #aaa1b4;
+            background: transparent;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .15px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .mode-choice svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: 0 0 auto;
+        }
+
+        .mode-choice:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .mode-choice[aria-pressed="true"] {
+            color: #241707;
+            border-color: rgba(255, 255, 255, .22);
+            background: linear-gradient(115deg, #f3d398, #d9a04a);
+            box-shadow: 0 5px 16px rgba(201, 143, 61, .24), inset 0 1px 0 rgba(255, 255, 255, .42);
+        }
+
+        .mode-choice:focus-visible {
+            outline: 2px solid #f3d398;
+            outline-offset: 3px;
+        }
+
+        .mode-choice:disabled {
+            opacity: .38;
+            cursor: not-allowed;
+        }
+
+        #meetingView {
+            display: none;
+            position: fixed;
+            z-index: 3;
+            top: calc(var(--topH, 64px) + 76px);
+            left: clamp(14px, 3vw, 42px);
+            right: clamp(14px, 3vw, 42px);
+            bottom: calc(var(--dockH, 84px) + 20px);
+            max-width: 1580px;
+            margin: 0 auto;
+            padding: clamp(14px, 2.4vw, 28px);
+            overflow: hidden;
+            flex-direction: column;
+            border: 1px solid rgba(233, 191, 124, .12);
+            border-radius: 28px;
+            background: radial-gradient(ellipse at 9% 0%, rgba(201, 143, 61, .105), transparent 38%),
+                radial-gradient(ellipse at 100% 100%, rgba(139, 124, 246, .10), transparent 40%),
+                linear-gradient(145deg, rgba(22, 18, 29, .92), rgba(11, 9, 16, .91));
+            box-shadow: 0 25px 80px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .045);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        #roomScreen.normal-mode #stage {
+            display: none !important;
+        }
+
+        #roomScreen.normal-mode.reading-room-active #meetingView {
+            display: flex;
+        }
+
+        #roomScreen.normal-mode #seatBtn,
+        #roomScreen.normal-mode #hudBtn {
+            display: none !important;
+        }
+
+        .meeting-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 18px;
+            flex: 0 0 auto;
+            padding: 2px 2px 18px;
+        }
+
+        .meeting-kicker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 7px;
+            color: #e9bf7c;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2.2px;
+        }
+
+        .meeting-kicker i {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #45d69a;
+            box-shadow: 0 0 0 4px rgba(69, 214, 154, .12), 0 0 14px rgba(69, 214, 154, .58);
+            animation: meetingPulse 2.2s ease-in-out infinite;
+        }
+
+        @keyframes meetingPulse {
+            50% {
+                box-shadow: 0 0 0 7px rgba(69, 214, 154, 0), 0 0 18px rgba(69, 214, 154, .7);
+            }
+        }
+
+        .meeting-heading h2 {
+            color: #f7f0e8;
+            font: 700 clamp(24px, 3vw, 34px)/1.1 "Playfair Display", Georgia, serif;
+            letter-spacing: -.5px;
+        }
+
+        .meeting-heading p {
+            color: #a69daf;
+            font-size: 11px;
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        .meeting-overview {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
+
+        .overview-stat {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 105px;
+            padding: 9px 12px;
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .035);
+        }
+
+        .overview-icon {
+            width: 29px;
+            height: 29px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            font-size: 17px;
+            color: #e9bf7c;
+            background: rgba(233, 191, 124, .11);
+        }
+
+        .overview-icon.video-icon {
+            color: #a99bff;
+            background: rgba(139, 124, 246, .12);
+        }
+
+        .overview-stat b {
+            display: block;
+            color: #f7f0e8;
+            font-size: 16px;
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .overview-stat small {
+            display: block;
+            margin-top: 3px;
+            color: #8e8799;
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+        }
+
+        .meeting-grid {
+            min-height: 0;
+            flex: 1 1 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+            align-content: start;
+            align-items: start;
+            gap: clamp(10px, 1.5vw, 18px);
+            padding: 3px 4px 12px 2px;
+            overflow: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(233, 191, 124, .42) transparent;
+        }
+
+        .meeting-grid::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .meeting-grid::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .meeting-grid::-webkit-scrollbar-thumb {
+            border-radius: 10px;
+            background: rgba(233, 191, 124, .38);
+        }
+
+        .meeting-grid.solo {
+            grid-template-columns: minmax(0, min(100%, 760px));
+            justify-content: center;
+        }
+
+        .meeting-tile {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid rgba(233, 191, 124, .15);
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(35, 29, 43, .96), rgba(19, 16, 25, .98));
+            box-shadow: 0 12px 34px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .035);
+            animation: meetingTileIn .28s ease both;
+            transition: border-color .2s, transform .2s, box-shadow .2s;
+        }
+
+        .meeting-tile:hover {
+            border-color: rgba(233, 191, 124, .34);
+            transform: translateY(-2px);
+            box-shadow: 0 17px 42px rgba(0, 0, 0, .3), 0 0 24px rgba(233, 191, 124, .045);
+        }
+
+        @keyframes meetingTileIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(.99);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .meeting-media {
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            place-items: center;
+            width: 100%;
+            aspect-ratio: 16/10;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 42%, rgba(139, 124, 246, .18), transparent 42%),
+                radial-gradient(ellipse at 15% 100%, rgba(201, 143, 61, .15), transparent 52%), #15111c;
+        }
+
+        .meeting-tile.is-screen .meeting-media {
+            aspect-ratio: 16/9;
+            background: #08070b;
+        }
+
+        .meeting-video {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #09080d;
+        }
+
+        .meeting-video.visible {
+            display: block;
+        }
+
+        .meeting-tile.is-screen .meeting-video {
+            object-fit: contain;
+        }
+
+        .meeting-placeholder {
+            position: relative;
+            z-index: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            height: 100%;
+            color: #aaa0b5;
+            background-image: radial-gradient(circle at center, rgba(255, 255, 255, .025), transparent 55%);
+        }
+
+        .meeting-avatar {
+            width: clamp(62px, 7vw, 88px);
+            height: clamp(62px, 7vw, 88px);
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .32);
+            border-radius: 50%;
+            color: #211707;
+            background: linear-gradient(135deg, #f3d398, #c98f3d);
+            box-shadow: 0 10px 34px rgba(201, 143, 61, .23), inset 0 1px 0 rgba(255, 255, 255, .55);
+            font-size: clamp(22px, 3vw, 31px);
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .meeting-placeholder-text {
+            max-width: 80%;
+            color: #93899f;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .meeting-media-top {
+            position: absolute;
+            z-index: 2;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .meeting-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 70%;
+            padding: 6px 9px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 9px;
+            color: #f4ede7;
+            background: rgba(12, 10, 16, .64);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: .9px;
+            text-transform: uppercase;
+        }
+
+        .meeting-tag i {
+            width: 6px;
+            height: 6px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: #9c91a8;
+        }
+
+        .meeting-tile.has-video .meeting-tag i {
+            background: #45d69a;
+            box-shadow: 0 0 9px rgba(69, 214, 154, .6);
+        }
+
+        .meeting-study-tag {
+            padding: 6px 9px;
+            border: 1px solid rgba(233, 191, 124, .2);
+            border-radius: 9px;
+            color: #f3d398;
+            background: rgba(39, 29, 18, .72);
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: .75px;
+            backdrop-filter: blur(12px);
+        }
+
+        .meeting-study-tag[hidden] {
+            display: none !important;
+        }
+
+        .meeting-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            padding: 12px 14px;
+        }
+
+        .meeting-meta-avatar {
+            width: 34px;
+            height: 34px;
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(233, 191, 124, .25);
+            border-radius: 12px;
+            color: #f3d398;
+            background: rgba(233, 191, 124, .09);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .meeting-meta-copy {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .meeting-name {
+            overflow: hidden;
+            color: #f4eee8;
+            font-size: 12px;
+            font-weight: 800;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .meeting-status {
+            overflow: hidden;
+            margin-top: 4px;
+            color: #8e8799;
+            font-size: 9px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .meeting-you {
+            flex: 0 0 auto;
+            padding: 4px 7px;
+            border: 1px solid rgba(233, 191, 124, .2);
+            border-radius: 7px;
+            color: #e9bf7c;
+            background: rgba(233, 191, 124, .07);
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: .6px;
+        }
+
+        .meeting-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex: 0 0 auto;
+            padding: 12px 3px 0;
+            border-top: 1px solid rgba(255, 255, 255, .055);
+            color: #797184;
+            font-size: 9px;
+        }
+
+        .meeting-footer>span:first-child {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .meeting-footer-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #45d69a;
+            box-shadow: 0 0 9px rgba(69, 214, 154, .45);
+        }
+
+        @media (max-width: 900px) {
+            .meeting-tile.is-screen {
+                grid-column: auto;
+            }
+
+            #meetingView {
+                left: 12px;
+                right: 12px;
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .room-mode-switch {
+                top: calc(var(--topH, 64px) + 10px);
+            }
+
+            .mode-choice {
+                min-width: 102px;
+                height: 36px;
+                padding: 0 10px;
+            }
+
+            #meetingView {
+                top: calc(var(--topH, 64px) + 68px);
+                bottom: calc(var(--dockH, 84px) + 16px);
+                left: 8px;
+                right: 8px;
+                padding: 14px 12px;
+                border-radius: 22px;
+            }
+
+            .meeting-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+                padding-bottom: 12px;
+            }
+
+            .meeting-heading h2 {
+                font-size: 25px;
+            }
+
+            .meeting-heading p {
+                margin-top: 5px;
+            }
+
+            .meeting-overview {
+                width: 100%;
+            }
+
+            .overview-stat {
+                min-width: 0;
+                flex: 1;
+                padding: 7px 9px;
+            }
+
+            .meeting-grid,
+            .meeting-grid.solo {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .meeting-media {
+                aspect-ratio: 16/9;
+            }
+
+            .meeting-footer {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 5px;
+                padding-top: 9px;
+                font-size: 8px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .mode-choice {
+                min-width: 94px;
+                gap: 6px;
+                font-size: 10px;
+            }
+
+            .mode-choice svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            #meetingView {
+                top: calc(var(--topH, 64px) + 68px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .meeting-kicker i,
+            .meeting-tile {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+
+        /* NORMAL MEETING — balanced stage and restrained participant tiles */
+        #meetingView {
+            top: calc(var(--topH, 64px) + 66px);
+            left: clamp(8px, 1.15vw, 18px);
+            right: clamp(8px, 1.15vw, 18px);
+            bottom: calc(var(--dockH, 84px) + 8px);
+            max-width: none;
+            padding: clamp(10px, 1.35vw, 20px) clamp(10px, 1.6vw, 24px) 10px;
+            border-radius: 24px;
+            min-height: 0;
+        }
+
+        .meeting-heading {
+            align-items: center;
+            gap: 14px;
+            padding: 0 2px 9px;
+        }
+
+        .meeting-kicker {
+            margin-bottom: 4px;
+            font-size: 8px;
+        }
+
+        .meeting-heading h2 {
+            font-size: clamp(20px, 2.2vw, 27px);
+        }
+
+        .meeting-heading p {
+            margin-top: 4px;
+            font-size: 10px;
+        }
+
+        .meeting-overview {
+            gap: 7px;
+        }
+
+        .overview-stat {
+            min-width: 94px;
+            padding: 7px 9px;
+            gap: 7px;
+        }
+
+        .overview-icon {
+            width: 25px;
+            height: 25px;
+            font-size: 14px;
+        }
+
+        .overview-stat b {
+            font-size: 14px;
+        }
+
+        .overview-stat small {
+            font-size: 7px;
+        }
+
+        .meeting-grid {
+            min-height: 0;
+            flex: 1 1 0;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+            grid-auto-rows: max-content;
+            align-content: center;
+            align-items: center;
+            justify-items: center;
+            gap: clamp(10px, 1.2vw, 16px);
+            padding: 6px 5px 8px 2px;
+        }
+
+        .meeting-grid.solo {
+            grid-template-columns: minmax(0, min(100%, 620px));
+            justify-content: center;
+            align-content: center;
+        }
+
+        .meeting-tile {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 440px;
+            min-width: 0;
+            min-height: 0;
+            height: auto;
+        }
+
+        .meeting-media,
+        .meeting-tile.is-screen .meeting-media {
+            flex: 0 0 auto;
+            width: 100%;
+            height: min(29vh, 238px);
+            min-height: 160px;
+            max-height: 238px;
+            aspect-ratio: auto;
+        }
+
+        .meeting-meta {
+            flex: 0 0 auto;
+            padding: 9px 11px;
+        }
+
+        .meeting-grid.solo .meeting-tile {
+            max-width: 620px;
+        }
+
+        .meeting-grid.solo .meeting-media {
+            height: min(35vh, 285px);
+            max-height: 285px;
+        }
+
+        /* One feed: a calm, medium-sized card rather than a full-screen selfie. */
+        .meeting-grid[data-tiles="1"] {
+            grid-template-columns: minmax(0, min(100%, 620px));
+            justify-content: center;
+            align-content: center;
+        }
+
+        .meeting-grid[data-tiles="1"] .meeting-tile {
+            max-width: 620px;
+        }
+
+        .meeting-grid[data-tiles="1"] .meeting-media {
+            height: min(34vh, 280px);
+            max-height: 280px;
+        }
+
+        /* Two feeds: two balanced side-by-side tiles on wider screens. */
+        .meeting-grid[data-tiles="2"] {
+            grid-template-columns: repeat(2, minmax(0, 480px));
+            justify-content: center;
+            align-content: center;
+        }
+
+        .meeting-grid[data-tiles="2"] .meeting-tile {
+            max-width: 480px;
+        }
+
+        .meeting-grid[data-tiles="2"] .meeting-media {
+            height: min(29vh, 225px);
+            min-height: 150px;
+            max-height: 225px;
+        }
+
+        /* Larger rooms use a denser gallery with smaller tiles. */
+        .meeting-grid[data-tiles="3"] .meeting-media,
+        .meeting-grid[data-tiles="4"] .meeting-media,
+        .meeting-grid[data-tiles="5"] .meeting-media,
+        .meeting-grid[data-tiles="6"] .meeting-media {
+            height: min(26vh, 205px);
+            min-height: 145px;
+            max-height: 205px;
+        }
+
+        .meeting-footer {
+            padding-top: 8px;
+            font-size: 8px;
+        }
+
+        @media (max-width: 900px) {
+            #meetingView {
+                left: 8px;
+                right: 8px;
+            }
+
+            .meeting-grid[data-tiles="2"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            #meetingView {
+                top: calc(var(--topH, 64px) + 6px);
+                left: 6px;
+                right: 6px;
+                bottom: calc(var(--dockH, 84px) + 6px);
+                padding: 10px 9px 8px;
+                border-radius: 19px;
+            }
+
+            .room-mode-switch {
+                top: calc(var(--topH, 64px) + 8px);
+            }
+
+            .meeting-heading {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 7px;
+                padding: 0 1px 8px;
+            }
+
+            .meeting-kicker {
+                font-size: 7px;
+                letter-spacing: 1.3px;
+            }
+
+            .meeting-heading h2 {
+                font-size: 20px;
+            }
+
+            .meeting-heading p {
+                display: none;
+            }
+
+            .meeting-overview {
+                width: auto;
+                gap: 5px;
+            }
+
+            .overview-stat {
+                min-width: 61px;
+                padding: 5px 6px;
+                gap: 4px;
+            }
+
+            .overview-icon {
+                display: none;
+            }
+
+            .overview-stat b {
+                font-size: 12px;
+            }
+
+            .overview-stat small {
+                font-size: 6px;
+                letter-spacing: .7px;
+            }
+
+            .meeting-grid,
+            .meeting-grid.solo,
+            .meeting-grid[data-tiles="1"],
+            .meeting-grid[data-tiles="2"] {
+                grid-template-columns: minmax(0, min(100%, 600px));
+                grid-auto-rows: max-content;
+                align-content: center;
+                justify-items: center;
+                gap: 9px;
+            }
+
+            .meeting-tile,
+            .meeting-grid.solo .meeting-tile,
+            .meeting-grid[data-tiles="1"] .meeting-tile,
+            .meeting-grid[data-tiles="2"] .meeting-tile {
+                max-width: 600px;
+            }
+
+            .meeting-media,
+            .meeting-grid.solo .meeting-media,
+            .meeting-grid[data-tiles="1"] .meeting-media,
+            .meeting-grid[data-tiles="2"] .meeting-media,
+            .meeting-tile.is-screen .meeting-media {
+                height: min(27vh, 205px);
+                min-height: 135px;
+                max-height: 205px;
+            }
+
+            .meeting-footer {
+                display: none;
+            }
+        }
+
+        @media (max-width: 380px) {
+            #meetingView {
+                top: calc(var(--topH, 64px) + 6px);
+            }
+
+            .meeting-heading h2 {
+                font-size: 18px;
+            }
+
+            .meeting-kicker {
+                letter-spacing: 1px;
+            }
+        }
+
+        @media (max-height: 650px) and (min-width: 701px) {
+            #meetingView {
+                top: calc(var(--topH, 64px) + 6px);
+                bottom: calc(var(--dockH, 84px) + 5px);
+                padding-top: 8px;
+                padding-bottom: 7px;
+            }
+
+            .meeting-heading {
+                padding-bottom: 6px;
+            }
+
+            .meeting-heading p {
+                display: none;
+            }
+
+            .meeting-media,
+            .meeting-grid[data-tiles="1"] .meeting-media,
+            .meeting-grid[data-tiles="2"] .meeting-media {
+                height: min(25vh, 175px);
+                min-height: 125px;
+                max-height: 175px;
+            }
+
+            .meeting-footer {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .meeting-tile {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+
+
+        /* NORMAL MEETING — aspect-correct media frames (camera and screen share) */
+        #meetingView .meeting-grid {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            justify-items: center;
+            align-content: center;
+            align-items: center;
+        }
+
+        #meetingView .meeting-grid[data-tiles="1"] {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+        }
+
+        #meetingView .meeting-grid[data-tiles="2"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            justify-items: center;
+        }
+
+        #meetingView .meeting-tile {
+            display: flex;
+            flex-direction: column;
+            width: fit-content;
+            max-width: 100%;
+            min-width: 0;
+            justify-self: center;
+        }
+
+        #meetingView .meeting-media {
+            position: relative;
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            width: var(--meeting-media-width, 320px);
+            height: var(--meeting-media-height, 240px);
+            max-width: 100%;
+            min-height: 0;
+            max-height: none;
+            aspect-ratio: auto;
+            margin-inline: auto;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 42%, rgba(139, 124, 246, .13), transparent 48%), #17131e;
+        }
+
+        #meetingView .meeting-tile.is-screen .meeting-media {
+            background: radial-gradient(ellipse at center, rgba(139, 124, 246, .08), transparent 68%), #17131e;
+        }
+
+        #meetingView .meeting-video,
+        #meetingView .meeting-tile.is-screen .meeting-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: transparent;
+        }
+
+        #meetingView .meeting-meta {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #meetingView .meeting-placeholder {
+            min-width: 0;
+            min-height: 100%;
+        }
+
+        @media (max-width: 900px) {
+            #meetingView .meeting-grid[data-tiles="2"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+
+            #meetingView .meeting-grid,
+            #meetingView .meeting-grid.solo,
+            #meetingView .meeting-grid[data-tiles="1"],
+            #meetingView .meeting-grid[data-tiles="2"] {
+                grid-template-columns: minmax(0, 1fr);
+                justify-items: center;
+                align-content: center;
+            }
+
+            #meetingView .meeting-tile {
+                max-width: 100%;
+            }
+        }
     </style>
 
 </head>
@@ -2769,6 +4036,48 @@
             <button id="peopleBtn" type="button" aria-label="Participants">👥 <b id="peopleN">1</b></button>
             <button id="uiShow" type="button" aria-label="Show interface">☰</button>
         </div>
+
+        <div id="roomModeSwitch" class="room-mode-switch glass" role="group" aria-label="Reading Room display mode">
+            <button type="button" class="mode-choice" data-room-mode="3d" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+                    <path d="m4.5 7.7 7.5 4.4 7.5-4.4M12 12.1V21" />
+                </svg>
+                <span>3D Room</span>
+            </button>
+            <button type="button" class="mode-choice" data-room-mode="normal" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="13" rx="2.5" />
+                    <path d="M8 21h8M12 17v4M8 10h8M8 13h4" />
+                </svg>
+                <span>Normal</span>
+            </button>
+        </div>
+
+        <section id="meetingView" style="height: 80%;" aria-label="Normal Reading Room meeting">
+            <div class="meeting-heading">
+                <div>
+                    <div class="meeting-kicker"><i></i> FOCUS HALL · LIVE SESSION</div>
+                    <h2>Reading Room</h2>
+                    <p>A simple, lightweight meeting space. Stay focused together.</p>
+                </div>
+                <div class="meeting-overview">
+                    <div class="overview-stat">
+                        <span class="overview-icon people-icon">◎</span>
+                        <span><b id="meetingCount">1</b><small>IN ROOM</small></span>
+                    </div>
+                    <div class="overview-stat">
+                        <span class="overview-icon video-icon">▣</span>
+                        <span><b id="meetingVideoCount">0</b><small>LIVE FEEDS</small></span>
+                    </div>
+                </div>
+            </div>
+            <div id="meetingGrid" class="meeting-grid" aria-live="polite"></div>
+            <div class="meeting-footer">
+                <span><i class="meeting-footer-dot"></i> Your room stays synced while you use Normal mode.</span>
+                <span>Camera and screen sharing are managed from the bottom toolbar.</span>
+            </div>
+        </section>
 
         <div id="gameBg" style="display:none"></div>
         <section class="panel" id="gameTab">
@@ -2975,6 +4284,10 @@
 
         /* ================= STATE ================= */
         let socket = null, myId = "", userId = "", userName = "", joined = false, view = "room";
+        let roomMode = (() => {
+            try { return localStorage.getItem("fh_room_mode") === "normal" ? "normal" : "3d"; }
+            catch { return "3d"; }
+        })();
         let shareStream = null, screenStream = null;
         let isCamOn = false, isScreenSharing = false, isStudying = false, facePresent = false;
         let ownStats = { version: 1, days: {}, rolls: [] };
@@ -3111,7 +4424,22 @@
 
         /* ================= THREE.JS WORLD — LIBRARY ================= */
         const canvas = $("c3d");
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
+        let webglAvailable = true, renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
+        } catch (error) {
+            webglAvailable = false;
+            roomMode = "normal";
+            console.warn("[FocusHall] WebGL is unavailable. Starting in Normal Meeting mode.", error);
+            // Minimal renderer facade: the remaining application code can initialise its
+            // room state and networking without requiring a GPU-backed drawing context.
+            renderer = {
+                shadowMap: { enabled: false },
+                capabilities: { getMaxAnisotropy: () => 1 },
+                setPixelRatio() { }, setSize() { }, setRenderTarget() { },
+                clear() { }, render() { }
+            };
+        }
         // A fixed render scale avoids reallocating GPU buffers while the player moves.
         const FIXED_PIXEL_RATIO = Math.min(window.devicePixelRatio || 1, PR_CAP);
         renderer.setPixelRatio(FIXED_PIXEL_RATIO);
@@ -3119,13 +4447,36 @@
         // Dynamic shadows + multisampled half-float post-processing were unnecessarily
         // expensive on integrated GPUs. Stable byte targets keep frame delivery predictable.
         renderer.shadowMap.enabled = false;
-        const ENV = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+        let ENV;
+        if (webglAvailable) {
+            try { ENV = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; }
+            catch (error) {
+                webglAvailable = false; roomMode = "normal";
+                console.warn("[FocusHall] Environment rendering is unavailable. Using Normal Meeting mode.", error);
+                ENV = new THREE.Texture();
+            }
+        } else ENV = new THREE.Texture();
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x120d12); scene.fog = new THREE.Fog(0x120d12, 32, 92);
         const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 100); camera.rotation.order = "YXZ";
-        const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false }));
-        composer.setPixelRatio(FIXED_PIXEL_RATIO);
-        composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .22, .45, .88)); composer.addPass(new OutputPass());
+        let composer;
+        const makeIdleComposer = () => ({ setPixelRatio() { }, setSize() { }, addPass() { }, render() { } });
+        if (webglAvailable) {
+            try {
+                composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false }));
+                composer.setPixelRatio(FIXED_PIXEL_RATIO);
+                composer.addPass(new RenderPass(scene, camera));
+                composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .22, .45, .88));
+                composer.addPass(new OutputPass());
+            } catch (error) {
+                webglAvailable = false; roomMode = "normal";
+                console.warn("[FocusHall] 3D post-processing is unavailable. Using Normal Meeting mode.", error);
+                composer = makeIdleComposer();
+            }
+        } else {
+            composer = makeIdleComposer();
+            composer.setPixelRatio(FIXED_PIXEL_RATIO);
+        }
         let rendererContextLost = false;
         canvas.addEventListener("webglcontextlost", e => {
             e.preventDefault(); rendererContextLost = true;
@@ -3138,6 +4489,7 @@
             composer.setPixelRatio(FIXED_PIXEL_RATIO); composer.setSize(Math.max(1, innerWidth), Math.max(1, innerHeight));
             camera.aspect = Math.max(1, innerWidth) / Math.max(1, innerHeight); camera.updateProjectionMatrix();
             const notice = document.getElementById("graphicsRecovery"); if (notice) notice.hidden = true;
+            if (webglAvailable && joined && view === "room" && roomMode === "3d") start3DLoop();
         }, false);
         const hemi = new THREE.HemisphereLight(0xffe2bd, 0x2a1d33, 1.0); scene.add(hemi);
         const moon = new THREE.DirectionalLight(0xc4cfff, .95); moon.position.set(-6, 10, 8); moon.castShadow = true;
@@ -5534,7 +6886,7 @@
         }
         function stand() {
             if (mySeat < 0) return;
-            if (isScreenSharing) stopScreenSharing();
+            /* A screen share belongs to the participant, not to the occupied chair. */
             const c = chairs[mySeat], s = Math.sin(c.ry), co = Math.cos(c.ry);
             let spot = null;
             for (const d of [1.0, 1.4, 1.8]) { for (const [dx, dz] of [[s, co], [-s, -co], [co, -s], [-co, s]]) { if (!blocked(c.x + dx * d, c.z + dz * d)) { spot = [c.x + dx * d, c.z + dz * d]; break; } } if (spot) break; }
@@ -5765,19 +7117,29 @@
                 renderWidth = w; renderHeight = h;
             }
         }
-        let lastT = performance.now();
+        let lastT = performance.now(), frameRaf = 0;
         function frame(now) {
-            requestAnimationFrame(frame);
+            frameRaf = 0;
+            if (!webglAvailable || !joined || view !== "room" || roomMode !== "3d" || rendererContextLost) return;
             const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
-            if (!joined || view !== "room" || rendererContextLost) return;
             resize(); movePlayer(dt); updateWorld(dt); upTick(now, dt); extraTick(now, dt); updateCafeService(now, dt); placeCamera();
             try { composer.render(); }
             catch (err) {
                 console.warn("Post-processing frame failed; using the direct renderer for this frame.", err);
                 try { renderer.setRenderTarget(null); renderer.clear(); renderer.render(scene, camera); } catch (renderErr) { console.error("3D frame recovery failed.", renderErr); }
             }
+            frameRaf = requestAnimationFrame(frame);
         }
-        requestAnimationFrame(frame);
+        function start3DLoop() {
+            if (!frameRaf && webglAvailable && joined && view === "room" && roomMode === "3d" && !rendererContextLost) {
+                lastT = performance.now();
+                frameRaf = requestAnimationFrame(frame);
+            }
+        }
+        function stop3DLoop() {
+            if (frameRaf) cancelAnimationFrame(frameRaf);
+            frameRaf = 0;
+        }
 
         /* ================= POSITION (sent through the socket, only when needed) ================= */
         let lastPos = { x: 1e9, z: 1e9, ry: 0, seat: -2, y: 0, g: "", at: 0 };
@@ -6327,8 +7689,9 @@
         $("camBtn").addEventListener("click", () => isCamOn ? stopCamera() : startCamera());
 
         async function startScreenSharing() {
-            if (mySeat < 0) { setStatus("Sit on a chair first — your screen appears on your desk monitor.", true); return; }
-            if (!navigator.mediaDevices?.getDisplayMedia) { setStatus("Screen sharing is unavailable in this browser.", true); return; }
+            /* Screen sharing is a room-level feature, not a 3D seat/desk feature.
+               It must work in Normal mode and while the user is standing in 3D. */
+            if (!navigator.mediaDevices?.getDisplayMedia) { setStatus("Screen sharing is unavailable in this browser. Use HTTPS or localhost.", true); return; }
             if (isCamOn) await stopCamera();
             $("screenBtn").disabled = true;
             try {
@@ -6336,15 +7699,20 @@
                 const t = screenStream.getVideoTracks()[0]; if (!t) throw new Error("No screen track.");
                 isScreenSharing = true; updateButtons(); startUplink(1, screenStream); updateScrStatus();
                 t.addEventListener("ended", stopScreenSharing, { once: true });
-                setStatus("Your screen is shown on your monitor. Camera is disabled while sharing.");
+                renderMeetingGallery();
+                setStatus("Your screen is now shared with the Reading Room. Camera is disabled while sharing.");
             } catch (e) {
                 if (e?.name !== "NotAllowedError") { console.error(e); setStatus(e.message || "Could not share screen.", true); }
                 screenStream?.getTracks().forEach(t => t.stop()); screenStream = null; isScreenSharing = false; updateButtons();
             } finally { $("screenBtn").disabled = false; }
         }
         function stopScreenSharing() {
-            screenStream?.getTracks().forEach(t => { try { t.stop(); } catch { } });
-            screenStream = null; isScreenSharing = false; stopUplink(1); updateScrStatus(); updateButtons(); setStatus("Screen sharing stopped.");
+            const stoppedStream = screenStream;
+            screenStream = null;
+            isScreenSharing = false;
+            stoppedStream?.getTracks().forEach(track => { try { track.stop(); } catch { } });
+            stopUplink(1); updateScrStatus(); updateButtons(); renderMeetingGallery();
+            setStatus("Screen sharing stopped.");
         }
         $("screenBtn").addEventListener("click", () => isScreenSharing ? stopScreenSharing() : startScreenSharing());
 
@@ -6749,6 +8117,193 @@
         }
         $("studyBtn").addEventListener("click", () => isStudying ? stopStudy() : startStudy());
 
+
+        /* ================= NORMAL MEETING GALLERY =================
+           Reuses the already-decoded room video streams; it does not
+           open a second camera capture or create another transport. */
+        const meetingTiles = new Map();
+        function meetingInitials(name) {
+            return String(name || "Participant").trim().split(/\s+/).slice(0, 2)
+                .map(part => Array.from(part)[0] || "").join("").toUpperCase() || "?";
+        }
+        function createMeetingTile(key, type) {
+            const card = document.createElement("article");
+            card.className = "meeting-tile" + (type === "screen" ? " is-screen" : "");
+            card.dataset.tileKey = key;
+
+            const media = document.createElement("div");
+            media.className = "meeting-media";
+            const video = document.createElement("video");
+            video.className = "meeting-video";
+            video.autoplay = true; video.playsInline = true; video.muted = true;
+            video.setAttribute("aria-label", type === "screen" ? "Shared screen" : "Participant camera");
+
+            const placeholder = document.createElement("div");
+            placeholder.className = "meeting-placeholder";
+            const avatar = document.createElement("div");
+            avatar.className = "meeting-avatar";
+            const placeholderText = document.createElement("div");
+            placeholderText.className = "meeting-placeholder-text";
+            placeholder.append(avatar, placeholderText);
+
+            const mediaTop = document.createElement("div");
+            mediaTop.className = "meeting-media-top";
+            const tag = document.createElement("span");
+            tag.className = "meeting-tag";
+            const tagDot = document.createElement("i");
+            const tagText = document.createElement("span");
+            tag.append(tagDot, tagText);
+            const studyTag = document.createElement("span");
+            studyTag.className = "meeting-study-tag";
+            studyTag.textContent = "FOCUSED";
+            studyTag.hidden = true;
+            mediaTop.append(tag, studyTag);
+            media.append(video, placeholder, mediaTop);
+
+            const meta = document.createElement("div");
+            meta.className = "meeting-meta";
+            const metaAvatar = document.createElement("div");
+            metaAvatar.className = "meeting-meta-avatar";
+            const copy = document.createElement("div");
+            copy.className = "meeting-meta-copy";
+            const name = document.createElement("div");
+            name.className = "meeting-name";
+            const status = document.createElement("div");
+            status.className = "meeting-status";
+            copy.append(name, status);
+            const you = document.createElement("span");
+            you.className = "meeting-you";
+            you.textContent = "YOU";
+            you.hidden = true;
+            meta.append(metaAvatar, copy, you);
+            card.append(media, meta);
+
+            const tile = { card, media, video, placeholder, avatar, placeholderText, tagDot, tagText, studyTag, metaAvatar, name, status, you };
+            media.style.setProperty("--meeting-media-width", type === "screen" ? "426px" : "320px");
+            media.style.setProperty("--meeting-media-height", type === "screen" ? "240px" : "240px");
+            video.addEventListener("loadedmetadata", () => updateMeetingTileMediaSize(tile));
+            video.addEventListener("resize", () => updateMeetingTileMediaSize(tile));
+            updateMeetingTileMediaSize(tile);
+            return tile;
+        }
+
+        /* Use the actual stream ratio for every camera or shared-screen tile.
+           The CSS grid controls card width; this function only controls its ratio. */
+        function updateMeetingTileMediaSize(tile) {
+            if (!tile?.media || !tile?.video) return;
+            const vw = tile.video.videoWidth || 0;
+            const vh = tile.video.videoHeight || 0;
+            const fallbackRatio = tile.card.classList.contains("is-screen") ? 16 / 9 : 4 / 3;
+            const ratio = vw > 0 && vh > 0
+                ? Math.max(.35, Math.min(5, vw / vh))
+                : fallbackRatio;
+            tile.media.style.setProperty("--meeting-aspect", ratio.toFixed(4));
+            tile.media.dataset.aspectRatio = ratio.toFixed(4);
+        }
+
+        function syncMeetingTile(tile, item) {
+            const stream = item.stream && liveStream(item.stream) ? item.stream : null;
+            const hasVideo = !!stream;
+            tile.card.classList.toggle("has-video", hasVideo);
+            tile.card.classList.toggle("is-screen", item.type === "screen");
+            updateMeetingTileMediaSize(tile);
+            tile.name.textContent = item.name || "Participant";
+            tile.avatar.textContent = meetingInitials(item.name);
+            tile.metaAvatar.textContent = meetingInitials(item.name);
+            tile.you.hidden = !item.local;
+            tile.studyTag.hidden = !item.studying;
+            tile.tagText.textContent = item.type === "screen" ? "SCREEN SHARE" : "CAMERA";
+            tile.placeholderText.textContent = hasVideo ? "" : item.pending
+                ? (item.type === "screen" ? "Connecting to shared screen…" : "Connecting to camera…")
+                : (item.type === "screen" ? "No active screen share" : "Camera is off");
+            tile.status.textContent = hasVideo
+                ? (item.type === "screen" ? "Sharing screen" : "Camera connected")
+                : item.pending ? "Waiting for video stream"
+                    : (item.type === "screen" ? "Screen sharing is off" : "Camera is off");
+
+            if (hasVideo) {
+                if (tile.video.srcObject !== stream) {
+                    tile.video.srcObject = stream;
+                    tile.video.play().catch(() => { });
+                }
+                tile.video.classList.add("visible");
+                tile.placeholder.hidden = true;
+            } else {
+                if (tile.video.srcObject) {
+                    try { tile.video.pause(); } catch { }
+                    tile.video.srcObject = null;
+                }
+                tile.video.classList.remove("visible");
+                tile.placeholder.hidden = false;
+            }
+        }
+
+        window.addEventListener("resize", () => {
+            meetingTiles.forEach(tile => updateMeetingTileMediaSize(tile));
+        }, { passive: true });
+
+        function renderMeetingGallery() {
+            if (!$("meetingGrid")) return;
+            const items = [];
+            const peopleCount = remoteMembers.size + 1;
+
+            items.push({
+                key: "person:me", type: "camera", name: userName || "You", local: true,
+                stream: isCamOn ? shareStream : null, pending: isCamOn,
+                studying: isStudying && facePresent
+            });
+            if (isScreenSharing) {
+                items.push({
+                    key: "screen:me", type: "screen", name: `${userName || "You"} · Screen`,
+                    local: true, stream: screenStream, pending: true,
+                    studying: isStudying && facePresent
+                });
+            }
+
+            remoteMembers.forEach(m => {
+                if (!m?.peerId) return;
+                const name = m.name || "Participant";
+                items.push({
+                    key: `person:${m.peerId}`, type: "camera", name, local: false,
+                    stream: m.camOn ? remoteCam.get(m.peerId) : null,
+                    pending: !!m.camOn, studying: !!m.studying
+                });
+                if (m.scrOn) {
+                    items.push({
+                        key: `screen:${m.peerId}`, type: "screen", name: `${name} · Screen`,
+                        local: false, stream: remoteScr.get(m.peerId),
+                        pending: true, studying: !!m.studying
+                    });
+                }
+            });
+
+            const grid = $("meetingGrid");
+            grid.classList.remove("solo"); // Tile dimensions are independent of participant count.
+            grid.dataset.people = String(peopleCount);
+            grid.dataset.tiles = String(items.length);
+            $("meetingCount").textContent = String(peopleCount);
+            $("meetingVideoCount").textContent = String(items.filter(item => item.stream && liveStream(item.stream)).length);
+
+            const activeKeys = new Set(items.map(item => item.key));
+            for (const [key, tile] of meetingTiles) {
+                if (!activeKeys.has(key)) {
+                    try { tile.video.pause(); tile.video.srcObject = null; } catch { }
+                    tile.card.remove();
+                    meetingTiles.delete(key);
+                }
+            }
+            items.forEach((item, index) => {
+                let tile = meetingTiles.get(item.key);
+                if (!tile) {
+                    tile = createMeetingTile(item.key, item.type);
+                    meetingTiles.set(item.key, tile);
+                }
+                syncMeetingTile(tile, item);
+                const current = grid.children[index];
+                if (current !== tile.card) grid.insertBefore(tile.card, current || null);
+            });
+        }
+
         /* ================= HUD TICK ================= */
 
         const ICONS = {
@@ -6777,6 +8332,7 @@
 
             $("people").innerHTML =
                 `<b style="color:#b5b6c7">PARTICIPANTS (${rows.length})</b><br>` + rows.join("<br>");
+            renderMeetingGallery();
             renderLeaderboard();
         }, 1000);
         function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -7058,17 +8614,69 @@
         }));
         document.addEventListener("click", e => { if (!e.target.closest(".reaction-wrap")) reactionMenu.classList.remove("open"); });
 
-        /* ================= VIEWS / LEAVE ================= */
+        /* ================= VIEWS / ROOM DISPLAY MODE ================= */
+        function setRoomMode(mode, persist = true) {
+            roomMode = mode === "normal" || !webglAvailable ? "normal" : "3d";
+            const normal = roomMode === "normal";
+            $("roomScreen").classList.toggle("normal-mode", normal);
+            document.querySelectorAll("[data-room-mode]").forEach(button => {
+                const active = button.dataset.roomMode === roomMode;
+                button.setAttribute("aria-pressed", active ? "true" : "false");
+                if (button.dataset.roomMode === "3d") {
+                    button.disabled = !webglAvailable;
+                    if (!webglAvailable) button.title = "3D graphics are unavailable in this browser or device";
+                }
+            });
+            if (persist) {
+                try { localStorage.setItem("fh_room_mode", roomMode); } catch { }
+            }
+
+            document.exitPointerLock?.();
+            $("seatBtn").style.display = view === "room" && !normal ? "" : "none";
+            $("hudBtn").style.display = view === "room" && !normal ? "" : "none";
+            if (normal) {
+                stop3DLoop();
+                if (joined && view === "room") {
+                    ensureStreams();
+                    renderMeetingGallery();
+                }
+            } else if (joined && view === "room") {
+                start3DLoop();
+            }
+        }
+
+        document.querySelectorAll("[data-room-mode]").forEach(button => {
+            button.addEventListener("click", () => setRoomMode(button.dataset.roomMode));
+        });
+
         function setView(v) {
-            view = v; $("stage").classList.toggle("hide", v !== "room"); $("gameTab").classList.toggle("active", v === "game"); $("rankTab").classList.toggle("active", v === "rank");
+            view = v;
+            $("roomScreen").classList.toggle("reading-room-active", v === "room");
+            $("stage").classList.toggle("hide", v !== "room");
+            $("gameTab").classList.toggle("active", v === "game");
+            $("rankTab").classList.toggle("active", v === "rank");
             document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
-            ["camBtn", "screenBtn", "seatBtn", "hudBtn"].forEach(id => { const el = $(id); if (el) el.style.display = v === "room" ? "" : "none"; }); if (v !== "room") { $("examPanel").hidden = true; $("bookPanel").hidden = true; $("examBtn").style.display = "none"; $("bookBtn").style.display = "none"; }
+            ["camBtn", "screenBtn"].forEach(id => { const el = $(id); if (el) el.style.display = v === "room" ? "" : "none"; });
+            $("seatBtn").style.display = v === "room" && roomMode === "3d" ? "" : "none";
+            $("hudBtn").style.display = v === "room" && roomMode === "3d" ? "" : "none";
+            if (v !== "room") {
+                $("examPanel").hidden = true; $("bookPanel").hidden = true;
+                $("examBtn").style.display = "none"; $("bookBtn").style.display = "none";
+                stop3DLoop();
+            } else if (roomMode === "3d") {
+                start3DLoop();
+            } else {
+                stop3DLoop();
+                ensureStreams();
+                renderMeetingGallery();
+            }
             $("gameBg").style.display = v === "game" || v === "rank" ? "block" : "none";
             if (v !== "room") document.exitPointerLock?.();
             if (v === "game") renderLeaderboard();
             if (v === "rank") playRankAnim();
         }
         document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+        setRoomMode(roomMode, false);
         $("leaveBtn").addEventListener("click", async () => {
             if (!confirm("Leave this study room?")) return;
             try {
@@ -7088,7 +8696,7 @@
             $("joinScreen").style.display = "none"; $("roomScreen").classList.add("active");
             $("studyTimer").textContent = formatTime(totalSecs(ownStats.days));
             joined = true; px = (Math.random() - .5) * 10; pz = 11.5; setView("room");
-            renderLeaderboard(); updateStudyUI(); updateButtons(); startRecovery();
+            renderLeaderboard(); updateStudyUI(); updateButtons(); renderMeetingGallery(); startRecovery();
             setStatus(TOUCH ? "Connected. Left thumb moves · drag to look · tap Sit near a free chair." : "Connected. Walk to a free chair and press E to sit.");
         }
         async function joinRoom() {
