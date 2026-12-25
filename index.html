@@ -3965,6 +3965,854 @@
         }
     </style>
 
+    <style id="plannerStyles">
+        #planTab {
+            padding: 92px 16px 130px;
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            color: #f6f1ea;
+            --line: rgba(255, 226, 180, .13)
+        }
+
+        #planTab.active {
+            display: block
+        }
+
+        html.compact #planTab {
+            padding-top: calc(var(--topH) + 14px);
+            padding-bottom: calc(var(--dockH) + 24px)
+        }
+
+        .plhead {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .plhead h2 {
+            font-size: clamp(24px, 4vw, 34px)
+        }
+
+        .pln {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        .seg {
+            padding: 5px;
+            border-radius: 16px;
+            background: #0006;
+            border: 1px solid var(--line)
+        }
+
+        .pl {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px
+        }
+
+        .pl>* {
+            grid-column: 1/-1;
+            min-width: 0
+        }
+
+        .pl>.c2 {
+            grid-column: span 2
+        }
+
+        .pl>.c3 {
+            grid-column: span 3
+        }
+
+        .plc {
+            background: linear-gradient(160deg, rgba(48, 36, 58, .82), rgba(18, 14, 25, .86));
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 18px 40px #0006, inset 0 1px #fff1;
+            transition: transform .25s, border-color .25s
+        }
+
+        .plc:hover {
+            transform: translateY(-3px);
+            border-color: #e9bf7c66
+        }
+
+        .plc h3 {
+            margin-bottom: 12px;
+            font-size: 16px
+        }
+
+        #planTab :is(button, input, select) {
+            font: inherit;
+            font-size: 13px;
+            color: inherit;
+            background: #ffffff0a;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 14px;
+            min-width: 0;
+            color-scheme: dark
+        }
+
+        #planTab option {
+            background: #18131f
+        }
+
+        #planTab button {
+            cursor: pointer;
+            transition: transform .15s, background .2s, box-shadow .2s
+        }
+
+        #planTab button:hover {
+            background: #ffffff1a
+        }
+
+        #planTab button:active {
+            transform: scale(.95)
+        }
+
+        #planTab :focus-visible {
+            outline: 2px solid var(--gold)
+        }
+
+        #planTab .seg button {
+            border: 0;
+            background: none
+        }
+
+        #planTab button.on,
+        #planTab button.go {
+            color: #1d1307;
+            font-weight: 700;
+            border-color: transparent;
+            background: linear-gradient(115deg, #f8dfa8, #d9a04a);
+            box-shadow: 0 6px 20px #d9a04a55
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px
+        }
+
+        #planTab .days button {
+            display: grid;
+            justify-items: center;
+            gap: 5px;
+            padding: 10px 0;
+            border-radius: 18px
+        }
+
+        .days b {
+            font-size: 18px
+        }
+
+        .ring {
+            --s: 46px;
+            width: var(--s);
+            height: var(--s);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex: none;
+            background: radial-gradient(closest-side, #1b1524 74%, transparent 76%), conic-gradient(var(--c) calc(var(--p)*1%), #ffffff17 0);
+            color: #f6f1ea
+        }
+
+        .stat {
+            display: flex;
+            gap: 14px;
+            align-items: center
+        }
+
+        .plbig {
+            display: block;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gold)
+        }
+
+        .plm {
+            color: var(--mu);
+            font-size: 12px;
+            line-height: 1.6
+        }
+
+        .jar {
+            text-align: center;
+            background-image: radial-gradient(circle at 50% 45%, #8b7cf630, transparent 62%) !important
+        }
+
+        .pl canvas {
+            display: block;
+            width: 100%;
+            max-width: 330px;
+            aspect-ratio: 3/4;
+            margin: auto
+        }
+
+        .task {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 13px;
+            margin-top: 10px;
+            border-radius: 18px;
+            background: #ffffff09;
+            border: 1px solid var(--line);
+            box-shadow: inset 4px 0 var(--c);
+            transition: transform .2s, background .2s
+        }
+
+        .task:hover {
+            transform: translateX(3px);
+            background: #ffffff12
+        }
+
+        .task>div:nth-child(2) {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere
+        }
+
+        .task.done strong {
+            text-decoration: line-through;
+            opacity: .5
+        }
+
+        #planTab .task button {
+            padding: 6px 9px;
+            border: 0;
+            background: none
+        }
+
+        #planTab .task .check {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            padding: 0;
+            flex: none;
+            border: 2px solid var(--c)
+        }
+
+        #planTab .task.done .check {
+            background: var(--c);
+            color: #111
+        }
+
+        .chip2 {
+            display: inline-block;
+            margin: 4px 5px 0 0;
+            padding: 2px 9px;
+            border-radius: 20px;
+            background: #ffffff10;
+            font-size: 11px;
+            color: #cfc6da
+        }
+
+        .plbar {
+            height: 8px;
+            border-radius: 9px;
+            background: #fff1;
+            overflow: hidden;
+            margin: 7px 0
+        }
+
+        .plbar i {
+            display: block;
+            height: 100%;
+            border-radius: 9px;
+            animation: plgrow .9s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .chart {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            height: 190px;
+            text-align: center
+        }
+
+        .chart>div {
+            display: grid;
+            grid-template-rows: 1fr auto
+        }
+
+        .chart span {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            align-items: flex-end;
+            min-height: 0
+        }
+
+        .chart i {
+            width: 38%;
+            max-width: 18px;
+            border-radius: 8px 8px 3px 3px;
+            animation: plrise .9s cubic-bezier(.2, .8, .2, 1);
+            transform-origin: bottom
+        }
+
+        .badge2 {
+            text-align: center;
+            opacity: .45;
+            filter: grayscale(1)
+        }
+
+        .badge2.won {
+            opacity: 1;
+            filter: none;
+            border-color: #e9bf7c99;
+            box-shadow: 0 0 30px #e9bf7c33
+        }
+
+        .badge2 b {
+            display: block;
+            font-size: 34px
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px 10px
+        }
+
+        #plDialog {
+            margin: auto;
+            width: min(520px, calc(100% - 24px));
+            color: #f6f1ea;
+            background: linear-gradient(160deg, #2b2036, #15101d);
+            border: 1px solid #e9bf7c55;
+            border-radius: 26px;
+            padding: 24px;
+            box-shadow: 0 30px 90px #000c
+        }
+
+        #plDialog[open] {
+            animation: plin .35s cubic-bezier(.2, .9, .3, 1.2)
+        }
+
+        #plDialog::backdrop {
+            background: #0009;
+            backdrop-filter: blur(7px)
+        }
+
+        .plf {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .plf label {
+            display: grid;
+            gap: 5px;
+            font-size: 12px;
+            color: var(--mu);
+            min-width: 0
+        }
+
+        .plf .full {
+            grid-column: 1/-1
+        }
+
+        .plf label.line {
+            display: flex;
+            align-items: center
+        }
+
+        .pl.enter>* {
+            animation: plin .55s cubic-bezier(.2, .8, .2, 1) backwards
+        }
+
+        .pl.enter>:nth-child(2) {
+            animation-delay: .06s
+        }
+
+        .pl.enter>:nth-child(3) {
+            animation-delay: .12s
+        }
+
+        .pl.enter>:nth-child(4) {
+            animation-delay: .18s
+        }
+
+        .pl.enter>:nth-child(n+5) {
+            animation-delay: .24s
+        }
+
+        @keyframes plin {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(.97)
+            }
+        }
+
+        @keyframes plgrow {
+            from {
+                width: 0
+            }
+        }
+
+        @keyframes plrise {
+            from {
+                transform: scaleY(0)
+            }
+        }
+
+        @media(max-width:820px) {
+
+            .pl>.c2,
+            .pl>.c3 {
+                grid-column: 1/-1
+            }
+
+            .tab {
+                padding: 8px 9px;
+                font-size: 11px
+            }
+
+            .days {
+                gap: 4px
+            }
+
+            #planTab .days button {
+                border-radius: 14px
+            }
+
+            .days .ring {
+                --s: 30px;
+                font-size: 9px
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            #planTab * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+
+        #planTab::before {
+            content: "";
+            position: fixed;
+            inset: -20%;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(circle at 25% 30%, #8b7cf655, transparent 28%), radial-gradient(circle at 78% 25%, #e9bf7c40, transparent 26%), radial-gradient(circle at 60% 80%, #34d39930, transparent 28%);
+            animation: plaurora 16s ease-in-out infinite alternate
+        }
+
+        #planTab .plc,
+        #plDialog {
+            background: linear-gradient(135deg, #ffffff1c, #ffffff08 45%, #ffffff05);
+            border: 1px solid #ffffff24;
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            box-shadow: 0 20px 50px #0007, inset 0 1px #ffffff30
+        }
+
+        #plDialog {
+            background-color: #1d1628d9
+        }
+
+        .plc {
+            position: relative;
+            overflow: hidden
+        }
+
+        .plc::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 40%;
+            left: -60%;
+            background: linear-gradient(100deg, transparent, #ffffff14, transparent);
+            transform: skewX(-18deg);
+            transition: left .7s;
+            pointer-events: none
+        }
+
+        .plc:hover::after {
+            left: 130%
+        }
+
+        .ic {
+            width: 1.15em;
+            height: 1.15em;
+            flex: none;
+            vertical-align: -.2em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .pl {
+            grid-template-columns: repeat(12, minmax(0, 1fr))
+        }
+
+        .pl>.c2 {
+            grid-column: span 4
+        }
+
+        .pl>.c3 {
+            grid-column: span 6
+        }
+
+        .pl>.q {
+            grid-column: span 3
+        }
+
+        @property --p {
+            syntax: "<number>";
+            inherits: false;
+            initial-value: 0
+        }
+
+        .ring {
+            animation: plring 1.1s ease-out
+        }
+
+        .ring .ic {
+            width: 18px;
+            height: 18px
+        }
+
+        .tl {
+            margin-top: 14px
+        }
+
+        .hr {
+            display: grid;
+            grid-template-columns: 44px 34px minmax(0, 1fr);
+            gap: 12px;
+            min-height: 60px;
+            animation: plin .5s backwards;
+            animation-delay: calc(var(--i)*35ms)
+        }
+
+        .hr time {
+            font-size: 11px;
+            color: var(--mu);
+            transform: translateY(-6px)
+        }
+
+        .tube {
+            position: relative;
+            background-color: #ffffff0d;
+            border-inline: 1px solid #ffffff2b;
+            box-shadow: inset 6px 0 8px #ffffff1c, inset -6px 0 8px #0005
+        }
+
+        .hr:first-child .tube {
+            border-radius: 20px 20px 0 0;
+            border-top: 1px solid #fff3
+        }
+
+        .hr:last-child .tube {
+            border-radius: 0 0 20px 20px;
+            border-bottom: 1px solid #fff3
+        }
+
+        .tube i {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            animation: plpour .9s ease-out backwards, plglow 3s ease-in-out infinite;
+            animation-delay: calc(var(--i)*45ms)
+        }
+
+        .now {
+            position: absolute;
+            left: -7px;
+            right: -7px;
+            height: 2px;
+            background: #fff;
+            box-shadow: 0 0 12px 3px #fff9;
+            animation: plpulse 1.6s infinite
+        }
+
+        .slot {
+            border-top: 1px dashed #ffffff18;
+            padding: 5px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-content: flex-start
+        }
+
+        #planTab .slot button {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            border-radius: 12px;
+            box-shadow: inset 3px 0 var(--c);
+            background: #ffffff12;
+            text-align: left;
+            overflow-wrap: anywhere
+        }
+
+        .key {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--mu)
+        }
+
+        .key b {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 6px
+        }
+
+        @keyframes plaurora {
+            to {
+                transform: translate(6%, -5%) rotate(8deg)
+            }
+        }
+
+        @keyframes plring {
+            from {
+                --p: 0
+            }
+        }
+
+        @keyframes plpour {
+            from {
+                clip-path: inset(0 0 100% 0)
+            }
+        }
+
+        @keyframes plglow {
+            50% {
+                filter: brightness(1.25)
+            }
+        }
+
+        @keyframes plpulse {
+            50% {
+                opacity: .35
+            }
+        }
+
+        @media(max-width:820px) {
+
+            .pl>.c2,
+            .pl>.c3 {
+                grid-column: 1/-1
+            }
+
+            .pl>.q {
+                grid-column: span 6
+            }
+        }
+
+        #planTab {
+            max-width: 1040px
+        }
+
+        #planTab::before {
+            display: none
+        }
+
+        .plwrap {
+            position: relative;
+            overflow: hidden
+        }
+
+        .plwrap::before {
+            content: "";
+            position: absolute;
+            inset: -160px -10% auto;
+            height: 520px;
+            background: radial-gradient(ellipse at 50% 30%, rgba(243, 211, 152, .22), transparent 65%);
+            pointer-events: none;
+            animation: plbreathe 7s ease-in-out infinite
+        }
+
+        .plwrap>* {
+            position: relative
+        }
+
+        .plhead h2 {
+            margin: 6px 0 2px !important
+        }
+
+        #planTab .plhead button {
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 9px 16px
+        }
+
+        #planTab .seg {
+            gap: 4px;
+            padding: 4px;
+            border: 0;
+            border-radius: 14px;
+            background: #0000004d
+        }
+
+        #planTab .plc {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 226, 180, .11);
+            border-radius: 20px;
+            box-shadow: inset 0 1px #ffffff14;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none
+        }
+
+        #planTab .plc:hover {
+            border-color: rgba(233, 191, 124, .4);
+            box-shadow: 0 14px 34px #0006, inset 0 1px #ffffff22
+        }
+
+        .plc h3 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 19px;
+            color: #f3d398
+        }
+
+        .plbig,
+        .days b,
+        .badge2 b {
+            font-family: "Playfair Display", Georgia, serif
+        }
+
+        #planTab .stat.q {
+            background: linear-gradient(100deg, rgba(233, 191, 124, .16), rgba(233, 191, 124, .03));
+            border-color: rgba(233, 191, 124, .28)
+        }
+
+        #planTab .days button.on {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px #c98f3d66
+        }
+
+        .tube {
+            border-inline-color: rgba(233, 191, 124, .45) !important
+        }
+
+        .hr:first-child .tube {
+            border-top-color: #e9bf7c !important
+        }
+
+        .hr:last-child .tube {
+            border-bottom-color: #e9bf7c !important
+        }
+
+        .tube i::after {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(#fff0, #ffffff40, #fff0);
+            background-size: 100% 90px;
+            animation: plflow 2.6s linear infinite
+        }
+
+        .slot {
+            border-top-color: #e9bf7c1f
+        }
+
+        .slot:hover {
+            background: linear-gradient(90deg, #e9bf7c12, transparent)
+        }
+
+        #plDialog {
+            background: linear-gradient(165deg, #251c2e, #120e18);
+            border-color: rgba(233, 191, 124, .3)
+        }
+
+        #plDialog h3 {
+            font-size: 26px;
+            color: #f3d398
+        }
+
+        .subbox {
+            display: grid;
+            gap: 9px;
+            padding: 13px;
+            border: 1px solid rgba(233, 191, 124, .22);
+            border-radius: 16px;
+            background: #0000002e;
+            font-size: 12px;
+            color: var(--mu)
+        }
+
+        .subbox .pln {
+            justify-content: flex-start
+        }
+
+        .subbox label.pick {
+            display: block;
+            position: relative
+        }
+
+        .pick input {
+            position: absolute;
+            opacity: 0
+        }
+
+        .pick span {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            border: 1px solid var(--c);
+            color: #f6f1ea;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .pick input:checked+span {
+            background: var(--c);
+            color: #17110a;
+            font-weight: 700
+        }
+
+        .pick input:focus-visible+span {
+            outline: 2px solid #fff
+        }
+
+        .addrow {
+            display: flex;
+            gap: 8px
+        }
+
+        .addrow input {
+            flex: 1
+        }
+
+        @keyframes plbreathe {
+            50% {
+                opacity: .5;
+                transform: scale(1.08)
+            }
+        }
+
+        @keyframes plflow {
+            to {
+                background-position: 0 90px
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -4009,6 +4857,7 @@
                 <button class="tab" data-view="game">Snakes &amp; Ladders<span class="badge"
                         id="diceBadge"></span></button>
                 <button class="tab" data-view="rank">Ranking</button>
+                <button class="tab" data-view="plan">Planner</button>
             </div>
             <div class="chip"><i id="userAvatar">?</i><span id="userNameLabel"></span></div>
         </header>
@@ -4108,6 +4957,25 @@
             </div>
         </section>
 
+        <section class="panel" id="planTab">
+            <div class="gp glass plwrap">
+                <header class="plhead">
+                    <div>
+                        <div class="eyebrow">STUDY PLANNER</div>
+                        <h2>Planner</h2>
+                        <div class="rrange">Plan your hours, then see how they went</div>
+                    </div>
+                    <div class="pln">
+                        <nav class="pln seg" id="plNav"></nav><button class="go" data-a="new"><svg class="ic"
+                                viewBox="0 0 24 24">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg> New task</button>
+                    </div>
+                </header>
+                <div class="pl" id="plBody"></div>
+                <dialog id="plDialog" aria-label="Task"></dialog>
+            </div>
+        </section>
         <section class="panel" id="rankTab">
             <div class="gp glass">
                 <div class="rhead">
@@ -8048,7 +8916,7 @@
                 const now = Date.now(), delta = now - lastTick; lastTick = now;
                 if (!isStudying || !facePresent || delta <= 0 || delta > 5000) return;
                 pending += delta; const full = Math.floor(pending / 1000);
-                if (full > 0) { pending -= full * 1000; const d = tehranDate(); ownStats.days[d] = Math.floor(Number(ownStats.days[d] || 0) + full); $("studyTimer").textContent = formatTime(totalSecs(ownStats.days)); renderLeaderboard(); }
+                if (full > 0) { pending -= full * 1000; const d = tehranDate(); ownStats.days[d] = Math.floor(Number(ownStats.days[d] || 0) + full); plLog(full); $("studyTimer").textContent = formatTime(totalSecs(ownStats.days)); renderLeaderboard(); }
             }, 1000);
         }
         const FACE_GRACE = 3000, MP = "0.10.14";
@@ -8649,12 +9517,226 @@
             button.addEventListener("click", () => setRoomMode(button.dataset.roomMode));
         });
 
+        /* ===== Planner ===== */
+        const SUBJ = { math: "Mathematics", biology: "Biology", chemistry: "Chemistry", physics: "Physics", earth: "Earth science", other: "Other" };
+        let plTab = "Today", plDay = "", plFilter = "Inbox", plQuery = "", plEdit = null, plWeek = 0, DB, plOwner;
+        const plKey = n => `fh_${n}_${userId}`;
+        const plRead = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+        const plSave = () => { try { localStorage.setItem(plKey("planner"), JSON.stringify(DB)); } catch { } };
+        const plEsc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+        const plAdd = (key, n) => new Date(Date.parse(key + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+        const plName = (key, o) => new Date(key + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...o });
+        const plColor = r => r >= .75 ? "#34d399" : r >= .4 ? "#f6c945" : "#fb5470";
+        const plTime = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+        const plBar = (r, c = plColor(r)) => `<div class="plbar"><i style="width:${Math.min(1, r) * 100}%;background:${c}"></i></div>`;
+        const plHours = d => (ownStats.days[d] || 0) / 3600;
+        const PATHS = { plus: "M12 5v14M5 12h14", check: "M5 12l5 5L20 7", x: "M6 6l12 12M18 6L6 18", edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", star: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.200l1-6.2L3 9.600l6.200-.9z", clock: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2", target: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z", alert: "M12 3L2 20h20zM12 10v4M12 17v.5", bolt: "M13 2L4 14h6l-1 8 9-12h-6z", search: "M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5", left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", print: "M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z", flame: "M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 2 2 2 3 2 1-2 0-4 0-7z", cal: "M4 6h16v15H4zM4 11h16M8 3v5M16 3v5", cap: "M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5", cup: "M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8", sun: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2", shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" };
+        const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
+        const plHue = n => `hsl(${[...n].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 360} 75% 68%)`;
+        function plSubs() { /* subjects belong to the user; keep names already in use */
+            if (DB.subs) return;
+            DB.tasks.forEach(t => t.subject = t.subject === "other" ? "" : SUBJ[t.subject] || t.subject || "");
+            DB.subs = [...new Set(DB.tasks.map(t => t.subject).filter(Boolean))];
+            plSave();
+        }
+        function plTimeline(day) {
+            const log = plRead(plKey("slots"), {})[day] || {}, today = tehranDate(), now = day < today ? 1440 : day === today ? plNow() : -1;
+            const blocks = DB.tasks.filter(t => t.date === day && t.start != null && t.min);
+            const sum = { g: 0, r: 0, y: 0 }, COL = { g: "#34d399", r: "#fb5470", y: "#f6c945", v: "#8b7cf666", n: "transparent" };
+            const kind = Array.from({ length: 1440 }, (_, m) => {
+                const p = blocks.some(t => m >= t.start && m < t.start + t.min), s = (log[m] || 0) >= 20;
+                const k = s ? (p ? "g" : "y") : p ? (m < now ? "r" : "v") : "n";
+                if (k in sum) sum[k]++;
+                return k;
+            });
+            const first = kind.findIndex(k => k !== "n"), from = first < 0 ? 6 : Math.min(6, Math.floor(first / 60));
+            const rows = Array.from({ length: 24 - from }, (_, i) => {
+                const h = from + i, mins = kind.slice(h * 60, h * 60 + 60), stops = [];
+                for (let a = 0, b = 1; b <= 60; b++) if (b === 60 || mins[b] !== mins[a]) { stops.push(`${COL[mins[a]]} ${a / .6}% ${b / .6}%`); a = b; }
+                const here = blocks.filter(t => t.start < h * 60 + 60 && t.start + t.min > h * 60);
+                return `<div class="hr" style="--i:${i}"><time>${plTime(h * 60)}</time><div class="tube"><i style="background:linear-gradient(${stops.join()})"></i>${day === today && Math.floor(now / 60) === h ? `<span class="now" style="top:${now % 60 / .6}%" title="Now"></span>` : ""}</div>
+                <div class="slot">${here.map(t => `<button data-a="edit" data-id="${t.id}" style="--c:${t.subject ? plHue(t.subject) : "#e9bf7c"}">${ic(t.done ? "check" : "clock")}<span>${plEsc(t.title)} <small class="plm">${plTime(t.start)}–${plTime(t.start + t.min)}</small></span></button>`).join("")}</div></div>`;
+            }).join("");
+            const lost = Math.floor(plHours(day) * 60 - Object.values(log).reduce((a, b) => a + b, 0) / 60);
+            return { sum, html: `<div class="key"><span><b style="background:#34d399"></b>Studied as planned</span><span><b style="background:#fb5470"></b>Planned, missed</span><span><b style="background:#f6c945"></b>Studied without plan</span><span><b style="background:#8b7cf6"></b>Upcoming</span></div><div class="tl">${rows}</div>${lost > 0 ? `<p class="plm">${lost} min studied this day have no recorded hour, so they are not coloured.</p>` : ""}` };
+        }
+        function plLoad() {
+            if (plOwner === userId) return;
+            plOwner = userId;
+            DB = plRead(plKey("planner"), null);
+            if (DB) return plSubs();
+            const oldLists = plRead("plannerLists", []), set = plRead("plannerPredictionSettings", {});
+            DB = { lists: oldLists.map(l => l.name || l.title).filter(Boolean), subjects: set.enabledSubjects || ["math", "biology", "chemistry", "physics", "earth"], badges: [], tasks: [] };
+            DB.tasks = plRead("plannerTasks", []).map((t, i) => {
+                const [h, m] = (t.startTime || "").split(":").map(Number), list = oldLists.find(l => l.id === (t.listId ?? t.list));
+                return { id: Date.now() + i, title: t.title || "Untitled", date: t.dueDate || "", start: t.startTime ? h * 60 + m : null, min: Math.round((parseFloat(t.studyTime) || 0) * 60), list: list?.name || "", subject: SUBJ[t.category] ? t.category : "other", done: !!t.completed, star: !!(t.important || t.isImportant), note: t.description || "", remind: false };
+            });
+            plSubs(); plSave();
+        }
+        function plLog(secs) { /* remembers WHEN study happened, per minute */
+            const log = plRead(plKey("slots"), {}), d = tehranDate(), m = plNow();
+            (log[d] ||= {})[m] = (log[d][m] || 0) + secs;
+            try { localStorage.setItem(plKey("slots"), JSON.stringify(log)); } catch { }
+        }
+        function plNow() {
+            const [h, m] = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Tehran" }).split(":").map(Number);
+            return h * 60 + m;
+        }
+        const plStat = d => {
+            const planned = DB.tasks.filter(t => t.date === d).reduce((a, t) => a + t.min, 0), done = Math.floor(plHours(d) * 60);
+            return { planned, done, ratio: planned ? Math.min(1, done / planned) : 0 };
+        };
+        const plRing = (r, label, c = plColor(r)) => `<span class="ring" style="--p:${Math.round(Math.min(1, r) * 100)};--c:${c}">${label}</span>`;
+        function plRow(t) {
+            let bar = "", c = t.subject ? plHue(t.subject) : "#8b7cf6";
+            const chips = [t.date && plName(t.date, { month: "short", day: "numeric" }), t.start != null && plTime(t.start), t.min && `${t.min} min`, t.subject, t.list].filter(Boolean).map(x => `<span class="chip2">${plEsc(x)}</span>`).join("");
+            if (t.start != null && t.min && t.date) {
+                const slots = plRead(plKey("slots"), {})[t.date] || {};
+                let secs = 0; for (let m = t.start; m < t.start + t.min; m++) secs += slots[m] || 0;
+                const r = secs / (t.min * 60), over = t.date < tehranDate() || (t.date === tehranDate() && plNow() >= t.start);
+                if (over) c = plColor(r);
+                bar = `${plBar(r)}<p class="plm">${over ? `${Math.floor(secs / 60)} of ${t.min} min studied in this slot` : "Upcoming"}</p>`;
+            }
+            return `<div class="task ${t.done ? "done" : ""}" style="--c:${c}"><button class="check" data-a="done" data-id="${t.id}" aria-label="Toggle completed">${t.done ? ic("check") : ""}</button><div><strong>${plEsc(t.title)}</strong><div>${chips}</div>${t.note ? `<p class="plm">${plEsc(t.note)}</p>` : ""}${bar}</div>
+            <button data-a="star" data-id="${t.id}" aria-label="Important" style="color:${t.star ? "#f6c945" : "#a69daf"}">${ic("star")}</button><button data-a="edit" data-id="${t.id}" aria-label="Edit">${ic("edit")}</button><button data-a="del" data-id="${t.id}" aria-label="Delete">${ic("trash")}</button></div>`;
+        }
+        const plRows = a => a.sort((x, y) => (x.date + plTime(x.start || 0)).localeCompare(y.date + plTime(y.start || 0))).map(plRow).join("") || `<div class="empty"><p style="font-size:34px">${ic("cal")}</p><p class="plm">No tasks here. Press “New task” to add one.</p></div>`;
+        const plPick = v => ["", ...DB.subs].map(n => `<label class="pick" style="--c:${n ? plHue(n) : "#a69daf"}"><input type="radio" name="subject" value="${plEsc(n)}" ${n === v ? "checked" : ""}><span>${plEsc(n || "None")}</span></label>`).join("");
+        function plAddSub() {
+            const box = $("plForm").elements.newsubject, n = box.value.trim(); if (!n) return box.focus();
+            if (!DB.subs.includes(n)) { DB.subs.push(n); plSave(); }
+            $("plPick").innerHTML = plPick(n); box.value = "";
+        }
+        function plForm() {
+            const t = DB.tasks.find(t => t.id === plEdit) || { title: "", date: plDay, start: null, min: 60, subject: "", list: "", note: "" };
+            const opts = (a, v) => a.map(([k, n]) => `<option value="${plEsc(k)}" ${k === v ? "selected" : ""}>${plEsc(n)}</option>`).join("");
+            $("plDialog").innerHTML = `<h3 class="serif" style="margin-bottom:16px">${plEdit ? "Edit task" : "New task"}</h3><form class="plf" id="plForm">
+            <label class="full">Title<input name="title" maxlength="100" required value="${plEsc(t.title)}"></label>
+            <label>Date<input name="date" type="date" value="${t.date}"></label><label>Start (Tehran time)<input name="start" type="time" value="${t.start == null ? "" : plTime(t.start)}"></label>
+            <label>Study minutes<input name="min" type="number" min="0" max="720" value="${t.min}"></label><div class="full subbox">Subject<div class="pln" id="plPick">${plPick(t.subject)}</div><div class="addrow"><input name="newsubject" maxlength="30" placeholder="New subject name" aria-label="New subject name"><button type="button" data-a="addsub">${ic("plus")} Add</button></div></div>
+            <label class="full">List<select name="list">${opts([["", "No list"], ...DB.lists.map(l => [l, l])], t.list)}</select></label>
+            <label class="full">Notes<input name="note" value="${plEsc(t.note)}"></label>
+            <label class="full line"><input type="checkbox" name="remind" ${t.remind ? "checked" : ""}> Remind me at the start time</label>
+            <button type="button" data-a="close">Cancel</button><button class="go">${plEdit ? "Save task" : "Add task"}</button></form>`;
+            $("plDialog").showModal();
+        }
+        function plProgress() {
+            const today = tehranDate(), start = plAdd(today, -((new Date(today + "T12:00Z").getUTCDay() + 1) % 7));
+            const week = Array.from({ length: 7 }, (_, i) => plAdd(start, i)), hours = week.reduce((a, d) => a + plHours(d), 0);
+            let streak = 0; for (let i = plHours(today) >= 4 ? 0 : 1; i < 366 && plHours(plAdd(today, -i)) >= 4; i++) streak++;
+            const done = DB.tasks.filter(t => t.done);
+            const league = hours >= 50 ? ["Legendary", 0] : hours >= 40 ? ["Professional", 50] : hours >= 30 ? ["Beginner", 40] : ["Training", 30];
+            const badges = [["flame", "Weekly streak", "7 days in a row, 4+ hours each", streak >= 7], ["cal", "Monthly streak", "30 days in a row, 4+ hours each", streak >= 30], ["cap", "Pro learner", "50 hours in a week", hours >= 50], ["cup", "Legendary learner", "100 hours in a week", hours >= 100], ["check", "Task master", "100 completed tasks", done.length >= 100], ["sun", "Early bird", "10 completed tasks before 07:00", done.filter(t => t.start != null && t.start < 420).length >= 10]];
+            badges.forEach(b => { if (b[3] && !DB.badges.includes(b[1])) { DB.badges.push(b[1]); plSave(); } });
+            const grades = DB.subs.map(k => {
+                const all = DB.tasks.filter(t => t.subject === k && week.includes(t.date)), ok = all.filter(t => t.done);
+                const p = Math.round(Math.min(100, Math.min(60, ok.reduce((a, t) => a + t.min, 0) / 60 * 4) + (all.length ? ok.length / all.length * 25 : 0) + 14));
+                return `<div class="plc c2 stat">${plRing(p / 100, (p / 5).toFixed(1))}<div><b>${plEsc(k)}</b><p class="plm">Predicted grade out of 20</p></div></div>`;
+            }).join("");
+            const r = league[1] ? hours / league[1] : 1;
+            return `<div class="plc stat"><span style="font-size:52px;color:var(--gold)">${ic("shield")}</span><div style="flex:1"><h3>${league[0]} league</h3><span class="plbig">${Math.round(hours * 10)} points</span>${plBar(r, "linear-gradient(90deg,#8b7cf6,#e9bf7c)")}<p class="plm">${hours.toFixed(1)} h this week, ${(hours / 7).toFixed(1)} h per day, ${streak}-day streak. ${league[1] ? `Next league at ${league[1]} hours.` : "Top league reached."}</p></div></div>
+            ${badges.map(b => `<div class="plc c2 badge2 ${DB.badges.includes(b[1]) ? "won" : ""}"><b>${ic(b[0])}</b>${b[1]}<p class="plm">${b[2]}</p></div>`).join("")}
+            <div class="plc"><h3 class="serif">Your subjects</h3><form class="pln" id="plSubForm"><input name="sub" placeholder="New subject" maxlength="30" required><button class="go">${ic("plus")} Add subject</button></form>
+            <div class="pln" style="margin-top:12px">${DB.subs.map(n => `<button data-a="subj" data-id="${plEsc(n)}" style="border-color:${plHue(n)}" aria-label="Remove ${plEsc(n)}">${plEsc(n)} ${ic("x")}</button>`).join("") || `<span class="plm">Add a subject to see grade predictions.</span>`}</div><p class="plm">Predictions use this week’s completed tasks and assume an exam in 7 days.</p></div>${grades}`;
+        }
+        const plWeekDays = () => { const t = tehranDate(), s = plAdd(t, plWeek * 7 - ((new Date(t + "T12:00Z").getUTCDay() + 1) % 7)); return Array.from({ length: 7 }, (_, i) => plAdd(s, i)); };
+        function plWeekView() {
+            const days = plWeekDays(), max = Math.max(60, ...days.map(d => Math.max(plStat(d).planned, plStat(d).done)));
+            const subj = DB.subs.map(k => [plEsc(k), DB.tasks.filter(t => t.subject === k && days.includes(t.date)).reduce((a, t) => a + t.min, 0)]).filter(x => x[1]);
+            const total = subj.reduce((a, x) => a + x[1], 0);
+            return `<div class="pln"><button data-a="week" data-id="-1">${ic("left")} Previous</button><button data-a="week" data-id="0">This week</button><button data-a="week" data-id="1">Next ${ic("right")}</button><button data-a="report">${ic("print")} Print report</button></div>
+            <div class="plc"><h3>Planned and studied</h3><div class="chart">${days.map(d => { const x = plStat(d); return `<div title="${x.done} of ${x.planned} min"><span><i style="height:${x.planned / max * 100}%;background:#8b7cf6"></i><i style="height:${x.done / max * 100}%;background:#e9bf7c"></i></span><p class="plm">${plName(d, { weekday: "short" })}</p></div>`; }).join("")}</div><p class="plm"><b style="color:#8b7cf6">●</b> Planned <b style="color:#e9bf7c">●</b> Studied</p></div>
+            <div class="plc"><h3>Time by subject</h3>${subj.map(([n, m]) => `<p>${n} <span class="plm">${m} min</span></p>${plBar(m / total, "#e9bf7c")}`).join("") || `<p class="plm">No study time planned this week.</p>`}</div>
+            ${days.map(d => `<div class="plc c3"><h3>${plName(d, { weekday: "long", month: "short", day: "numeric" })}</h3>${plRows(DB.tasks.filter(t => t.date === d))}</div>`).join("")}`;
+        }
+        function plList() {
+            const q = plQuery.toLowerCase();
+            return plRows(DB.tasks.filter(t => (q ? (t.title + " " + t.note).toLowerCase().includes(q) : plFilter === "Inbox" ? !t.done : plFilter === "Today" ? t.date === tehranDate() : plFilter === "Important" ? t.star : plFilter === "Completed" ? t.done : t.list === plFilter)));
+        }
+        function renderPlan(enter) {
+            plLoad(); plDay ||= tehranDate();
+            $("plNav").innerHTML = ["Today", "Tasks", "Week", "Progress"].map(n => `<button data-a="tab" data-id="${n}" class="${n === plTab ? "on" : ""}">${n}</button>`).join("");
+            let h = "";
+            if (plTab === "Today") {
+                const tl = plTimeline(plDay), list = DB.tasks.filter(t => t.date === plDay);
+                const stat = (icon, big, text, c) => `<div class="plc q stat"><span style="font-size:30px;color:${c}">${ic(icon)}</span><div><span class="plbig">${big}</span><p class="plm">${text}</p></div></div>`;
+                h = `<div class="days">${[-3, -2, -1, 0, 1, 2, 3].map(i => { const d = plAdd(tehranDate(), i), x = plStat(d); return `<button data-a="day" data-id="${d}" class="${d === plDay ? "on" : ""}">${i ? plName(d, { weekday: "short" }) : "Today"}<b>${Number(d.slice(8))}</b>${plRing(x.ratio, x.planned ? Math.round(x.ratio * 100) : "–")}</button>`; }).join("")}</div>
+                ${stat("target", plStat(plDay).planned, "Minutes planned", "#8b7cf6")}${stat("check", tl.sum.g, "Studied as planned", "#34d399")}${stat("alert", tl.sum.r, "Planned, missed", "#fb5470")}${stat("bolt", tl.sum.y, "Studied without plan", "#f6c945")}
+                <div class="plc c3"><h3 class="serif">Your day, hour by hour</h3>${tl.html}</div>
+                <div class="plc c3" style="align-self:start"><h3 class="serif">Tasks</h3>${plRows(list)}<p class="plm" style="margin-top:12px">Study counts only while Study is on and your face is detected.</p></div>`;
+            } else if (plTab === "Tasks") {
+                h = `<div class="pln">${["Inbox", "Today", "Important", "Completed", ...DB.lists].map(n => `<button data-a="filter" data-id="${plEsc(n)}" class="${n === plFilter ? "on" : ""}">${plEsc(n)}</button>`).join("")}<button data-a="newlist">${ic("plus")} List</button></div>
+                <form class="pln" id="plListForm" hidden><input name="list" placeholder="List name" maxlength="30" required><button class="go">Create list</button></form>
+                <div class="plc"><input id="plSearch" type="search" placeholder="Search tasks" value="${plEsc(plQuery)}" style="width:100%"><div id="plFound">${plList()}</div></div>`;
+            } else h = plTab === "Week" ? plWeekView() : plProgress();
+            $("plBody").className = "pl";
+            $("plBody").innerHTML = h;
+            if (enter) { void $("plBody").offsetWidth; $("plBody").classList.add("enter"); }
+        }
+        $("planTab").addEventListener("click", e => {
+            const b = e.target.closest("[data-a]"); if (!b) return;
+            const a = b.dataset.a, id = b.dataset.id, t = DB.tasks.find(t => t.id === Number(id));
+            if (a === "addsub") { plAddSub(); return; }
+            if (a === "new") { plEdit = null; plForm(); return; }
+            if (a === "close") { $("plDialog").close(); return; }
+            if (a === "tab") { plTab = id; }
+            if (a === "day") { plDay = id; }
+            if (a === "filter") { plFilter = id; plQuery = ""; }
+            if (a === "newlist") { $("plListForm").hidden = false; return; }
+            if (a === "week") plWeek = Number(id) ? plWeek + Number(id) : 0;
+            if (a === "subj") { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Remove?"; return; } DB.subs = DB.subs.filter(n => n !== id); DB.tasks.forEach(x => { if (x.subject === id) x.subject = ""; }); }
+            if (a === "done") t.done = !t.done;
+            if (a === "star") t.star = !t.star;
+            if (a === "del") { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Delete?"; return; } DB.tasks = DB.tasks.filter(x => x !== t); }
+            if (a === "edit") { plEdit = t.id; plForm(); return; }
+            if (a === "report") {
+                const w = window.open("", "_blank"); if (!w) return;
+                const rows = plWeekDays().map(d => `<tr><td>${plName(d, { weekday: "long", month: "short", day: "numeric" })}</td><td>${plStat(d).planned} min</td><td>${plStat(d).done} min</td><td>${DB.tasks.filter(t => t.date === d).map(t => plEsc(t.title) + (t.done ? " ✓" : "")).join(", ")}</td></tr>`).join("");
+                w.document.write(`<title>Weekly study report</title><style>body{font-family:sans-serif}td,th{border:1px solid #ccc;padding:8px;text-align:left}table{border-collapse:collapse;width:100%}</style><h1>Weekly study report: ${plEsc(userName)}</h1><table><tr><th>Day</th><th>Planned</th><th>Studied</th><th>Tasks</th></tr>${rows}</table>`);
+                w.document.close(); w.print(); return;
+            }
+            plSave(); renderPlan(["tab", "day", "filter", "week"].includes(a));
+        });
+        $("planTab").addEventListener("submit", e => {
+            e.preventDefault();
+            const f = Object.fromEntries(new FormData(e.target));
+            if (e.target.id === "plSubForm") { const n = f.sub.trim(); if (n && !DB.subs.includes(n)) DB.subs.push(n); }
+            else if (e.target.id === "plListForm") { const n = f.list.trim(); if (n && !DB.lists.includes(n)) DB.lists.push(n); plFilter = n || plFilter; }
+            else {
+                const [h, m] = f.start.split(":").map(Number), subject = f.newsubject.trim() || f.subject;
+                if (subject && !DB.subs.includes(subject)) DB.subs.push(subject);
+                const data = { title: f.title.trim(), date: f.date, start: f.start ? h * 60 + m : null, min: Number(f.min) || 0, list: f.list, note: f.note.trim(), remind: !!f.remind, subject };
+                const old = DB.tasks.find(t => t.id === plEdit);
+                if (old) Object.assign(old, data, { reminded: false }); else DB.tasks.push({ id: Date.now(), done: false, star: false, ...data });
+                if (data.remind && window.Notification?.permission === "default") Notification.requestPermission();
+                if (data.date) plDay = data.date;
+                plEdit = null; $("plDialog").close();
+            }
+            plSave(); renderPlan(true);
+        });
+        $("planTab").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.name === "newsubject") { e.preventDefault(); plAddSub(); } });
+        $("planTab").addEventListener("input", e => { if (e.target.id === "plSearch") { plQuery = e.target.value; $("plFound").innerHTML = plList(); } });
+        ["keydown", "keyup"].forEach(n => $("planTab").addEventListener(n, e => e.stopPropagation()));
+        setInterval(() => {
+            if (!joined) return;
+            plLoad();
+            const today = tehranDate(), now = plNow();
+            DB.tasks.forEach(t => {
+                if (t.remind && !t.reminded && !t.done && t.date === today && t.start != null && now >= t.start && now - t.start < 5) {
+                    t.reminded = true; plSave();
+                    if (window.Notification?.permission === "granted") try { new Notification("Time to study", { body: t.title }); } catch { }
+                }
+            });
+            if (view === "plan" && !$("plDialog").open && plTab === "Today") renderPlan();
+        }, 15000);
         function setView(v) {
             view = v;
             $("roomScreen").classList.toggle("reading-room-active", v === "room");
             $("stage").classList.toggle("hide", v !== "room");
             $("gameTab").classList.toggle("active", v === "game");
             $("rankTab").classList.toggle("active", v === "rank");
+            $("planTab").classList.toggle("active", v === "plan");
+            if (v === "plan") { renderPlan(true); }
             document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
             ["camBtn", "screenBtn"].forEach(id => { const el = $(id); if (el) el.style.display = v === "room" ? "" : "none"; });
             $("seatBtn").style.display = v === "room" && roomMode === "3d" ? "" : "none";
@@ -8670,7 +9752,7 @@
                 ensureStreams();
                 renderMeetingGallery();
             }
-            $("gameBg").style.display = v === "game" || v === "rank" ? "block" : "none";
+            $("gameBg").style.display = v !== "room" ? "block" : "none";
             if (v !== "room") document.exitPointerLock?.();
             if (v === "game") renderLeaderboard();
             if (v === "rank") playRankAnim();
