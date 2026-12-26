@@ -4814,316 +4814,88 @@
         }
     </style>
     <style id="progressStyles">
-        .fh-veil {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            display: grid;
-            place-items: center;
-            padding: 20px;
-            background: rgba(11, 9, 16, .74);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            opacity: 0;
-            transition: opacity .35s
-        }
-
-        .fh-veil.solid {
-            z-index: 1002;
-            background: radial-gradient(ellipse at 15% 10%, rgba(201, 143, 61, .2), transparent 45%), radial-gradient(ellipse at 90% 90%, rgba(139, 124, 246, .2), transparent 45%), #0b0910
-        }
-
-        .fh-veil.in {
-            opacity: 1
-        }
-
-        .fh-card {
-            width: min(420px, 100%);
-            max-height: 100%;
-            overflow: auto;
-            padding: 30px 30px 24px;
-            border-radius: 26px;
-            background: rgba(24, 19, 31, .92);
-            border: 1px solid var(--bd);
-            box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
-            color: var(--tx);
-            transform: translateY(12px);
-            transition: transform .35s
-        }
-
-        .fh-veil.in .fh-card {
-            transform: none
-        }
-
-        .fh-head {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 16px
-        }
-
-        .fh-title {
-            font: 700 22px/1.3 "Playfair Display", Georgia, serif
-        }
-
-        .fh-pct {
-            font: 700 34px/1 "Playfair Display", Georgia, serif;
-            color: var(--gold);
-            font-variant-numeric: tabular-nums;
-            min-width: 3.2ch;
-            text-align: right
-        }
-
-        .fh-detail {
-            margin-top: 8px;
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--mu);
-            min-height: 20px
-        }
-
-        .fh-track {
-            position: relative;
-            height: 10px;
-            margin: 18px 0 0;
-            border-radius: 99px;
-            background: rgba(255, 226, 180, .09);
-            box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5)
-        }
-
-        .fh-fill {
-            position: relative;
-            height: 100%;
-            width: 0;
-            border-radius: 99px;
-            overflow: hidden;
-            background: linear-gradient(90deg, #8b7cf6, #c98f3d 60%, #e9bf7c);
-            box-shadow: 0 0 18px rgba(233, 191, 124, .45)
-        }
-
-        .fh-fill::after,
-        .fh-track.busy::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
-            transform: translateX(-100%);
-            animation: fhSweep 1.5s ease-in-out infinite
-        }
-
-        .fh-track.busy {
-            overflow: hidden
-        }
-
-        .fh-steps {
-            list-style: none;
-            margin-top: 20px;
-            display: grid;
-            gap: 10px
-        }
-
-        .fh-steps li {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-            color: var(--mu);
-            opacity: .55;
-            transition: opacity .3s, color .3s
-        }
-
-        .fh-steps i {
-            flex: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            border: 1.5px solid rgba(255, 226, 180, .25);
-            display: grid;
-            place-items: center;
-            font: 700 11px/1 Inter, sans-serif;
-            font-style: normal
-        }
-
-        .fh-steps li.now {
-            opacity: 1;
-            color: var(--tx)
-        }
-
-        .fh-steps li.now i {
-            border-color: rgba(233, 191, 124, .25);
-            border-top-color: var(--gold);
-            animation: fhSpin .8s linear infinite
-        }
-
-        .fh-steps li.ok {
-            opacity: .85
-        }
-
-        .fh-steps li.ok i {
-            border-color: var(--gr);
-            background: rgba(52, 211, 153, .14);
-            color: var(--gr)
-        }
-
-        .fh-steps li.ok i::after {
-            content: "✓"
-        }
-
-        .fh-btn {
-            display: block;
-            margin: 20px auto 0;
-            padding: 9px 22px;
-            border-radius: 99px;
-            border: 1px solid var(--bd);
-            background: transparent;
-            color: var(--tx);
-            font: 600 13px Inter, sans-serif;
-            cursor: pointer
-        }
-
-        .fh-btn:hover,
-        .fh-btn:focus-visible {
-            border-color: var(--gold);
-            color: var(--gold)
-        }
-
-        .fh-btn[hidden] {
-            display: none
-        }
-
-        .fh-stack {
-            position: fixed;
-            z-index: 1001;
-            top: calc(env(safe-area-inset-top, 0px) + 14px);
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(340px, calc(100% - 28px));
-            display: grid;
-            gap: 8px;
-            pointer-events: none
-        }
-
-        .fh-mini {
-            padding: 12px 16px 14px;
-            border-radius: 16px;
-            background: rgba(24, 19, 31, .94);
-            border: 1px solid var(--bd);
-            box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
-            color: var(--tx);
-            font-size: 12.5px;
-            animation: fhIn .3s ease both;
-            transition: opacity .3s, transform .3s
-        }
-
-        .fh-mini.out {
-            opacity: 0;
-            transform: translateY(-8px)
-        }
-
-        .fh-mini .fh-track {
-            height: 5px;
-            margin-top: 10px
-        }
-
-        .fh-mini .fh-track.busy .fh-fill {
-            width: 0 !important
-        }
-
-        .fh-track.busy::after {
-            background: linear-gradient(90deg, transparent, rgba(233, 191, 124, .85), transparent)
-        }
-
-        .fh-line {
-            display: block;
-            position: relative;
-            overflow: hidden;
-            height: 5px;
-            margin-top: 10px;
-            border-radius: 99px;
-            background: rgba(255, 226, 180, .1)
-        }
-
-        .fh-line[hidden] {
-            display: none
-        }
-
-        .fh-line b {
-            display: block;
-            height: 100%;
-            width: 40%;
-            border-radius: 99px;
-            background: linear-gradient(90deg, #8b7cf6, #c98f3d, #e9bf7c);
-            animation: fhSlide 1.3s ease-in-out infinite
-        }
-
-        .fh-line.det b {
-            animation: none;
-            transition: width .4s linear
-        }
-
-        .meeting-placeholder.is-loading::after {
-            content: "";
-            flex: none;
-            width: min(150px, 60%);
-            height: 5px;
-            margin-top: 10px;
-            border-radius: 99px;
-            background: linear-gradient(90deg, transparent, #8b7cf6, #e9bf7c, transparent) no-repeat rgba(255, 226, 180, .1);
-            background-size: 45% 100%;
-            animation: fhBg 1.3s ease-in-out infinite
-        }
-
-        @keyframes fhSweep {
-            to {
-                transform: translateX(100%)
-            }
-        }
-
-        @keyframes fhSpin {
-            to {
-                transform: rotate(360deg)
-            }
-        }
-
-        @keyframes fhIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px)
-            }
-        }
-
-        @keyframes fhSlide {
-            from {
-                transform: translateX(-100%)
-            }
-
-            to {
-                transform: translateX(250%)
-            }
-        }
-
-        @keyframes fhBg {
-            from {
-                background-position: -80% 0
-            }
-
-            to {
-                background-position: 180% 0
-            }
-        }
-
-        @media (prefers-reduced-motion:reduce) {
-            .fh-fill::after {
-                display: none
-            }
-
-            .fh-track.busy::after,
-            .fh-line b,
-            .meeting-placeholder.is-loading::after,
-            .fh-steps li.now i {
-                animation-duration: 3s
-            }
-        }
+        .fh-veil{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(11,9,16,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .35s}
+        .fh-veil.solid{z-index:1002;background:radial-gradient(ellipse at 15% 10%,rgba(201,143,61,.2),transparent 45%),radial-gradient(ellipse at 90% 90%,rgba(139,124,246,.2),transparent 45%),#0b0910}
+        .fh-veil.in{opacity:1}
+        .fh-card{width:min(420px,100%);max-height:100%;overflow:auto;padding:30px 30px 24px;border-radius:26px;background:rgba(24,19,31,.92);border:1px solid var(--bd);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);color:var(--tx);transform:translateY(12px);transition:transform .35s}
+        .fh-veil.in .fh-card{transform:none}
+        .fh-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+        .fh-title{font:700 22px/1.3 "Playfair Display",Georgia,serif}
+        .fh-pct{font:700 34px/1 "Playfair Display",Georgia,serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:right}
+        .fh-detail{margin-top:8px;font-size:13px;line-height:1.5;color:var(--mu);min-height:20px}
+        .fh-track{position:relative;height:10px;margin:18px 0 0;border-radius:99px;background:rgba(255,226,180,.09);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+        .fh-fill{position:relative;height:100%;width:0;border-radius:99px;overflow:hidden;background:linear-gradient(90deg,#8b7cf6,#c98f3d 60%,#e9bf7c);box-shadow:0 0 18px rgba(233,191,124,.45)}
+        .fh-fill::after,.fh-track.busy::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:fhSweep 1.5s ease-in-out infinite}
+        .fh-track.busy{overflow:hidden}
+        .fh-steps{list-style:none;margin-top:20px;display:grid;gap:10px}
+        .fh-steps li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu);opacity:.55;transition:opacity .3s,color .3s}
+        .fh-steps i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,226,180,.25);display:grid;place-items:center;font:700 11px/1 Inter,sans-serif;font-style:normal}
+        .fh-steps li.now{opacity:1;color:var(--tx)}
+        .fh-steps li.now i{border-color:rgba(233,191,124,.25);border-top-color:var(--gold);animation:fhSpin .8s linear infinite}
+        .fh-steps li.ok{opacity:.85}
+        .fh-steps li.ok i{border-color:var(--gr);background:rgba(52,211,153,.14);color:var(--gr)}
+        .fh-steps li.ok i::after{content:"✓"}
+        .fh-btn{display:block;margin:20px auto 0;padding:9px 22px;border-radius:99px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:600 13px Inter,sans-serif;cursor:pointer}
+        .fh-btn:hover,.fh-btn:focus-visible{border-color:var(--gold);color:var(--gold)}
+        .fh-btn[hidden]{display:none}
+        .fh-stack{position:fixed;z-index:1001;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 28px));display:grid;gap:8px;pointer-events:none}
+        .fh-mini{padding:12px 16px 14px;border-radius:16px;background:rgba(24,19,31,.94);border:1px solid var(--bd);box-shadow:0 14px 40px rgba(0,0,0,.45);color:var(--tx);font-size:12.5px;animation:fhIn .3s ease both;transition:opacity .3s,transform .3s}
+        .fh-mini.out{opacity:0;transform:translateY(-8px)}
+        .fh-mini .fh-track{height:5px;margin-top:10px}
+        .fh-mini .fh-track.busy .fh-fill{width:0!important}
+        .fh-track.busy::after{background:linear-gradient(90deg,transparent,rgba(233,191,124,.85),transparent)}
+        .fh-line{display:block;position:relative;overflow:hidden;height:5px;margin-top:10px;border-radius:99px;background:rgba(255,226,180,.1)}
+        .fh-line[hidden]{display:none}
+        .fh-line b{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#8b7cf6,#c98f3d,#e9bf7c);animation:fhSlide 1.3s ease-in-out infinite}
+        .fh-line.det b{animation:none;transition:width .4s linear}
+        .meeting-placeholder.is-loading::after{content:"";flex:none;width:min(150px,60%);height:5px;margin-top:10px;border-radius:99px;background:linear-gradient(90deg,transparent,#8b7cf6,#e9bf7c,transparent) no-repeat rgba(255,226,180,.1);background-size:45% 100%;animation:fhBg 1.3s ease-in-out infinite}
+        @keyframes fhSweep{to{transform:translateX(100%)}}
+        @keyframes fhSpin{to{transform:rotate(360deg)}}
+        @keyframes fhIn{from{opacity:0;transform:translateY(-10px)}}
+        @keyframes fhSlide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+        @keyframes fhBg{from{background-position:-80% 0}to{background-position:180% 0}}
+        @media (prefers-reduced-motion:reduce){.fh-fill::after{display:none}.fh-track.busy::after,.fh-line b,.meeting-placeholder.is-loading::after,.fh-steps li.now i{animation-duration:3s}}
+    </style>
+    <style id="lobbyStyles">
+        #lobbyScreen{display:none;position:relative;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;background:radial-gradient(ellipse at 15% 0%,rgba(201,143,61,.2),transparent 45%),radial-gradient(ellipse at 90% 100%,rgba(139,124,246,.22),transparent 45%),var(--bg)}
+        #lobbyScreen.active{display:block}
+        .lb-wrap{position:relative;width:min(880px,100%);min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:calc(env(safe-area-inset-top,0px) + 28px) 18px calc(env(safe-area-inset-bottom,0px) + 28px);animation:rise .6s ease both}
+        .lb-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+        .lb-head small{display:block;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+        .lb-head h2{font:700 clamp(24px,5vw,34px)/1.2 "Playfair Display",Georgia,serif;overflow-wrap:anywhere}
+        .lb-head p{color:var(--mu);font-size:14px;margin-top:6px}
+        .lb-out{padding:9px 18px;border-radius:99px;border:1px solid var(--bd);background:rgba(255,255,255,.04);color:var(--mu);font:600 12px Inter,sans-serif;cursor:pointer;transition:.2s}
+        .lb-out:hover,.lb-out:focus-visible{color:var(--gold);border-color:var(--gold)}
+        .lb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+        .rm{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:rgba(24,19,31,.82);border:1px solid var(--bd);box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .25s,border-color .25s,box-shadow .25s}
+        .rm:hover{transform:translateY(-4px);border-color:var(--ac);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+        .rm-art{position:relative;height:112px;overflow:hidden}
+        .rm-art svg{display:block;width:100%;height:100%}
+        .rm-tag{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:rgba(11,9,16,.66);font-size:11px;font-weight:700;letter-spacing:.5px}
+        .rm-tag i{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
+        .rm.wait .rm-tag i{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+        .rm.full .rm-tag i{background:var(--rd);box-shadow:0 0 8px var(--rd)}
+        .rm-body{display:flex;flex-direction:column;flex:1;gap:12px;padding:18px 20px 20px}
+        .rm h3{font:700 21px/1.3 "Playfair Display",Georgia,serif}
+        .rm-desc{color:var(--mu);font-size:13px;line-height:1.6;flex:1}
+        .rm-count{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:var(--mu)}
+        .rm-count b{font:700 24px "Playfair Display",Georgia,serif;color:var(--ac);font-variant-numeric:tabular-nums}
+        .rm-meter{height:7px;border-radius:99px;background:rgba(255,226,180,.09);overflow:hidden}
+        .rm-meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b7cf6,var(--ac));transition:width .5s}
+        .rm.wait .rm-meter i{width:40%!important;animation:fhSlide 1.3s ease-in-out infinite}
+        .rm-who{display:flex;align-items:center;min-height:28px}
+        .rm-who span{width:28px;height:28px;margin-right:-7px;border-radius:50%;display:grid;place-items:center;border:2px solid #18131f;font-size:11px;font-weight:800;color:#fff}
+        .rm-who em{margin-left:14px;font-style:normal;font-size:12px;color:var(--mu)}
+        .rm .btn:disabled{box-shadow:none}
+        .lb-private{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;align-items:center;padding:22px;border-radius:24px;background:linear-gradient(120deg,rgba(139,124,246,.14),rgba(24,19,31,.86) 55%);border:1px dashed rgba(233,191,124,.35)}
+        .lb-private h3{font:700 20px "Playfair Display",Georgia,serif;margin-bottom:6px}
+        .lb-private p{color:var(--mu);font-size:13px;line-height:1.6}
+        .lb-code{display:flex;gap:10px;flex-wrap:wrap}
+        .lb-code input{flex:1;min-width:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--bd);background:rgba(255,255,255,.05);color:var(--tx);font:600 16px Inter,sans-serif;letter-spacing:1px;outline:none}
+        .lb-code input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(233,191,124,.14)}
+        .lb-code .btn{width:auto;padding:14px 24px}
+        #lobbyMsg{min-height:20px;text-align:center;font-size:13px;color:var(--rd)}
+        @media (prefers-reduced-motion:reduce){.rm,.rm:hover{transform:none}.lb-wrap{animation:none}}
     </style>
 </head>
 
@@ -5255,9 +5027,50 @@
                 <div class="gsel"><button type="button" class="g on" data-g="m">👦 Boy</button><button type="button"
                         class="g" data-g="f">👧 Girl</button></div>
             </div>
-            <button class="btn" id="joinBtn">Enter the Reading Room</button>
+            <button class="btn" id="joinBtn">Continue</button>
             <div id="errorMsg"></div>
         </div>
+    </div>
+
+    <div id="lobbyScreen">
+        <main class="lb-wrap">
+            <header class="lb-head">
+                <div><small>Focus Hall · Rooms</small><h2>Welcome, <span id="lobbyName"></span></h2><p>Pick a reading room and take your seat.</p></div>
+                <button type="button" class="lb-out" id="signOutBtn">Switch account</button>
+            </header>
+            <div class="lb-grid">
+                <article class="rm wait" data-room="pub-library" style="--ac:#e9bf7c">
+                    <div class="rm-art"><svg viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="112" fill="#2b1c14"/><circle cx="330" cy="20" r="70" fill="#e9bf7c" opacity=".18"/><rect x="12" y="56" width="10" height="42" rx="2" fill="#7a2f3a"/><rect x="14" y="62" width="6" height="2" fill="#e9bf7c" opacity=".6"/><rect x="24" y="39" width="17" height="59" rx="2" fill="#2f5a5a"/><rect x="26" y="45" width="13" height="2" fill="#e9bf7c" opacity=".6"/><rect x="43" y="52" width="15" height="46" rx="2" fill="#b9863a"/><rect x="45" y="58" width="11" height="2" fill="#e9bf7c" opacity=".6"/><rect x="60" y="35" width="13" height="63" rx="2" fill="#3d4f7a"/><rect x="62" y="41" width="9" height="2" fill="#e9bf7c" opacity=".6"/><rect x="75" y="48" width="11" height="50" rx="2" fill="#5a3a6b"/><rect x="77" y="54" width="7" height="2" fill="#e9bf7c" opacity=".6"/><rect x="88" y="31" width="18" height="67" rx="2" fill="#4a6b3a"/><rect x="90" y="37" width="14" height="2" fill="#e9bf7c" opacity=".6"/><rect x="108" y="44" width="16" height="54" rx="2" fill="#7a2f3a"/><rect x="110" y="50" width="12" height="2" fill="#e9bf7c" opacity=".6"/><rect x="126" y="27" width="14" height="71" rx="2" fill="#2f5a5a"/><rect x="128" y="33" width="10" height="2" fill="#e9bf7c" opacity=".6"/><rect x="142" y="40" width="12" height="58" rx="2" fill="#b9863a"/><rect x="144" y="46" width="8" height="2" fill="#e9bf7c" opacity=".6"/><rect x="156" y="53" width="10" height="45" rx="2" fill="#3d4f7a"/><rect x="158" y="59" width="6" height="2" fill="#e9bf7c" opacity=".6"/><rect x="168" y="36" width="17" height="62" rx="2" fill="#5a3a6b"/><rect x="170" y="42" width="13" height="2" fill="#e9bf7c" opacity=".6"/><rect x="187" y="49" width="15" height="49" rx="2" fill="#4a6b3a"/><rect x="189" y="55" width="11" height="2" fill="#e9bf7c" opacity=".6"/><rect x="204" y="32" width="13" height="66" rx="2" fill="#7a2f3a"/><rect x="206" y="38" width="9" height="2" fill="#e9bf7c" opacity=".6"/><rect x="219" y="45" width="11" height="53" rx="2" fill="#2f5a5a"/><rect x="221" y="51" width="7" height="2" fill="#e9bf7c" opacity=".6"/><rect x="232" y="28" width="18" height="70" rx="2" fill="#b9863a"/><rect x="234" y="34" width="14" height="2" fill="#e9bf7c" opacity=".6"/><rect x="252" y="41" width="16" height="57" rx="2" fill="#3d4f7a"/><rect x="254" y="47" width="12" height="2" fill="#e9bf7c" opacity=".6"/><rect x="270" y="54" width="14" height="44" rx="2" fill="#5a3a6b"/><rect x="272" y="60" width="10" height="2" fill="#e9bf7c" opacity=".6"/><rect x="286" y="37" width="12" height="61" rx="2" fill="#4a6b3a"/><rect x="288" y="43" width="8" height="2" fill="#e9bf7c" opacity=".6"/><rect x="300" y="50" width="10" height="48" rx="2" fill="#7a2f3a"/><rect x="302" y="56" width="6" height="2" fill="#e9bf7c" opacity=".6"/><rect x="312" y="33" width="17" height="65" rx="2" fill="#2f5a5a"/><rect x="314" y="39" width="13" height="2" fill="#e9bf7c" opacity=".6"/><rect x="331" y="46" width="15" height="52" rx="2" fill="#b9863a"/><rect x="333" y="52" width="11" height="2" fill="#e9bf7c" opacity=".6"/><rect x="348" y="29" width="13" height="69" rx="2" fill="#3d4f7a"/><rect x="350" y="35" width="9" height="2" fill="#e9bf7c" opacity=".6"/><rect x="363" y="42" width="11" height="56" rx="2" fill="#5a3a6b"/><rect x="365" y="48" width="7" height="2" fill="#e9bf7c" opacity=".6"/><rect x="376" y="55" width="18" height="43" rx="2" fill="#4a6b3a"/><rect x="378" y="61" width="14" height="2" fill="#e9bf7c" opacity=".6"/><rect y="98" width="400" height="6" fill="#6b4630"/></svg><span class="rm-tag"><i></i><span class="rm-state">Counting seats…</span></span></div>
+                    <div class="rm-body">
+                        <h3>The Grand Library</h3>
+                        <p class="rm-desc">Warm lamps, tall shelves and a calm crowd. A good place to settle in for deep work.</p>
+                        <div class="rm-count"><span><b class="rm-n">–</b> / 20 seats</span><span class="rm-study"></span></div>
+                        <div class="rm-meter" role="meter" aria-label="Occupancy of The Grand Library" aria-valuemin="0" aria-valuemax="20"><i></i></div>
+                        <div class="rm-who"></div>
+                        <button type="button" class="btn rm-join">Join room</button>
+                    </div>
+                </article>
+                <article class="rm wait" data-room="pub-owls" style="--ac:#a99cff">
+                    <div class="rm-art"><svg viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="112" fill="#1e2146"/><circle cx="4" cy="6" r="1.0" fill="#fff" opacity="0.35"/><circle cx="101" cy="47" r="1.4" fill="#fff" opacity="0.5"/><circle cx="198" cy="22" r="1.8" fill="#fff" opacity="0.6499999999999999"/><circle cx="295" cy="63" r="1.0" fill="#fff" opacity="0.7999999999999999"/><circle cx="392" cy="38" r="1.4" fill="#fff" opacity="0.35"/><circle cx="97" cy="13" r="1.8" fill="#fff" opacity="0.5"/><circle cx="194" cy="54" r="1.0" fill="#fff" opacity="0.6499999999999999"/><circle cx="291" cy="29" r="1.4" fill="#fff" opacity="0.7999999999999999"/><circle cx="388" cy="70" r="1.8" fill="#fff" opacity="0.35"/><circle cx="93" cy="45" r="1.0" fill="#fff" opacity="0.5"/><circle cx="190" cy="20" r="1.4" fill="#fff" opacity="0.6499999999999999"/><circle cx="287" cy="61" r="1.8" fill="#fff" opacity="0.7999999999999999"/><circle cx="384" cy="36" r="1.0" fill="#fff" opacity="0.35"/><circle cx="89" cy="11" r="1.4" fill="#fff" opacity="0.5"/><circle cx="186" cy="52" r="1.8" fill="#fff" opacity="0.6499999999999999"/><circle cx="283" cy="27" r="1.0" fill="#fff" opacity="0.7999999999999999"/><circle cx="380" cy="68" r="1.4" fill="#fff" opacity="0.35"/><circle cx="85" cy="43" r="1.8" fill="#fff" opacity="0.5"/><circle cx="182" cy="18" r="1.0" fill="#fff" opacity="0.6499999999999999"/><circle cx="279" cy="59" r="1.4" fill="#fff" opacity="0.7999999999999999"/><circle cx="376" cy="34" r="1.8" fill="#fff" opacity="0.35"/><circle cx="81" cy="9" r="1.0" fill="#fff" opacity="0.5"/><circle cx="178" cy="50" r="1.4" fill="#fff" opacity="0.6499999999999999"/><circle cx="275" cy="25" r="1.8" fill="#fff" opacity="0.7999999999999999"/><circle cx="372" cy="66" r="1.0" fill="#fff" opacity="0.35"/><circle cx="77" cy="41" r="1.4" fill="#fff" opacity="0.5"/><circle cx="174" cy="16" r="1.8" fill="#fff" opacity="0.6499999999999999"/><circle cx="271" cy="57" r="1.0" fill="#fff" opacity="0.7999999999999999"/><circle cx="318" cy="36" r="19" fill="#fde8b0"/><circle cx="327" cy="30" r="17" fill="#1e2146"/><rect x="0" y="90" width="22" height="22" fill="#0d0b1c"/><rect x="6" y="98" width="4" height="5" fill="#f6d38a"/><rect x="23" y="71" width="33" height="41" fill="#0d0b1c"/><rect x="29" y="79" width="4" height="5" fill="#f6d38a"/><rect x="57" y="86" width="26" height="26" fill="#0d0b1c"/><rect x="63" y="94" width="4" height="5" fill="#f6d38a"/><rect x="84" y="67" width="37" height="45" fill="#0d0b1c"/><rect x="90" y="75" width="4" height="5" fill="#f6d38a"/><rect x="122" y="82" width="30" height="30" fill="#0d0b1c"/><rect x="128" y="90" width="4" height="5" fill="#f6d38a"/><rect x="153" y="63" width="23" height="49" fill="#0d0b1c"/><rect x="159" y="71" width="4" height="5" fill="#f6d38a"/><rect x="177" y="78" width="34" height="34" fill="#0d0b1c"/><rect x="183" y="86" width="4" height="5" fill="#f6d38a"/><rect x="212" y="59" width="27" height="53" fill="#0d0b1c"/><rect x="218" y="67" width="4" height="5" fill="#f6d38a"/><rect x="240" y="74" width="38" height="38" fill="#0d0b1c"/><rect x="246" y="82" width="4" height="5" fill="#f6d38a"/><rect x="279" y="89" width="31" height="23" fill="#0d0b1c"/><rect x="285" y="97" width="4" height="5" fill="#f6d38a"/><rect x="311" y="70" width="24" height="42" fill="#0d0b1c"/><rect x="317" y="78" width="4" height="5" fill="#f6d38a"/><rect x="336" y="85" width="35" height="27" fill="#0d0b1c"/><rect x="342" y="93" width="4" height="5" fill="#f6d38a"/><rect x="372" y="66" width="28" height="46" fill="#0d0b1c"/><rect x="378" y="74" width="4" height="5" fill="#f6d38a"/><rect x="401" y="81" width="39" height="31" fill="#0d0b1c"/><rect x="407" y="89" width="4" height="5" fill="#f6d38a"/></svg><span class="rm-tag"><i></i><span class="rm-state">Counting seats…</span></span></div>
+                    <div class="rm-body">
+                        <h3>Night Owls</h3>
+                        <p class="rm-desc">For late sessions and early mornings. Company for those who study when the city sleeps.</p>
+                        <div class="rm-count"><span><b class="rm-n">–</b> / 20 seats</span><span class="rm-study"></span></div>
+                        <div class="rm-meter" role="meter" aria-label="Occupancy of Night Owls" aria-valuemin="0" aria-valuemax="20"><i></i></div>
+                        <div class="rm-who"></div>
+                        <button type="button" class="btn rm-join">Join room</button>
+                    </div>
+                </article>
+            </div>
+            <section class="lb-private">
+                <div><h3>🔑 Private room</h3><p>Share one code with your friends. Everyone who types the same code meets in the same room.</p></div>
+                <div class="lb-code">
+                    <input id="codeInput" maxlength="64" placeholder="Enter a room code" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-label="Private room code">
+                    <button type="button" class="btn" id="codeBtn">Enter</button>
+                </div>
+            </section>
+            <div id="lobbyMsg" role="status"></div>
+        </main>
     </div>
 
     <div id="roomScreen">
@@ -5560,7 +5373,8 @@
             };
         })();
         const REQUIRED_WINS = 0; /* wins needed to enter the upper floor */
-        const ROOM = "CSWFR", LOGIN_KEY = "focus_hall_login", STATS_KEY = "focus_hall_stats_", REMOTE_KEY = "focus_hall_remote_profiles";
+        let ROOM = "", ROOM_SECRET = "", roomTitle = "", roomCap = 0; /* set by the lobby */
+        const LOGIN_KEY = "focus_hall_login", STATS_KEY = "focus_hall_stats_", REMOTE_KEY = "focus_hall_remote_profiles";
         const $ = id => document.getElementById(id);
         let myGender = "m";
         function setGender(g) { myGender = g === "f" ? "f" : "m"; document.querySelectorAll(".gsel .g").forEach(b => b.classList.toggle("on", b.dataset.g === myGender)); }
@@ -8482,7 +8296,7 @@
             if (vKey !== null) return vKey;
             try {
                 if (!crypto?.subtle) throw 0;
-                const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(APP_NS + "|" + ROOM + "|video|v1"));
+                const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(APP_NS + "|" + ROOM + "|" + ROOM_SECRET + "|video|v1"));
                 vKey = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
             } catch { vKey = false; }
             return vKey;
@@ -9083,6 +8897,7 @@
                 sendVideo(u8, T) { let ok = false; (T || videoTargets()).forEach(L => { if (pubTo(L, TVo, u8, 0)) ok = true; }); return ok; },
                 congested() { const t = videoLinks(); return t.length > 0 && t.every(busy); },
                 nudge() { if (me) hello(false); },
+                olderCount() { let n = 0; if (me) members.forEach((m, sid) => { if (m.since < me.since || (m.since === me.since && sid < cid)) n++; }); return n; },
                 watcherIds(wcOnly) { const now = Date.now(), a = []; members.forEach((m, sid) => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid) && (!wcOnly || m.wc)) a.push(sid); }); return a; },
                 watchers(mode) { const now = Date.now(); let n = 0; members.forEach(m => { if (now - m.seen < MEMBER_TTL_MS && m.watch.includes(cid) && (mode !== "legacy" || !m.wc)) n++; }); return n; },
                 watch(ids) {
@@ -9135,7 +8950,7 @@
             const list = () => { const a = []; if (me) a.push(view(cid, me)); members.forEach((m, sid) => a.push(view(sid, m))); return a; };
             const sendList = () => fire("member-list", list());
             const hello = (reply, only) => {
-                const s = msg({ k: "hi", r: reply ? 1 : 0, peerId: me.peerId, userId: me.userId, name: me.name, camOn: me.camOn, sc: me.scrOn, studying: me.studying, w: watchList, wc: WC_DEC.ok && Date.now() > (WC_DEC.badUntil || 0) ? 1 : 0 });
+                const s = msg({ k: "hi", r: reply ? 1 : 0, peerId: me.peerId, userId: me.userId, name: me.name, camOn: me.camOn, sc: me.scrOn, studying: me.studying, a: Date.now() - me.since, w: watchList, wc: WC_DEC.ok && Date.now() > (WC_DEC.badUntil || 0) ? 1 : 0 });
                 if (only) pubTo(only, TM, s, 0); else sendAll(TM, s, 0);
             };
             /* the same message arrives once per shared broker → drop the copies */
@@ -9152,7 +8967,7 @@
                     if (me) return;
                     const peerId = cleanTxt(p.peerId, 100), name = cleanTxt(p.name, 30) || "User";
                     if (!peerId || !validUid(p.userId)) { fire("join-error", { message: "Invalid peer ID or user ID." }); return; }
-                    me = { peerId, userId: p.userId, name, camOn: false, scrOn: false, studying: false };
+                    me = { peerId, userId: p.userId, name, camOn: false, scrOn: false, studying: false, since: Date.now() };
                     hello(false); pub({ k: "spr" }, 1); fire("others", list().filter(x => x.socketId !== cid)); sendList();
                 } else if (!me) { return; }
                 else if (ev === "cam-status") { me.camOn = p.camOn === true; hello(false); }
@@ -9194,7 +9009,7 @@
                     if (!peerId || !validUid(d.userId) || d.userId === me.userId) return;
                     const watch = Array.isArray(d.w) ? d.w.filter(x => typeof x === "string").slice(0, 40) : [];
                     const prev = members.get(d.id);
-                    const info = { peerId, userId: d.userId, name, camOn: d.camOn === true, scrOn: d.sc === true, studying: d.studying === true, watch, wc: d.wc === 1, seen: Date.now(), via: prev ? prev.via : new Set(), vt: prev ? prev.vt : {} };
+                    const info = { peerId, userId: d.userId, name, camOn: d.camOn === true, scrOn: d.sc === true, studying: d.studying === true, watch, wc: d.wc === 1, seen: Date.now(), via: prev ? prev.via : new Set(), vt: prev ? prev.vt : {}, since: Math.min(prev?.since ?? Infinity, Date.now() - Math.max(0, Number(d.a) || 0)) };
                     touch(info, L.i);
                     for (const [sid, m] of members) if (sid !== d.id && m.userId === info.userId) remove(sid, true);   // same account reconnected
                     members.set(d.id, info);
@@ -10255,63 +10070,180 @@
         }
         document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
         setRoomMode(roomMode, false);
-        $("leaveBtn").addEventListener("click", async () => {
-            if (!confirm("Leave this study room?")) return;
+        $("leaveBtn").addEventListener("click", () => { if (confirm("Leave this room and go back to the room list?")) leaveRoom(); });
+        async function leaveRoom() {
             FH.mini("Saving your time and leaving…");
             try {
-                sessionStorage.setItem("fh_skip", "1");
                 if (isStudying) stopStudy(); if (isScreenSharing) stopScreenSharing(); if (isCamOn) await stopCamera();
                 stopRecovery(); saveOwnStats(); socket?.disconnect(); stopUplink(0); stopUplink(1); rxMap.forEach(r => r.close()); rxMap.clear();
             } catch (e) { console.warn(e); }
             location.reload();
-        });
-
-        /* ================= JOIN (with auto-login) ================= */
-        let joinTask = null, joinToken = 0;
-        const afterPaint = fn => { let ran = false; const go = () => { if (!ran) { ran = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(go))); setTimeout(go, 1500); };
-        function cancelJoin() {
-            joinToken++; joinTask = null; socket?.disconnect();
-            $("joinBtn").disabled = false; $("joinBtn").textContent = "Enter the Reading Room";
         }
-        const showJoinError = m => { joinTask?.close(); joinTask = null; $("errorMsg").textContent = m; $("joinBtn").disabled = false; $("joinBtn").textContent = "Join Study Room"; };
+
+        /* ================= LOBBY (room list) + JOIN ================= */
+        const PUBLIC_ROOMS = { "pub-library": "The Grand Library", "pub-owls": "Night Owls" };
+        const ROOM_CAPACITY = 20, LOBBY_LISTEN_MS = HEARTBEAT_MS + 1500; /* every member announces itself once per heartbeat */
+        let joinTask = null, joinToken = 0, watcher = null, capTimer = 0;
+        const afterPaint = fn => { let ran = false; const go = () => { if (!ran) { ran = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(go))); setTimeout(go, 1500); };
+
+        /* Listens to the public rooms without joining them */
+        function createLobbyWatcher(onChange) {
+            const rooms = new Map(Object.keys(PUBLIC_ROOMS).map(id => [id, new Map()]));
+            let readyAt = 0;
+            const topics = Object.keys(PUBLIC_ROOMS).map(id => `${APP_NS}/${id}/m`);
+            const clients = MQTT_BROKERS.map(url => {
+                const c = mqtt.connect(url, { clientId: "fhl" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""), clean: true, keepalive: 20, connectTimeout: 7000, reconnectPeriod: 4000 });
+                c.on("connect", () => c.subscribe(topics, { qos: 0 }, err => { if (!err) readyAt ||= Date.now() + LOBBY_LISTEN_MS; }));
+                c.on("message", (topic, payload) => {
+                    const members = rooms.get(topic.split("/")[1]); if (!members) return;
+                    let d; try { d = JSON.parse(payload.toString()); } catch { return; }
+                    if (!d || typeof d.id !== "string") return;
+                    if (d.k === "bye") members.get(d.id)?.via.delete(url);
+                    else if (d.k === "hi" && validUid(d.userId)) {
+                        const via = members.get(d.id)?.via || new Set(); via.add(url);
+                        members.set(d.id, { userId: d.userId, name: cleanTxt(d.name, 30) || "User", studying: d.studying === true, seen: Date.now(), via });
+                    }
+                });
+                c.on("error", () => { });
+                return c;
+            });
+            const api = {
+                get ready() { return readyAt > 0 && Date.now() >= readyAt; },
+                people(id) {
+                    const out = new Map();
+                    rooms.get(id)?.forEach((m, key) => {
+                        if (!m.via.size || Date.now() - m.seen > MEMBER_TTL_MS) rooms.get(id).delete(key);
+                        else if (m.userId !== userId) out.set(m.userId, m);
+                    });
+                    return [...out.values()];
+                },
+                stop() { clearInterval(timer); clients.forEach(c => c.end(true)); }
+            };
+            const timer = setInterval(onChange, 700);
+            return api;
+        }
+        function renderLobby() {
+            if (!watcher) return;
+            document.querySelectorAll(".rm[data-room]").forEach(card => {
+                const ready = watcher.ready, people = watcher.people(card.dataset.room), n = people.length, full = ready && n >= ROOM_CAPACITY;
+                const q = sel => card.querySelector(sel);
+                card.classList.toggle("wait", !ready); card.classList.toggle("full", full);
+                q(".rm-state").textContent = !ready ? "Counting seats…" : full ? "Room full" : n ? "Open now" : "Quiet right now";
+                q(".rm-n").textContent = ready ? n : "–";
+                q(".rm-meter i").style.width = ready ? Math.min(100, n / ROOM_CAPACITY * 100) + "%" : "";
+                q(".rm-meter").setAttribute("aria-valuenow", ready ? n : 0);
+                const studying = people.filter(p => p.studying).length;
+                q(".rm-study").textContent = ready && studying ? `${studying} studying now` : "";
+                const who = q(".rm-who"), sig = ready ? people.slice(0, 5).map(p => p.userId).join() + "|" + n : "";
+                if (who.dataset.sig !== sig) {
+                    who.dataset.sig = sig; who.textContent = "";
+                    if (ready) {
+                        people.slice(0, 5).forEach(p => { const a = document.createElement("span"); a.textContent = p.name.charAt(0).toUpperCase(); a.title = p.name; a.style.background = `hsl(${hueOf(p.userId)} 55% 45%)`; who.append(a); });
+                        const note = document.createElement("em"); note.textContent = n > 5 ? `+${n - 5} more` : n ? "" : "Be the first to sit down"; who.append(note);
+                    }
+                }
+                q(".rm-join").disabled = full; q(".rm-join").textContent = full ? "Room is full" : "Join room";
+            });
+        }
+        const lobbyMessage = m => $("lobbyMsg").textContent = m || "";
+        const inLobby = () => $("lobbyScreen").classList.contains("active");
+        function showLobby(message) {
+            $("joinScreen").style.display = "none"; $("lobbyScreen").classList.add("active");
+            $("lobbyName").textContent = userName; lobbyMessage(message);
+            watcher ||= createLobbyWatcher(renderLobby); renderLobby();
+        }
+        function abortJoin() {
+            joinToken++; clearInterval(capTimer); joinTask?.close(); joinTask = null; socket?.disconnect(); socket = null;
+        }
+        const showJoinError = m => {
+            if (inLobby()) { abortJoin(); showLobby(m); return; }
+            $("errorMsg").textContent = m; $("joinBtn").disabled = false; $("joinBtn").textContent = "Continue";
+        };
+        async function signIn() {
+            if ($("joinBtn").disabled) return;
+            const name = $("nameInput").value.trim(), password = $("passwordInput").value;
+            if (!name) return showJoinError("Please enter your name.");
+            if (password.length < 8) return showJoinError("Password must contain at least 8 characters.");
+            $("errorMsg").textContent = ""; $("joinBtn").disabled = true; $("joinBtn").textContent = "Signing in…";
+            try {
+                userName = name.slice(0, 30); userId = await hashPassword(password);
+                savedLogin = { name: userName, password, gender: myGender };
+                try { localStorage.setItem(LOGIN_KEY, JSON.stringify(savedLogin)); } catch { }
+                loadOwnStats(); loadRemoteProfiles(); showLobby();
+            } catch (e) { console.error(e); showJoinError(e.message || "Could not initialize your account."); }
+        }
+        async function chooseRoom(id, title, { secret = "", capacity = 0 } = {}) {
+            if (joinTask || joined) return;
+            const token = ++joinToken; lobbyMessage("");
+            joinTask = FH.task({
+                title: `Entering ${title}`, steps: [capacity ? "Checking free seats" : "Opening your private room", "Connecting to study servers", "Preparing your seat"],
+                onCancel: () => { joinTask = null; abortJoin(); }
+            });
+            joinTask.step(0, 5, 24);
+            try {
+                if (capacity) {
+                    const started = Date.now();
+                    while (!watcher.ready) {
+                        if (Date.now() - started > 20000) throw new Error("Could not reach any relay server. Check your connection and try again.");
+                        await new Promise(r => setTimeout(r, 200)); if (token !== joinToken) return;
+                    }
+                    if (watcher.people(id).length >= capacity) throw new Error(`${title} is full right now. Try the other room or a private one.`);
+                }
+                ROOM = id; ROOM_SECRET = secret; roomTitle = title; roomCap = capacity; vKey = null;
+                joinTask.step(1, 25, 75, "Looking for people studying right now…");
+                joinFails = 0; setupSocket();
+            } catch (e) { console.error(e); showJoinError(e.message || "Could not join the room."); }
+        }
+        /* Same code → same room. Case, spaces and Persian/Arabic digits or letters do not matter. */
+        const normalizeCode = v => v.normalize("NFKC").toLowerCase()
+            .replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632)
+            .replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[\s\u200B-\u200F\uFEFF]/g, "");
+        async function joinPrivate() {
+            const shown = $("codeInput").value.trim(), code = normalizeCode(shown);
+            if (code.length < 4) return lobbyMessage("The room code needs at least 4 characters.");
+            const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(APP_NS + "|private|" + code));
+            const id = "prv-" + Array.from(new Uint8Array(hash).slice(0, 16), b => b.toString(16).padStart(2, "0")).join("");
+            chooseRoom(id, "Private · " + (shown.length > 14 ? shown.slice(0, 13) + "…" : shown), { secret: code });
+        }
+        /* Without a server, two people can take the last seat at once: the one who arrived later steps back out. */
+        function guardCapacity() {
+            clearInterval(capTimer); if (!roomCap) return;
+            const until = Date.now() + 30000;
+            capTimer = setInterval(() => {
+                if (Date.now() > until) return clearInterval(capTimer);
+                if (socket?.olderCount() >= roomCap) {
+                    clearInterval(capTimer); try { sessionStorage.setItem("fh_full", roomTitle); } catch { }
+                    leaveRoom();
+                }
+            }, 1000);
+        }
         function enterRoom() {
             if (joined) { setStatus("Connected."); return; }
-            try { localStorage.setItem(LOGIN_KEY, JSON.stringify(savedLogin)); } catch { }
-            $("roomNameLabel").textContent = ROOM; $("userNameLabel").textContent = userName; $("userAvatar").textContent = userName.charAt(0).toUpperCase();
+            watcher?.stop(); watcher = null; $("lobbyScreen").classList.remove("active"); guardCapacity();
+            $("roomNameLabel").textContent = roomTitle; $("userNameLabel").textContent = userName; $("userAvatar").textContent = userName.charAt(0).toUpperCase();
             $("joinScreen").style.display = "none"; $("roomScreen").classList.add("active");
             $("studyTimer").textContent = formatTime(totalSecs(ownStats.days));
             joined = true; px = (Math.random() - .5) * 10; pz = 11.5; setView("room");
             renderLeaderboard(); updateStudyUI(); updateButtons(); renderMeetingGallery(); startRecovery();
             setStatus(TOUCH ? "Connected. Left thumb moves · drag to look · tap Sit near a free chair." : "Connected. Walk to a free chair and press E to sit.");
         }
-        async function joinRoom() {
-            if ($("joinBtn").disabled) return;
-            const name = $("nameInput").value.trim(), password = $("passwordInput").value;
-            if (!name) return showJoinError("Please enter your name.");
-            if (password.length < 8) return showJoinError("Password must contain at least 8 characters.");
-            $("errorMsg").textContent = ""; $("joinBtn").disabled = true; $("joinBtn").textContent = "Connecting...";
-            const token = ++joinToken;
-            joinTask = FH.task({ title: "Entering the room", steps: ["Securing your account", "Connecting to study servers", "Preparing your seat"], onCancel: cancelJoin });
-            joinTask.step(0, 5, 20);
-            try {
-                userName = name.slice(0, 30); userId = await hashPassword(password);
-                if (token !== joinToken) return;
-                joinTask.step(1, 25, 75, "Looking for people studying right now…");
-                savedLogin = { name: userName, password, gender: myGender };
-                loadOwnStats(); loadRemoteProfiles();
-                joinFails = 0; setupSocket();
-            } catch (e) { console.error(e); showJoinError(e.message || "Could not initialize your account."); }
-        }
-        $("joinBtn").addEventListener("click", joinRoom);
-        [$("nameInput"), $("passwordInput")].forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") joinRoom(); }));
+        $("joinBtn").addEventListener("click", signIn);
+        [$("nameInput"), $("passwordInput")].forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") signIn(); }));
+        document.querySelectorAll(".rm[data-room]").forEach(card => card.querySelector(".rm-join").addEventListener("click", () => chooseRoom(card.dataset.room, PUBLIC_ROOMS[card.dataset.room], { capacity: ROOM_CAPACITY })));
+        $("codeBtn").addEventListener("click", joinPrivate);
+        $("codeInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) joinPrivate(); });
+        $("signOutBtn").addEventListener("click", () => { try { sessionStorage.setItem("fh_skip", "1"); } catch { } location.reload(); });
 
         FH.boot.done();
 
-        /* first visit: ask once · later visits: log in automatically */
+        /* first visit: ask once · later visits: sign in automatically and show the room list */
         try {
             const s = JSON.parse(localStorage.getItem(LOGIN_KEY) || "null");
             const skip = sessionStorage.getItem("fh_skip"); sessionStorage.removeItem("fh_skip");
-            if (s?.name && s?.password) { setGender(s.gender || "m"); $("nameInput").value = s.name; $("passwordInput").value = s.password; if (!skip) joinRoom(); }
+            if (s?.name && s?.password) { setGender(s.gender || "m"); $("nameInput").value = s.name; $("passwordInput").value = s.password; if (!skip) signIn().then(() => {
+                const full = sessionStorage.getItem("fh_full"); sessionStorage.removeItem("fh_full");
+                if (full) lobbyMessage(`${full} filled up just before you arrived. Please pick another room.`);
+            }); }
         } catch { }
 
         window.addEventListener("beforeunload", () => {
