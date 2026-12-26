@@ -9,7 +9,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
         rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script
         type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
     <style>
@@ -4813,9 +4813,424 @@
             }
         }
     </style>
+    <style id="progressStyles">
+        .fh-veil {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(11, 9, 16, .74);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: opacity .35s
+        }
+
+        .fh-veil.solid {
+            z-index: 1002;
+            background: radial-gradient(ellipse at 15% 10%, rgba(201, 143, 61, .2), transparent 45%), radial-gradient(ellipse at 90% 90%, rgba(139, 124, 246, .2), transparent 45%), #0b0910
+        }
+
+        .fh-veil.in {
+            opacity: 1
+        }
+
+        .fh-card {
+            width: min(420px, 100%);
+            max-height: 100%;
+            overflow: auto;
+            padding: 30px 30px 24px;
+            border-radius: 26px;
+            background: rgba(24, 19, 31, .92);
+            border: 1px solid var(--bd);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+            color: var(--tx);
+            transform: translateY(12px);
+            transition: transform .35s
+        }
+
+        .fh-veil.in .fh-card {
+            transform: none
+        }
+
+        .fh-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px
+        }
+
+        .fh-title {
+            font: 700 22px/1.3 "Playfair Display", Georgia, serif
+        }
+
+        .fh-pct {
+            font: 700 34px/1 "Playfair Display", Georgia, serif;
+            color: var(--gold);
+            font-variant-numeric: tabular-nums;
+            min-width: 3.2ch;
+            text-align: right
+        }
+
+        .fh-detail {
+            margin-top: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--mu);
+            min-height: 20px
+        }
+
+        .fh-track {
+            position: relative;
+            height: 10px;
+            margin: 18px 0 0;
+            border-radius: 99px;
+            background: rgba(255, 226, 180, .09);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5)
+        }
+
+        .fh-fill {
+            position: relative;
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            overflow: hidden;
+            background: linear-gradient(90deg, #8b7cf6, #c98f3d 60%, #e9bf7c);
+            box-shadow: 0 0 18px rgba(233, 191, 124, .45)
+        }
+
+        .fh-fill::after,
+        .fh-track.busy::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+            transform: translateX(-100%);
+            animation: fhSweep 1.5s ease-in-out infinite
+        }
+
+        .fh-track.busy {
+            overflow: hidden
+        }
+
+        .fh-steps {
+            list-style: none;
+            margin-top: 20px;
+            display: grid;
+            gap: 10px
+        }
+
+        .fh-steps li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--mu);
+            opacity: .55;
+            transition: opacity .3s, color .3s
+        }
+
+        .fh-steps i {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 226, 180, .25);
+            display: grid;
+            place-items: center;
+            font: 700 11px/1 Inter, sans-serif;
+            font-style: normal
+        }
+
+        .fh-steps li.now {
+            opacity: 1;
+            color: var(--tx)
+        }
+
+        .fh-steps li.now i {
+            border-color: rgba(233, 191, 124, .25);
+            border-top-color: var(--gold);
+            animation: fhSpin .8s linear infinite
+        }
+
+        .fh-steps li.ok {
+            opacity: .85
+        }
+
+        .fh-steps li.ok i {
+            border-color: var(--gr);
+            background: rgba(52, 211, 153, .14);
+            color: var(--gr)
+        }
+
+        .fh-steps li.ok i::after {
+            content: "✓"
+        }
+
+        .fh-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 9px 22px;
+            border-radius: 99px;
+            border: 1px solid var(--bd);
+            background: transparent;
+            color: var(--tx);
+            font: 600 13px Inter, sans-serif;
+            cursor: pointer
+        }
+
+        .fh-btn:hover,
+        .fh-btn:focus-visible {
+            border-color: var(--gold);
+            color: var(--gold)
+        }
+
+        .fh-btn[hidden] {
+            display: none
+        }
+
+        .fh-stack {
+            position: fixed;
+            z-index: 1001;
+            top: calc(env(safe-area-inset-top, 0px) + 14px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(340px, calc(100% - 28px));
+            display: grid;
+            gap: 8px;
+            pointer-events: none
+        }
+
+        .fh-mini {
+            padding: 12px 16px 14px;
+            border-radius: 16px;
+            background: rgba(24, 19, 31, .94);
+            border: 1px solid var(--bd);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+            color: var(--tx);
+            font-size: 12.5px;
+            animation: fhIn .3s ease both;
+            transition: opacity .3s, transform .3s
+        }
+
+        .fh-mini.out {
+            opacity: 0;
+            transform: translateY(-8px)
+        }
+
+        .fh-mini .fh-track {
+            height: 5px;
+            margin-top: 10px
+        }
+
+        .fh-mini .fh-track.busy .fh-fill {
+            width: 0 !important
+        }
+
+        .fh-track.busy::after {
+            background: linear-gradient(90deg, transparent, rgba(233, 191, 124, .85), transparent)
+        }
+
+        .fh-line {
+            display: block;
+            position: relative;
+            overflow: hidden;
+            height: 5px;
+            margin-top: 10px;
+            border-radius: 99px;
+            background: rgba(255, 226, 180, .1)
+        }
+
+        .fh-line[hidden] {
+            display: none
+        }
+
+        .fh-line b {
+            display: block;
+            height: 100%;
+            width: 40%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #8b7cf6, #c98f3d, #e9bf7c);
+            animation: fhSlide 1.3s ease-in-out infinite
+        }
+
+        .fh-line.det b {
+            animation: none;
+            transition: width .4s linear
+        }
+
+        .meeting-placeholder.is-loading::after {
+            content: "";
+            flex: none;
+            width: min(150px, 60%);
+            height: 5px;
+            margin-top: 10px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, transparent, #8b7cf6, #e9bf7c, transparent) no-repeat rgba(255, 226, 180, .1);
+            background-size: 45% 100%;
+            animation: fhBg 1.3s ease-in-out infinite
+        }
+
+        @keyframes fhSweep {
+            to {
+                transform: translateX(100%)
+            }
+        }
+
+        @keyframes fhSpin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes fhIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px)
+            }
+        }
+
+        @keyframes fhSlide {
+            from {
+                transform: translateX(-100%)
+            }
+
+            to {
+                transform: translateX(250%)
+            }
+        }
+
+        @keyframes fhBg {
+            from {
+                background-position: -80% 0
+            }
+
+            to {
+                background-position: 180% 0
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            .fh-fill::after {
+                display: none
+            }
+
+            .fh-track.busy::after,
+            .fh-line b,
+            .meeting-placeholder.is-loading::after,
+            .fh-steps li.now i {
+                animation-duration: 3s
+            }
+        }
+    </style>
 </head>
 
 <body>
+    <script>
+        /* ================= PROGRESS UI ================= */
+        window.FH = (() => {
+            const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+            const makeBar = label => {
+                const track = el("div", "fh-track"), fill = el("div", "fh-fill");
+                track.setAttribute("role", "progressbar"); track.setAttribute("aria-label", label);
+                track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
+                track.append(fill); return { track, fill };
+            };
+
+            /* Full-screen card with percentage and step list */
+            function task({ title, steps = [], solid = false, onCancel = null }) {
+                const veil = el("div", "fh-veil" + (solid ? " solid in" : "")), card = el("div", "fh-card"),
+                    head = el("div", "fh-head"), pct = el("div", "fh-pct", "0%"), detail = el("div", "fh-detail"),
+                    list = el("ul", "fh-steps"), btn = el("button", "fh-btn", "Cancel"), { track, fill } = makeBar(title);
+                card.setAttribute("role", "dialog"); card.setAttribute("aria-label", title); detail.setAttribute("aria-live", "polite");
+                head.append(el("div", "fh-title", title), pct);
+                const items = steps.map(t => { const li = el("li"); li.append(el("i"), el("span", "", t)); list.append(li); return li; });
+                btn.type = "button"; btn.hidden = !onCancel;
+                card.append(head, detail, track, list, btn); veil.append(card); document.body.append(veil);
+                let target = 0, ceil = 0, shown = 0, closed = false, raf = 0;
+                const paint = () => {
+                    const n = Math.round(shown); fill.style.width = shown + "%"; pct.textContent = n + "%"; track.setAttribute("aria-valuenow", n);
+                };
+                const loop = () => {
+                    if (target < ceil) target += (ceil - target) * .004; /* gentle creep while a step has no measurable size */
+                    shown += (target - shown) * .14; paint(); raf = requestAnimationFrame(loop);
+                };
+                raf = requestAnimationFrame(loop);
+                if (!solid) requestAnimationFrame(() => veil.classList.add("in"));
+                const api = {
+                    step(i, from, to, text) {
+                        items.forEach((li, k) => li.className = k < i ? "ok" : k === i ? "now" : "");
+                        target = Math.max(target, from); ceil = to; track.classList.remove("busy");
+                        detail.textContent = text || ""; return api;
+                    },
+                    set(p, text) { target = Math.max(target, p); if (text != null) detail.textContent = text; return api; },
+                    busy() { track.classList.add("busy"); return api; },
+                    done(text) {
+                        if (closed) return;
+                        items.forEach(li => li.className = "ok"); track.classList.remove("busy");
+                        target = ceil = 100; shown = 100; paint(); detail.textContent = text || "Ready"; btn.hidden = true;
+                        setTimeout(api.close, 550);
+                    },
+                    fail(text, label, action) {
+                        track.classList.remove("busy"); ceil = target; detail.textContent = text;
+                        btn.textContent = label; btn.hidden = false; btn.onclick = action;
+                    },
+                    close() {
+                        if (closed) return; closed = true; cancelAnimationFrame(raf);
+                        veil.classList.remove("in"); veil.style.pointerEvents = "none"; setTimeout(() => veil.remove(), 400);
+                    }
+                };
+                btn.onclick = () => { api.close(); onCancel?.(); };
+                return api;
+            }
+
+            /* Small non-blocking card at the top of the screen */
+            let stack = null;
+            function mini(label, { delay = 0 } = {}) {
+                if (!stack) { stack = el("div", "fh-stack"); stack.setAttribute("aria-live", "polite"); document.body.append(stack); }
+                const box = el("div", "fh-mini"), text = el("div", "", label), { track, fill } = makeBar(label);
+                track.classList.add("busy"); box.append(text, track);
+                let closed = false; const timer = setTimeout(() => stack.append(box), delay);
+                const api = {
+                    set(p, t) { track.classList.remove("busy"); fill.style.width = p + "%"; track.setAttribute("aria-valuenow", Math.round(p)); if (t) text.textContent = t; },
+                    done(t) {
+                        if (closed) return; if (!box.isConnected) return api.close();
+                        api.set(100, t); setTimeout(api.close, 900);
+                    },
+                    close() { if (closed) return; closed = true; clearTimeout(timer); box.classList.add("out"); setTimeout(() => box.remove(), 300); }
+                };
+                return api;
+            }
+            return { task, mini };
+        })();
+
+        /* ---- first load: 3D engine download + building the room ---- */
+        (() => {
+            const t = FH.task({ title: "Opening Focus Hall", steps: ["Downloading the 3D engine", "Building the reading room"], solid: true });
+            t.step(0, 6, 40, "This can take a moment on the first visit.");
+            let files = 0, finished = false, observer = null;
+            try {
+                observer = new PerformanceObserver(list => {
+                    list.getEntries().forEach(e => { if (e.name.includes("unpkg.com/three")) files++; });
+                    if (files && !finished) t.set(6 + Math.min(files / 16, 1) * 72);
+                });
+                observer.observe({ type: "resource", buffered: true });
+            } catch { }
+            const retry = msg => { if (!finished) t.fail(msg, "Reload page", () => location.reload()); };
+            const onError = e => {
+                if (e.target?.tagName === "SCRIPT" || e.message) retry("The room could not load. Check your connection and reload.");
+            };
+            window.addEventListener("error", onError, true);
+            const slow = setTimeout(() => retry("Still loading. Your connection seems slow."), 30000);
+            const stop = () => { finished = true; clearTimeout(slow); observer?.disconnect(); window.removeEventListener("error", onError, true); };
+            FH.boot = {
+                building() { t.step(1, 80, 96, "Placing desks, books and lamps…"); },
+                done() { stop(); t.done("Welcome in"); }
+            };
+        })();
+    </script>
 
     <div id="joinScreen">
         <div class="orbs"><i></i><i></i><i></i></div>
@@ -5108,9 +5523,9 @@
             </div>
         </section>
         <div id="cafeOrderStatus" class="glass" hidden><strong>☕ Café service</strong><span
-                id="cafeOrderStatusText"></span></div>
+                id="cafeOrderStatusText"></span><i class="fh-line det" id="cafeBar" hidden><b></b></i></div>
         <div id="cafeToast" role="status" aria-live="polite" hidden></div>
-        <div id="graphicsRecovery" hidden>Restoring the 3D view…</div>
+        <div id="graphicsRecovery" hidden>Restoring the 3D view…<i class="fh-line"><b></b></i></div>
     </div>
 
     <script type="module">
@@ -5123,6 +5538,7 @@
         import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
         import { Reflector } from "three/addons/objects/Reflector.js";
         import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+        FH.boot.building();
         /* ================= CONFIG ================= */
         const TOUCH = matchMedia("(pointer:coarse)").matches, PR_CAP = TOUCH ? 1.15 : 1.4; // fixed, conservative render scale   /* lighter rendering on phones */
         const VIDEO = { width: 640, height: 480, fps: 15 };   /* local capture only (face detection / preview) */
@@ -6500,6 +6916,9 @@
             } else if (cafeOrder.status === "on-the-way") state = "Your waiter is on the way to your table.";
             else if (cafeOrder.status === "delivered") state = "Delivered to your table · enjoy your break.";
             el.querySelector("#cafeOrderStatusText").textContent = `${names}. ${state}`;
+            const bar = $("cafeBar"), preparing = cafeOrder.status === "preparing", walking = cafeOrder.status === "on-the-way";
+            bar.hidden = !preparing && !walking; bar.classList.toggle("det", preparing);
+            bar.firstElementChild.style.width = preparing ? Math.max(0, Math.min(100, 100 - (cafeOrder.deliveryAt - now) / CAFE_DELIVERY_DELAY * 100)) + "%" : "";
             el.hidden = false;
         }
         function placeCafeOrder() {
@@ -7317,12 +7736,15 @@
             try { (JSON.parse(localStorage.getItem(bkKey) || "[]") || []).forEach((b, i) => { if (b && i < BK_N) myBooks[i] = b; }); } catch { }
             bookFiles.forEach(f => f.url && URL.revokeObjectURL(f.url)); bookFiles.clear();
             slots.forEach((_, i) => setBookVis(i)); renderBookList();
+            const count = myBooks.filter(Boolean).length; let loaded = 0;
+            const bar = count ? FH.mini("Restoring your books…", { delay: 300 }) : null;
             for (let i = 0; i < BK_N; i++) {
                 if (!myBooks[i]) continue;
+                bar.set(loaded++ / count * 100, `Restoring your books · ${loaded} of ${count}`);
                 try { const blob = await getBookBlob(bookBlobKey(i)); if (blob) setBookFile(i, blob, myBooks[i].fileName); }
                 catch (e) { console.warn("Could not restore PDF:", e); }
             }
-            renderBookList();
+            bar?.done("Books ready"); renderBookList();
         }
         function saveBooks() {
             try { localStorage.setItem(bkKey, JSON.stringify(myBooks)); }
@@ -7385,13 +7807,15 @@
             const t = $("bookTitle").value.trim(); if (!t || !pickedFile) { setStatus("Enter a book name and choose its PDF first.", true); return; }
             let i = bkTarget >= 0 && !myBooks[bkTarget] ? bkTarget : myBooks.findIndex(b => !b); if (i < 0) { setStatus("The shelf is full — remove a book first.", true); return; }
             const file = pickedFile;
+            const bar = FH.mini("Saving the PDF on this device…"); $("bookAdd").disabled = true;
             try {
                 await putBookBlob(bookBlobKey(i), file);
                 myBooks[i] = { title: t, hue: (hueOf(t) * 7) % 360, fileName: file.name };
                 setBookFile(i, file, file.name); saveBooks(); setBookVis(i); renderBookList();
                 $("bookTitle").value = ""; pickedFile = null; $("bookFile").value = ""; $("bookFileName").textContent = "Choose PDF from device…"; bkTarget = -1;
-                setStatus(`“${t}” added. Its PDF is stored locally in this browser.`);
-            } catch (e) { console.error(e); setStatus("Could not save this PDF in local browser storage. Check available storage space.", true); }
+                bar.done("Added to your shelf"); setStatus(`“${t}” added. Its PDF is stored locally in this browser.`);
+            } catch (e) { console.error(e); setStatus("Could not save this PDF in local browser storage. Check available storage space.", true); bar.close(); }
+            finally { $("bookAdd").disabled = false; }
         };
 
         /* ---- exam timer, bell, panels ---- */
@@ -8534,16 +8958,17 @@
         async function startCamera() {
             if (isScreenSharing) stopScreenSharing();
             $("camBtn").disabled = true;
+            const bar = FH.mini("Waiting for your camera…", { delay: 150 });
             try {
                 if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera access is unavailable. Use HTTPS or localhost.");
                 if (!liveStream(shareStream)) {
                     shareStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: VIDEO.width }, height: { ideal: VIDEO.height }, frameRate: { ideal: VIDEO.fps, max: VIDEO.fps }, facingMode: "user" } });
                     shareStream.getVideoTracks()[0].addEventListener("ended", () => { if (isCamOn) stopCamera(); }, { once: true });
                 }
-                isCamOn = true; updateButtons(); updateCamStatus(); startUplink(0, shareStream); ensureStreams(); setStatus("Camera sharing started. Screen sharing is disabled while the camera is on.");
+                isCamOn = true; updateButtons(); updateCamStatus(); startUplink(0, shareStream); ensureStreams(); bar.done("Camera is live"); setStatus("Camera sharing started. Screen sharing is disabled while the camera is on.");
             } catch (e) {
                 console.error(e); isCamOn = false; shareStream?.getTracks().forEach(t => t.stop()); shareStream = null; updateButtons();
-                setStatus(e.message || "Could not start camera.", true);
+                bar.close(); setStatus(e.message || "Could not start camera.", true);
             } finally { $("camBtn").disabled = false; }
         }
         async function stopCamera() {
@@ -8562,17 +8987,19 @@
             if (!navigator.mediaDevices?.getDisplayMedia) { setStatus("Screen sharing is unavailable in this browser. Use HTTPS or localhost.", true); return; }
             if (isCamOn) await stopCamera();
             $("screenBtn").disabled = true;
+            const bar = FH.mini("Choose what you want to share…");
             try {
                 screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 10, max: 15 } }, audio: false });
                 const t = screenStream.getVideoTracks()[0]; if (!t) throw new Error("No screen track.");
                 isScreenSharing = true; updateButtons(); startUplink(1, screenStream); updateScrStatus();
                 t.addEventListener("ended", stopScreenSharing, { once: true });
                 renderMeetingGallery();
+                bar.done("Screen is live");
                 setStatus("Your screen is now shared with the Reading Room. Camera is disabled while sharing.");
             } catch (e) {
                 if (e?.name !== "NotAllowedError") { console.error(e); setStatus(e.message || "Could not share screen.", true); }
                 screenStream?.getTracks().forEach(t => t.stop()); screenStream = null; isScreenSharing = false; updateButtons();
-            } finally { $("screenBtn").disabled = false; }
+            } finally { if (!isScreenSharing) bar.close(); $("screenBtn").disabled = false; }
         }
         function stopScreenSharing() {
             const stoppedStream = screenStream;
@@ -8869,21 +9296,27 @@
             return sock;
         }
 
-        let joinFails = 0;
+        let joinFails = 0, netBar = null;
         function setupSocket() {
             if (socket) socket.disconnect();
             socket = createRoomSocket(ROOM); myId = socket.id;
-            socket.on("relays", r => console.info("[FocusHall] relays up:", r.up + "/" + r.total));
+            socket.on("relays", r => {
+                console.info("[FocusHall] relays up:", r.up + "/" + r.total);
+                if (r.up) joinTask?.set(75, `${r.up} of ${r.total} servers connected`);
+            });
             window.fhDebug = () => ({ relays: socket.links(), peers: [...remoteMembers.values()].map(m => ({ name: m.name, peerId: m.peerId })) });
             socket.on("connect", () => {
+                netBar?.done("Back online"); netBar = null;
+                joinTask?.step(2, 80, 96, "Lighting the lamps…");
                 enterRoom();
                 socket.emit("join", { room: ROOM, peerId: myId, userId, name: userName });
                 if (isCamOn) socket.emit("cam-status", { camOn: true });
                 if (isScreenSharing) socket.emit("scr-status", { on: true });
                 if (isStudying && facePresent) socket.emit("study-status", { studying: true });
                 lastPos.at = 0; broadcastState(true); ensureStreams();
+                const t = joinTask; joinTask = null; if (t) afterPaint(() => t.done("You're in"));
             });
-            socket.on("disconnect", () => setStatus("Connection lost — reconnecting…", true));
+            socket.on("disconnect", () => { setStatus("Connection lost — reconnecting…", true); netBar ||= FH.mini("Reconnecting to the room…"); });
             socket.on("connect_error", () => {
                 if (!joined) { if (++joinFails >= 3) { socket.disconnect(); showJoinError("Could not reach any relay server. Check your connection and try again."); } }
                 else setStatus("Could not reach the room server — retrying…", true);
@@ -8924,17 +9357,51 @@
         const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
         let faceDetector = null, detectStream = null, faceTimer = null, lastFaceSeen = 0, faceBusy = false;
         const faceVideo = makeVid();
-        async function loadFaceDetector() {
-            if (faceDetector) return faceDetector;
-            for (const base of MP_HOSTS) {
-                try {
-                    const v = await import(`${base}/vision_bundle.mjs`);
-                    const fs = await v.FilesetResolver.forVisionTasks(`${base}/wasm`);
-                    faceDetector = await v.FaceDetector.createFromOptions(fs, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: "IMAGE", minDetectionConfidence: .6 });
-                    return faceDetector;
-                } catch (e) { console.warn("Face detector failed from", base, e); }
+        let faceLoad = null, faceReport = () => { };
+        /* Download with real byte progress. `expected` is used when the server sends no (or a compressed) length. */
+        async function fetchBytes(url, expected, onProgress) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`Download failed (${res.status})`);
+            if (!res.body) return new Uint8Array(await res.arrayBuffer());
+            const total = Math.max(Number(res.headers.get("content-length")) || 0, expected), reader = res.body.getReader(), chunks = [];
+            let got = 0;
+            for (; ;) {
+                const { done, value } = await reader.read(); if (done) break;
+                chunks.push(value); got += value.length; onProgress(Math.min(got / total, .99), got);
             }
-            throw new Error("Face detection could not be loaded. Check your connection.");
+            const out = new Uint8Array(got); let at = 0;
+            for (const c of chunks) { out.set(c, at); at += c.length; }
+            return out;
+        }
+        const sizeText = n => n > 1e6 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB";
+        function loadFaceDetector() {
+            if (faceDetector) return Promise.resolve(faceDetector);
+            faceLoad ||= (async () => {
+                for (const base of MP_HOSTS) {
+                    let wasmUrl = "";
+                    try {
+                        faceReport(0, 5, 18, "Fetching the detection library…");
+                        const v = await import(`${base}/vision_bundle.mjs`);
+                        const fs = await v.FilesetResolver.forVisionTasks(`${base}/wasm`);
+                        faceReport(0, 18, 20, "Downloading the engine…");
+                        try {
+                            const wasm = await fetchBytes(fs.wasmBinaryPath, 9.5e6, (p, n) => faceReport(0, 18 + p * 52, 0, `Downloading the engine · ${sizeText(n)}`));
+                            fs.wasmBinaryPath = wasmUrl = URL.createObjectURL(new Blob([wasm], { type: "application/wasm" }));
+                        } catch (e) { console.warn("Engine progress unavailable", e); }
+                        faceReport(1, 70, 72, "Downloading the face model…");
+                        let source = { modelAssetPath: FACE_MODEL };
+                        try {
+                            source = { modelAssetBuffer: await fetchBytes(FACE_MODEL, 230e3, (p, n) => faceReport(1, 70 + p * 12, 0, `Downloading the face model · ${sizeText(n)}`)) };
+                        } catch (e) { console.warn("Model progress unavailable", e); }
+                        faceReport(1, 82, 87, "Starting the face detector…");
+                        faceDetector = await v.FaceDetector.createFromOptions(fs, { baseOptions: source, runningMode: "IMAGE", minDetectionConfidence: .6 });
+                        return faceDetector;
+                    } catch (e) { console.warn("Face detector failed from", base, e); }
+                    finally { if (wasmUrl) URL.revokeObjectURL(wasmUrl); }
+                }
+                throw new Error("Face detection could not be loaded. Check your connection.");
+            })().finally(() => faceLoad = null);
+            return faceLoad;
         }
         async function getFaceSource() {
             if (isCamOn && liveStream(shareStream)) { detectStream?.getTracks().forEach(t => t.stop()); detectStream = null; return shareStream; }
@@ -8965,18 +9432,45 @@
             clearInterval(faceTimer); faceTimer = null; faceVideo.srcObject = null;
             detectStream?.getTracks().forEach(t => t.stop()); detectStream = null; facePresent = false; lastFaceSeen = 0;
         }
+        let studyToken = 0, studyStarting = false;
+        const whenVideoReady = v => new Promise(resolve => {
+            const started = Date.now();
+            (function check() { if ((v.readyState >= 2 && v.videoWidth > 0) || Date.now() - started > 6000) resolve(); else setTimeout(check, 80); })();
+        });
         async function startStudy() {
+            if (studyStarting) return;
+            const token = ++studyToken; studyStarting = true;
             $("studyBtn").disabled = true; $("presenceText").textContent = "Starting camera and loading face detection…";
+            const release = () => { studyStarting = false; faceReport = () => { }; $("studyBtn").disabled = false; updateStudyUI(); };
+            const task = FH.task({
+                title: "Setting up your timer", steps: ["Detection engine", "Face model", "Camera permission", "Camera check"],
+                onCancel: () => { studyToken++; release(); }
+            });
+            /* A cancelled attempt must not leave the camera on */
+            const cancelled = () => {
+                if (token === studyToken) return false;
+                if (!studyStarting && !isStudying) stopFaceMonitoring();
+                return true;
+            };
+            let lastStep = -1;
+            faceReport = (i, p, to, text) => { if (i !== lastStep || to) { lastStep = i; task.step(i, p, to || p, text); } else task.set(p, text); };
+            let seen = false;
             try {
                 if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera access is unavailable. Use HTTPS or localhost.");
-                await loadFaceDetector(); await getFaceSource();
+                await loadFaceDetector(); if (cancelled()) return;
+                task.step(2, 88, 90, "Allow camera access if your browser asks.").busy();
+                const src = await getFaceSource(); if (cancelled()) return;
+                task.step(3, 92, 99, "Looking for you…");
+                faceVideo.srcObject = src; await faceVideo.play().catch(() => { }); await whenVideoReady(faceVideo); if (cancelled()) return;
+                try { seen = faceVideo.videoWidth > 0 && !!faceDetector.detect(faceVideo)?.detections?.length; } catch (e) { console.warn("Face check failed", e); }
             } catch (e) {
+                if (cancelled()) return;
                 const denied = e?.name === "NotAllowedError" || e?.name === "NotFoundError";
                 setStatus(denied ? "Camera access is required: study time is only recorded while your face is visible." : e.message, true);
-                $("studyBtn").disabled = false; updateStudyUI(); return;
+                task.close(); stopFaceMonitoring(); release(); return;
             }
-            isStudying = true; startStudyClock(); lastFaceSeen = 0; faceTimer = setInterval(faceTick, 700); faceTick();
-            updateStudyUI(); $("studyBtn").disabled = false; setStatus("Study session started. Time records while your face is visible.");
+            isStudying = true; startStudyClock(); lastFaceSeen = seen ? Date.now() : 0; faceTimer = setInterval(faceTick, 700); faceTick();
+            release(); task.done("Timer ready"); setStatus("Study session started. Time records while your face is visible.");
         }
         function stopStudy() {
             stopFaceMonitoring(); isStudying = false; clearInterval(studyInterval); saveOwnStats(); sendMyProfile();
@@ -9088,6 +9582,8 @@
                 ? (item.type === "screen" ? "Sharing screen" : "Camera connected")
                 : item.pending ? "Waiting for video stream"
                     : (item.type === "screen" ? "Screen sharing is off" : "Camera is off");
+
+            tile.placeholder.classList.toggle("is-loading", !hasVideo && !!item.pending);
 
             if (hasVideo) {
                 if (tile.video.srcObject !== stream) {
@@ -9761,6 +10257,7 @@
         setRoomMode(roomMode, false);
         $("leaveBtn").addEventListener("click", async () => {
             if (!confirm("Leave this study room?")) return;
+            FH.mini("Saving your time and leaving…");
             try {
                 sessionStorage.setItem("fh_skip", "1");
                 if (isStudying) stopStudy(); if (isScreenSharing) stopScreenSharing(); if (isCamOn) await stopCamera();
@@ -9770,7 +10267,13 @@
         });
 
         /* ================= JOIN (with auto-login) ================= */
-        const showJoinError = m => { $("errorMsg").textContent = m; $("joinBtn").disabled = false; $("joinBtn").textContent = "Join Study Room"; };
+        let joinTask = null, joinToken = 0;
+        const afterPaint = fn => { let ran = false; const go = () => { if (!ran) { ran = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(go))); setTimeout(go, 1500); };
+        function cancelJoin() {
+            joinToken++; joinTask = null; socket?.disconnect();
+            $("joinBtn").disabled = false; $("joinBtn").textContent = "Enter the Reading Room";
+        }
+        const showJoinError = m => { joinTask?.close(); joinTask = null; $("errorMsg").textContent = m; $("joinBtn").disabled = false; $("joinBtn").textContent = "Join Study Room"; };
         function enterRoom() {
             if (joined) { setStatus("Connected."); return; }
             try { localStorage.setItem(LOGIN_KEY, JSON.stringify(savedLogin)); } catch { }
@@ -9782,12 +10285,18 @@
             setStatus(TOUCH ? "Connected. Left thumb moves · drag to look · tap Sit near a free chair." : "Connected. Walk to a free chair and press E to sit.");
         }
         async function joinRoom() {
+            if ($("joinBtn").disabled) return;
             const name = $("nameInput").value.trim(), password = $("passwordInput").value;
             if (!name) return showJoinError("Please enter your name.");
             if (password.length < 8) return showJoinError("Password must contain at least 8 characters.");
             $("errorMsg").textContent = ""; $("joinBtn").disabled = true; $("joinBtn").textContent = "Connecting...";
+            const token = ++joinToken;
+            joinTask = FH.task({ title: "Entering the room", steps: ["Securing your account", "Connecting to study servers", "Preparing your seat"], onCancel: cancelJoin });
+            joinTask.step(0, 5, 20);
             try {
                 userName = name.slice(0, 30); userId = await hashPassword(password);
+                if (token !== joinToken) return;
+                joinTask.step(1, 25, 75, "Looking for people studying right now…");
                 savedLogin = { name: userName, password, gender: myGender };
                 loadOwnStats(); loadRemoteProfiles();
                 joinFails = 0; setupSocket();
@@ -9795,6 +10304,8 @@
         }
         $("joinBtn").addEventListener("click", joinRoom);
         [$("nameInput"), $("passwordInput")].forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") joinRoom(); }));
+
+        FH.boot.done();
 
         /* first visit: ask once · later visits: log in automatically */
         try {
