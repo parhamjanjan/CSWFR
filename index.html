@@ -2,12 +2,93 @@
 <html lang="en">
 
 <head>
+    <script>
+        /* ================= LANGUAGE (English / فارسی) =================
+           The app writes English; this layer shows it in Persian. Add new phrases to FA.
+           {} marks a changing part: {0} is shown as is (names), {t0} is translated too. */
+        window.FHI = (() => {
+            const FA = { "Keep your key safe": "کلید حسابتان را نگه دارید", "Your account is made from two things together": "حساب شما از ترکیب این دو ساخته می‌شود", "👤 Name": "👤 نام", "🔒 Password": "🔒 رمز عبور", "If you change either one, you will": "اگر هر کدام را تغییر دهید،", "lose your data": "اطلاعاتتان از دست می‌رود", ". Write both down somewhere safe.": ". هر دو را جایی امن یادداشت کنید.", "Got it, I’ll remember": "متوجه شدم، یادم می‌ماند", "START ▸": "شروع ▸", "Minutes planned": "دقیقه‌ی برنامه‌ریزی‌شده", "Create list": "ساخت فهرست", "Pro learner": "یادگیرنده‌ی حرفه‌ای", "Legendary learner": "یادگیرنده‌ی افسانه‌ای", "Start (Tehran time)": "شروع (به وقت تهران)", "No list": "بدون فهرست", "Remind me at the start time": "هنگام شروع یادآوری کن", "New subject name": "نام درس جدید", "Consistent": "پیوسته", "Unstoppable": "توقف‌ناپذیر", "Monthly streak": "استمرار ماهانه", "Set the duration, then start": "مدت را تعیین کنید و شروع کنید", "3D graphics are unavailable in this browser or device": "گرافیک سه‌بعدی در این دستگاه در دسترس نیست", "Connected. Walk to a free chair and press E to sit.": "متصل شدید. به یک صندلی خالی بروید و E را بزنید.", "CAMERA": "دوربین", "FOCUSED": "متمرکز", "YOU": "شما", "Participant camera": "دوربین شرکت‌کننده", "CSWFR Focus Hall — Study Together": "سالن تمرکز — با هم درس بخوانیم", "Focus Hall": "سالن تمرکز", "A cozy 3D reading room where you study side by side with people around the world.": "یک سالن مطالعه‌ی سه‌بعدی و دنج که در آن کنار آدم‌هایی از سراسر دنیا درس می‌خوانید.", "Your Name": "نام شما", "Enter your name": "نام خود را وارد کنید", "Account Password": "رمز عبور", "Create or enter your password": "رمز عبور را بسازید یا وارد کنید", "8+ characters": "حداقل 8 کاراکتر", "A letter": "یک حرف", "A number": "یک عدد", "Repeat New Password": "تکرار رمز جدید", "Type the new password again": "رمز جدید را دوباره وارد کنید", "Character": "شخصیت", "👦 Boy": "👦 پسر", "👧 Girl": "👧 دختر", "Continue": "ادامه", "Signing in…": "در حال ورود…", "Important: your account is your name and password together.": "مهم: حساب شما ترکیب نام و رمز عبور است.", "If you change either one, you will lose your data. Keep both safe.": "اگر هر کدام را تغییر دهید، اطلاعاتتان از دست می‌رود. هر دو را به خاطر بسپارید.", "Please enter your name.": "لطفاً نام خود را وارد کنید.", "Please enter a valid name.": "لطفاً یک نام معتبر وارد کنید.", "Password needs at least 8 characters, including a letter and a number.": "رمز باید حداقل 8 کاراکتر و شامل حرف و عدد باشد.", "Repeat your new password to move your saved data.": "برای انتقال اطلاعات، رمز جدید را تکرار کنید.", "Passwords now need letters and numbers. Choose a new one; your data on this device will move with you.": "رمز عبور حالا باید حرف و عدد داشته باشد. رمز جدیدی انتخاب کنید؛ اطلاعات این دستگاه منتقل می‌شود.", "Could not initialize your account.": "ساخت حساب ممکن نشد.", "Focus Hall · Rooms": "سالن تمرکز · اتاق‌ها", "Welcome,": "خوش آمدی،", "Pick a reading room and take your seat.": "یک اتاق مطالعه انتخاب کن و سر جایت بنشین.", "Switch account": "تعویض حساب", "Counting seats…": "در حال شمارش…", "The Grand Library": "کتابخانه‌ی بزرگ", "Night Owls": "شب‌زنده‌داران", "Warm lamps, tall shelves and a calm crowd. A good place to settle in for deep work.": "چراغ‌های گرم، قفسه‌های بلند و جمعی آرام. جایی خوب برای تمرکز عمیق.", "For late sessions and early mornings. Company for those who study when the city sleeps.": "برای شب‌بیداری‌ها و سحرخیزها. همراهی برای کسانی که وقتی شهر خواب است درس می‌خوانند.", "/ 20 seats": "از 20 صندلی", "Occupancy of The Grand Library": "ظرفیت کتابخانه‌ی بزرگ", "Occupancy of Night Owls": "ظرفیت شب‌زنده‌داران", "Join room": "ورود به اتاق", "Room is full": "اتاق پر است", "Room full": "تکمیل ظرفیت", "Open now": "باز است", "Quiet right now": "فعلاً خلوت", "Be the first to sit down": "اولین نفر باش", "{} studying now": "{t0} نفر در حال مطالعه", "+{} more": "{t0} نفر دیگر", "🔑 Private room": "🔑 اتاق خصوصی", "Share one code with your friends. Everyone who types the same code meets in the same room.": "یک کد را با دوستانت به اشتراک بگذار. هر کس همان کد را وارد کند، وارد همان اتاق می‌شود.", "Enter a room code": "کد اتاق را وارد کنید", "Private room code": "کد اتاق خصوصی", "Enter": "ورود", "The room code needs at least 4 characters.": "کد اتاق باید حداقل 4 کاراکتر باشد.", "Private · {}": "خصوصی · {0}", "{} filled up just before you arrived. Please pick another room.": "{t0} درست پیش از رسیدن شما پر شد. اتاق دیگری انتخاب کنید.", "{} is full right now. Try the other room or a private one.": "{t0} الان پر است. اتاق دیگر یا اتاق خصوصی را امتحان کنید.", "Entering {}": "ورود به {t0}", "Checking free seats": "بررسی صندلی‌های خالی", "Opening your private room": "باز کردن اتاق خصوصی", "Connecting to study servers": "اتصال به سرورها", "Preparing your seat": "آماده کردن صندلی", "Looking for people studying right now…": "در حال پیدا کردن کسانی که مشغول مطالعه‌اند…", "Lighting the lamps…": "روشن کردن چراغ‌ها…", "You're in": "وارد شدید", "{} of {} servers connected": "{t0} از {t1} سرور متصل شد", "Could not reach any relay server. Check your connection and try again.": "اتصال به سرورها ممکن نشد. اینترنت را بررسی و دوباره تلاش کنید.", "Could not reach the room server — retrying…": "سرور اتاق در دسترس نیست — تلاش دوباره…", "Could not join the room.": "ورود به اتاق ممکن نشد.", "Connected.": "متصل شد.", "Connection lost — reconnecting…": "اتصال قطع شد — در حال اتصال دوباره…", "Reconnecting to the room…": "در حال اتصال دوباره…", "Back online": "دوباره آنلاین شدید", "Opening Focus Hall": "در حال باز کردن سالن تمرکز", "Downloading the 3D engine": "دانلود موتور سه‌بعدی", "Building the reading room": "ساختن سالن مطالعه", "This can take a moment on the first visit.": "بار اول ممکن است کمی طول بکشد.", "Placing desks, books and lamps…": "چیدن میزها، کتاب‌ها و چراغ‌ها…", "Welcome in": "خوش آمدید", "Ready": "آماده", "Reload page": "بارگذاری دوباره", "The room could not load. Check your connection and reload.": "اتاق بارگذاری نشد. اینترنت را بررسی و صفحه را دوباره باز کنید.", "Still loading. Your connection seems slow.": "هنوز در حال بارگذاری… اینترنت کند به نظر می‌رسد.", "Cancel": "لغو", "Setting up your timer": "آماده‌سازی تایمر", "Detection engine": "موتور تشخیص", "Face model": "مدل چهره", "Camera permission": "مجوز دوربین", "Camera check": "بررسی دوربین", "Fetching the detection library…": "دریافت کتابخانه‌ی تشخیص…", "Downloading the engine…": "دانلود موتور…", "Downloading the engine · {}": "دانلود موتور · {t0}", "Downloading the face model…": "دانلود مدل چهره…", "Downloading the face model · {}": "دانلود مدل چهره · {t0}", "Starting the face detector…": "راه‌اندازی تشخیص چهره…", "Allow camera access if your browser asks.": "اگر مرورگر پرسید، دسترسی دوربین را بدهید.", "Looking for you…": "دنبال چهره‌ی شما…", "Timer ready": "تایمر آماده است", "Starting camera and loading face detection…": "روشن کردن دوربین و بارگذاری تشخیص چهره…", "Face detection could not be loaded. Check your connection.": "تشخیص چهره بارگذاری نشد. اینترنت را بررسی کنید.", "Camera access is unavailable. Use HTTPS or localhost.": "دوربین در دسترس نیست. از HTTPS یا localhost استفاده کنید.", "Camera access is required: study time is only recorded while your face is visible.": "دسترسی دوربین لازم است: زمان فقط وقتی چهره‌تان دیده شود ثبت می‌شود.", "Study session started. Time records while your face is visible.": "مطالعه شروع شد. تا وقتی چهره‌تان دیده شود زمان ثبت می‌شود.", "Your study session has ended.": "جلسه‌ی مطالعه تمام شد.", "Study session inactive": "مطالعه غیرفعال است", "Study session active": "در حال مطالعه", "Start studying to record your time": "برای ثبت زمان، مطالعه را شروع کنید", "Start Studying": "شروع مطالعه", "Stop Studying": "پایان مطالعه", "Face detected — study time is counting": "چهره شناسایی شد — زمان در حال ثبت است", "No face detected — timer paused": "چهره دیده نمی‌شود — تایمر متوقف است", "Reading Room": "سالن مطالعه", "Snakes & Ladders": "مار و پله", "Ranking": "رتبه‌بندی", "Planner": "برنامه‌ریز", "Interact": "تعامل", "ACT": "اقدام", "Sit or stand": "نشستن یا برخاستن", "Sit": "نشستن", "Stand": "برخاستن", "Participants": "شرکت‌کنندگان", "Participant": "شرکت‌کننده", "PARTICIPANTS ({})": "شرکت‌کنندگان ({t0})", "Show interface": "نمایش رابط", "Hide UI": "مخفی کردن رابط", "Fullscreen": "تمام‌صفحه", "Exit fullscreen": "خروج از تمام‌صفحه", "Leave": "خروج", "Reading Room display mode": "حالت نمایش", "3D Room": "اتاق سه‌بعدی", "Normal": "ساده", "Normal Reading Room meeting": "نمای ساده‌ی اتاق", "FOCUS HALL · LIVE SESSION": "سالن تمرکز · جلسه‌ی زنده", "A simple, lightweight meeting space. Stay focused together.": "فضایی ساده و سبک. با هم متمرکز بمانید.", "IN ROOM": "در اتاق", "LIVE FEEDS": "تصویر زنده", "Your room stays synced while you use Normal mode.": "در حالت ساده هم اتاق همگام می‌ماند.", "Camera and screen sharing are managed from the bottom toolbar.": "دوربین و اشتراک صفحه از نوار پایین مدیریت می‌شوند.", "STUDY & PLAY": "درس و بازی", "Earn one dice for every 30 minutes of focused study. Climb the ladders, dodge the snakes and be the first to reach square 100.": "با هر 30 دقیقه مطالعه یک تاس بگیرید. از نردبان‌ها بالا بروید، از مارها دوری کنید و زودتر به خانه‌ی 100 برسید.", "🎲 Study, collect dice and roll to begin your journey.": "🎲 درس بخوانید، تاس جمع کنید و سفر را شروع کنید.", "dice available": "تاس موجود", "Roll the dice": "انداختن تاس", "Roll the dice ({})": "انداختن تاس ({t0})", "No dice yet": "هنوز تاسی ندارید", "Rolling…": "در حال چرخش…", "PLAYERS ·": "بازیکنان ·", "At the start": "در خانه‌ی شروع", "Square {}": "خانه‌ی {t0}", "{} wins": "{t0} برد", "{}m {}s until your next dice": "{t0} دقیقه و {t1} ثانیه تا تاس بعدی", "{}m {}s until your next dice — start studying!": "{t0} دقیقه و {t1} ثانیه تا تاس بعدی — شروع کن!", "{}m {}s until your next dice · 🏆 {}": "{t0} دقیقه و {t1} ثانیه تا تاس بعدی · 🏆 {t2}", "{}m {}s until your next dice — start studying! · 🏆 {}": "{t0} دقیقه و {t1} ثانیه تا تاس بعدی — شروع کن! · 🏆 {t2}", "{} rolled a {}": "{0} عدد {t1} آورد", "🎲 {} rolled a {}": "🎲 {0} عدد {t1} آورد", "{} — too high, stays on {}": "{0} — زیاد بود، در خانه‌ی {t1} ماند", "{} 🐍 bitten on {}, slides down to {}": "{0} 🐍 در خانه‌ی {t1} نیش خورد و به {t2} رفت", "{} 🏆 reaches square 100 and becomes a champion! Back to the start for another run 🔄": "{0} 🏆 به خانه‌ی 100 رسید و قهرمان شد! دوباره از اول 🔄", "{} 🪜 climbs from {} up to {}": "{0} 🪜 از {t1} به {t2} بالا رفت", "{} → square {}": "{0} ← خانه‌ی {t1}", "STUDY PLANNER": "برنامه‌ریز مطالعه", "Plan your hours, then see how they went": "ساعت‌هایت را برنامه‌ریزی کن و نتیجه را ببین", "New task": "کار جدید", "Task": "کار", "Edit task": "ویرایش کار", "Save task": "ذخیره", "Add task": "افزودن کار", "Today": "امروز", "Tasks": "کارها", "Week": "هفته", "Progress": "پیشرفت", "Inbox": "صندوق ورودی", "Important": "مهم", "Completed": "انجام‌شده", "List": "فهرست", "Title": "عنوان", "Date": "تاریخ", "Start": "شروع", "Start time": "ساعت شروع", "Study minutes": "دقیقه‌ی مطالعه", "Minutes": "دقیقه", "Subject": "درس", "Note": "یادداشت", "Notes": "یادداشت‌ها", "Remind me": "یادآوری کن", "None": "هیچ‌کدام", "Add": "افزودن", "Add subject": "افزودن درس", "New subject": "درس جدید", "New list": "فهرست جدید", "List name": "نام فهرست", "Remove?": "حذف شود؟", "Delete?": "پاک شود؟", "Delete": "حذف", "Edit": "ویرایش", "Toggle completed": "تغییر وضعیت انجام", "Search tasks": "جستجوی کارها", "No tasks here. Press “New task” to add one.": "کاری اینجا نیست. «کار جدید» را بزنید.", "Upcoming": "پیش رو", "Studied as planned": "طبق برنامه", "Planned, missed": "از دست رفته", "Studied without plan": "بدون برنامه", "{} min studied this day have no recorded hour, so they are not coloured.": "{t0} دقیقه از مطالعه‌ی این روز ساعت ثبت‌شده ندارد و رنگ نشده است.", "{} min": "{t0} دقیقه", "{} of {} min": "{t0} از {t1} دقیقه", "{} of {} min studied in this slot": "{t0} از {t1} دقیقه در این بازه", "Now": "اکنون", "Your day, hour by hour": "روز شما، ساعت به ساعت", "Study counts only while Study is on and your face is detected.": "مطالعه فقط وقتی تایمر روشن و چهره دیده شود حساب می‌شود.", "Previous": "قبلی", "This week": "این هفته", "Next": "بعدی", "Print report": "چاپ گزارش", "Planned and studied": "برنامه و عملکرد", "Planned": "برنامه", "Studied": "مطالعه‌شده", "Time by subject": "زمان هر درس", "No study time planned this week.": "این هفته برنامه‌ای ندارید.", "Weekly study report": "گزارش هفتگی مطالعه", "Weekly study report: {}": "گزارش هفتگی مطالعه: {0}", "Day": "روز", "Time to study": "وقت درس است", "Weekly streak": "استمرار هفتگی", "7 days in a row, 4+ hours each": "7 روز پیاپی، هر روز 4 ساعت یا بیشتر", "Monthly streak": "استمرار ماهانه", "30 days in a row, 4+ hours each": "30 روز پیاپی، هر روز 4 ساعت یا بیشتر", "50 hours in a week": "50 ساعت در یک هفته", "100 hours in a week": "100 ساعت در یک هفته", "Task master": "استاد کارها", "100 completed tasks": "100 کار انجام‌شده", "Early bird": "سحرخیز", "10 completed tasks before 07:00": "10 کار انجام‌شده پیش از 07:00", "Training league": "لیگ تمرینی", "Beginner league": "لیگ مبتدی", "Professional league": "لیگ حرفه‌ای", "Legendary league": "لیگ افسانه‌ای", "{} points": "{t0} امتیاز", "{} h this week, {} h per day, {}-day streak. Next league at {} hours.": "{t0} ساعت این هفته، روزی {t1} ساعت، {t2} روز پیاپی. لیگ بعدی از {t3} ساعت.", "{} h this week, {} h per day, {}-day streak. Top league reached.": "{t0} ساعت این هفته، روزی {t1} ساعت، {t2} روز پیاپی. بالاترین لیگ!", "Your subjects": "درس‌های شما", "Add a subject to see grade predictions.": "برای دیدن نمره‌ی تخمینی درس اضافه کنید.", "Predictions use this week’s completed tasks and assume an exam in 7 days.": "تخمین بر پایه‌ی کارهای انجام‌شده‌ی این هفته و امتحان تا 7 روز دیگر است.", "Predicted grade out of 20": "نمره‌ی تخمینی از 20", "Remove {}": "حذف {t0}", "math": "ریاضی", "biology": "زیست", "chemistry": "شیمی", "physics": "فیزیک", "earth": "زمین‌شناسی", "other": "سایر", "LEADERBOARD": "جدول برترین‌ها", "Daily": "روزانه", "Weekly": "هفتگی", "Monthly": "ماهانه", "All time": "کل", "Total study time": "مجموع مطالعه", "Active members": "اعضای فعال", "Longest streak": "طولانی‌ترین استمرار", "Weekly starts on Saturday and monthly follows the Persian calendar. A streak counts days with at least 10 minutes of study.": "هفته از شنبه شروع می‌شود و ماه بر اساس تقویم شمسی است. استمرار یعنی روزهایی با حداقل 10 دقیقه مطالعه.", "Since the very beginning": "از همان ابتدا", "Today · {}": "امروز · {t0}", "Last 7 days": "7 روز اخیر", "Studying now": "در حال مطالعه", "OPEN SPOT": "جای خالی", "{}-DAY STREAK": "{t0} روز پیاپی", "🔥 {}-DAY STREAK": "🔥 {t0} روز پیاپی", "● STUDYING NOW": "● در حال مطالعه", "🔥 {}-DAY STREAK · ONLINE": "🔥 {t0} روز پیاپی · آنلاین", "🔥 {}-DAY STREAK · OFFLINE": "🔥 {t0} روز پیاپی · آفلاین", "ONLINE": "آنلاین", "OFFLINE": "آفلاین", "{} (you)": "{0} (شما)", "(you)": "(شما)", "You": "شما", "THE REST OF THE FIELD": "سایر رتبه‌ها", "{} behind": "{t0} عقب‌تر", "You have not studied in this period yet — start a session to climb the ranking.": "در این بازه هنوز مطالعه نکرده‌اید — شروع کنید تا بالا بروید.", "You are": "رتبه‌ی شما", "with": "با", "— {} ahead of {}.": "— {t0} جلوتر از {1}.", "— {} to catch up with {}.": "— {t0} تا رسیدن به {1}.", "Nobody has studied in this period yet — be the first on the podium!": "هنوز کسی در این بازه مطالعه نکرده — اولین نفر سکو باشید!", "studying": "در حال مطالعه", "Share Camera": "دوربین", "Stop Camera": "قطع دوربین", "Share Screen": "اشتراک صفحه", "Stop Sharing": "توقف اشتراک", "Waiting for your camera…": "در انتظار دوربین…", "Camera is live": "دوربین روشن شد", "Camera sharing started. Screen sharing is disabled while the camera is on.": "دوربین به اشتراک گذاشته شد. تا روشن است اشتراک صفحه غیرفعال است.", "Camera sharing stopped.": "اشتراک دوربین متوقف شد.", "Could not start camera.": "دوربین روشن نشد.", "Screen sharing is unavailable in this browser. Use HTTPS or localhost.": "اشتراک صفحه در این مرورگر در دسترس نیست. از HTTPS یا localhost استفاده کنید.", "Choose what you want to share…": "آنچه می‌خواهید به اشتراک بگذارید انتخاب کنید…", "Screen is live": "صفحه در حال پخش است", "Your screen is now shared with the Reading Room. Camera is disabled while sharing.": "صفحه‌ی شما به اشتراک گذاشته شد. تا پایان آن دوربین غیرفعال است.", "Could not share screen.": "اشتراک صفحه ممکن نشد.", "Screen sharing stopped.": "اشتراک صفحه متوقف شد.", "This browser cannot record video — other members will not see your stream.": "این مرورگر نمی‌تواند ویدیو ضبط کند — دیگران تصویر شما را نمی‌بینند.", "Shared screen": "صفحه‌ی اشتراکی", "Connecting to shared screen…": "اتصال به صفحه‌ی اشتراکی…", "Connecting to camera…": "اتصال به دوربین…", "No active screen share": "اشتراک صفحه‌ای فعال نیست", "Camera is off": "دوربین خاموش است", "Sharing screen": "در حال اشتراک صفحه", "Camera connected": "دوربین متصل است", "Screen sharing is off": "اشتراک صفحه خاموش است", "screen share": "اشتراک صفحه", "{} · Screen": "{0} · صفحه", "Exam": "امتحان", "Books": "کتاب‌ها", "Reaction": "واکنش", "Hi": "سلام", "Good morning": "صبح بخیر", "Bye": "خداحافظ", "Good night": "شب بخیر", "{} · Hi": "{0} · سلام", "{} · Good morning": "{0} · صبح بخیر", "{} · Bye": "{0} · خداحافظ", "{} · Good night": "{0} · شب بخیر", "Click to dismiss": "برای بستن کلیک کنید", "Leave this room and go back to the room list?": "از اتاق خارج می‌شوید و به فهرست اتاق‌ها برمی‌گردید؟", "Saving your time and leaving…": "ذخیره‌ی زمان و خروج…", "📝 Exam Hall": "📝 سالن امتحان", "minutes": "دقیقه", "Start exam": "شروع امتحان", "Exam started · {} min · good luck 🍀": "امتحان شروع شد · {t0} دقیقه · موفق باشید 🍀", "Exam cancelled.": "امتحان لغو شد.", "⏰ Time is up! Put your pens down": "⏰ وقت تمام شد! قلم‌ها را زمین بگذارید", "Exam in progress · take a seat (E) · good luck 🍀": "امتحان در جریان است · بنشینید (E) · موفق باشید 🍀", "Exam Hall · take a seat (E) · set the timer with the Exam button": "سالن امتحان · بنشینید (E) · تایمر را با دکمه‌ی امتحان تنظیم کنید", "Silence · Phones off · Eyes on your own paper": "سکوت · گوشی خاموش · نگاه به برگه‌ی خود", "Stay calm · read carefully · do your best ✦": "آرام باشید · دقیق بخوانید · تلاش کنید ✦", "1 · Take your assigned seat": "1 · سر جای خود بنشینید", "Exam in progress": "امتحان در جریان است", "My Books": "کتاب‌های من", "PDFs are never uploaded — they open straight from your own device.": "فایل‌ها آپلود نمی‌شوند و مستقیم از دستگاه خودتان باز می‌شوند.", "Book name": "نام کتاب", "Choose PDF from device…": "انتخاب PDF از دستگاه…", "Add to shelf": "افزودن به قفسه", "Open": "باز کردن", "Remove": "حذف", "Restoring your books…": "بازیابی کتاب‌ها…", "Restoring your books · {} of {}": "بازیابی کتاب‌ها · {t0} از {t1}", "Books ready": "کتاب‌ها آماده‌اند", "Saving the PDF on this device…": "ذخیره‌ی PDF روی دستگاه…", "Added to your shelf": "به قفسه اضافه شد", "“{}” added. Its PDF is stored locally in this browser.": "«{0}» اضافه شد و PDF آن در همین مرورگر ذخیره است.", "Your shelf is empty. Name a book and pick its PDF below.": "قفسه خالی است. نام کتاب و PDF آن را وارد کنید.", "Enter a book name and choose its PDF first.": "ابتدا نام کتاب و فایل PDF را انتخاب کنید.", "The shelf is full — remove a book first.": "قفسه پر است — ابتدا کتابی را حذف کنید.", "Could not save this PDF in local browser storage. Check available storage space.": "ذخیره‌ی PDF ممکن نشد. فضای خالی را بررسی کنید.", "Could not save the bookshelf information in this browser.": "ذخیره‌ی اطلاعات قفسه ممکن نشد.", "Popup blocked — press Open in the Books panel.": "پنجره مسدود شد — در بخش کتاب‌ها «باز کردن» را بزنید.", "The saved PDF for “{}” is unavailable. Remove it and add the PDF again.": "فایل «{0}» در دسترس نیست. حذف و دوباره اضافه کنید.", "📚 Click a book to open its PDF · click a glowing slot to add one": "📚 برای باز کردن روی کتاب و برای افزودن روی جای درخشان بزنید", "Order at the bar": "سفارش در پیشخوان", "THE BOOK CAFÉ · BAR SERVICE": "کافه کتاب · پیشخوان", "A little something?": "چیزی میل دارید؟", "Choose your coffee, tea or something from the pastry counter. Your waiter will bring it to your table after you take a seat.": "قهوه، چای یا شیرینی انتخاب کنید. بعد از نشستن، گارسون آن را سر میز می‌آورد.", "Close menu": "بستن منو", "Close": "بستن", "Choose a few favourites to begin.": "چند مورد دلخواه انتخاب کنید.", "Place order · {}": "ثبت سفارش · {t0}", "{} item selected · {} total": "{t0} مورد · جمع {t1}", "{} items selected · {} total": "{t0} مورد · جمع {t1}", "☕ Café service": "☕ خدمات کافه", "Coffee": "قهوه", "Tea & More": "چای و نوشیدنی", "Fresh Bakes": "شیرینی تازه", "TEA & MORE": "چای و نوشیدنی", "FRESH BAKES": "شیرینی تازه", "Espresso": "اسپرسو", "Americano": "آمریکانو", "Cappuccino": "کاپوچینو", "Flat White": "فلت وایت", "Café Latte": "کافه لاته", "Matcha Latte": "ماچا لاته", "Masala Chai": "چای ماسالا", "Jasmine Tea": "چای یاس", "Jasmine Green Tea": "چای سبز یاس", "Hot Chocolate": "شکلات داغ", "Iced Lemon Tea": "آیس‌تی لیمو", "Butter Croissant": "کروسان کره‌ای", "New York Cheesecake": "چیزکیک نیویورکی", "Chocolate Brownie": "براونی شکلاتی", "Cinnamon Roll": "رول دارچین", "Avocado Toast": "تست آووکادو", "A short, rich double shot.": "دو شات غلیظ و پرمایه.", "Smooth espresso with hot water.": "اسپرسوی ملایم با آب داغ.", "Espresso, velvet milk and cocoa.": "اسپرسو، شیر مخملی و کاکائو.", "Silky microfoam, balanced espresso.": "کف ابریشمی و اسپرسوی متعادل.", "Ceremonial green tea and milk.": "چای سبز ماچا و شیر.", "Black tea with warming spices.": "چای سیاه با ادویه‌ی گرم.", "Delicate, fragrant loose-leaf tea.": "چای برگی لطیف و خوش‌عطر.", "Dark chocolate, gently steamed milk.": "شکلات تلخ و شیر بخارپز.", "Flaky, golden and baked fresh.": "لایه‌لایه، طلایی و تازه.", "Creamy classic with a biscuit base.": "خامه‌ای با پایه‌ی بیسکویتی.", "Deep cocoa with a soft centre.": "کاکائوی غلیظ با مغز نرم.", "Sourdough, avocado and herbs.": "نان خمیرترش، آووکادو و سبزیجات.", "Remove one {}": "کم کردن {t0}", "Add one {}": "افزودن {t0}", "Walk up to the café counter to place an order.": "برای سفارش به پیشخوان کافه بروید.", "You already have an order in progress. Your waiter is taking care of it.": "یک سفارش در جریان دارید.", "Order placed · take a seat in the café and we'll bring it over.": "سفارش ثبت شد · بنشینید تا بیاوریم.", "Preparing your order · waiter in {}:{}.": "در حال آماده‌سازی · رسیدن گارسون تا {t0}:{t1}", "Your waiter is on the way to your table.": "گارسون در راه میز شماست.", "Delivered to your table · enjoy your break.": "سفارش رسید · نوش جان.", "Order #{} received. Take any free seat and your waiter will serve you there.": "سفارش #{t0} دریافت شد. روی یک صندلی خالی بنشینید.", "You're comfortably seated. Your waiter will bring any active order here.": "راحت بنشینید؛ سفارش‌تان همین‌جا می‌رسد.", "To order, walk up to the Book Café counter on the upper floor.": "برای سفارش به پیشخوان کافه کتاب در طبقه‌ی بالا بروید.", "Your waiter is on the way with your order.": "گارسون در راه است.", "Order confirmed. Your two-minute table service timer has started.": "سفارش تأیید شد و دو دقیقه‌ی آماده‌سازی شروع شد.", "☕ Your order has arrived. Enjoy your coffee!": "☕ سفارش شما رسید. نوش جان!", "Press F or tap ACT to order at the Book Café bar.": "برای سفارش F یا «اقدام» را بزنید.", "Order in progress": "سفارش در جریان", "Press E (or tap Sit) to take seat #{}": "برای نشستن روی صندلی #{t0} کلید E را بزنید", "You are seated. Drag to orbit the view, scroll to zoom.": "نشسته‌اید. برای چرخش بکشید و برای زوم اسکرول کنید.", "Your order is in the works. Your waiter will be with you shortly.": "سفارش در حال آماده شدن است.", "Restoring the 3D view…": "بازیابی نمای سه‌بعدی…", "Looking for your saved progress among online members…": "در حال جستجوی پیشرفت شما نزد اعضای آنلاین…", "No saved progress found on any online member — looks like a new account.": "پیشرفتی پیدا نشد — به نظر حساب جدید است.", "Nobody else is online yet — I'll look for your progress as soon as someone joins.": "هنوز کسی آنلاین نیست — با ورود اولین نفر جستجو می‌کنم.", "another member": "عضو دیگر", "Progress restored from {} · {} studied · {} dice rolled": "پیشرفت از {0} بازیابی شد · {t1} مطالعه · {t2} تاس", "READING ROOM · STUDY TOGETHER": "سالن مطالعه · با هم", "Book Café": "کافه کتاب", "Focus Café · Today's Menu": "کافه تمرکز · منوی امروز", "Staff Picks": "پیشنهاد کافه", "Read something new tonight": "امشب چیز تازه‌ای بخوان", "& BOOKS": "و کتاب", "Welcome to": "خوش آمدید به", "the Book Café": "کافه کتاب", "Sip · Read · Focus": "بنوش · بخوان · تمرکز کن", "Quiet voices please": "لطفاً آرام صحبت کنید", "Pick any free seat": "هر صندلی خالی را انتخاب کنید" };
+            const KEY = "fh_lang", saved = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
+            let lang = saved || (navigator.language?.startsWith("fa") ? "fa" : "en");
+            const esc = v => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const patterns = Object.keys(FA).filter(k => k.includes("{}"))
+                .sort((a, b) => b.replace(/\{\}/g, "").length - a.replace(/\{\}/g, "").length)
+                .map(k => [new RegExp("^" + k.split("{}").map(esc).join("(.+?)") + "$"), FA[k]]);
+            const digits = v => v.replace(/[0-9]/g, c => "۰۱۲۳۴۵۶۷۸۹"[c]);
+            const units = v => v.replace(/(\d)h\b/g, "$1 ساعت").replace(/(ساعت) (\d+)m\b/g, "$1 و $2 دقیقه").replace(/(\d)m\b/g, "$1 دقیقه").replace(/(\d)d\b/g, "$1 روز").replace(/(\d) MB\b/g, "$1 مگابایت").replace(/(\d) KB\b/g, "$1 کیلوبایت");
+            function core(text, depth) {
+                if (Object.prototype.hasOwnProperty.call(FA, text)) return digits(FA[text]);
+                if (depth < 2) for (const [re, out] of patterns) {
+                    const m = text.match(re); if (!m) continue;
+                    return out.split(/(\{t?\d\})/).map(part => { const p = part.match(/^\{(t?)(\d)\}$/); return !p ? digits(part) : p[1] ? core(m[+p[2] + 1], depth + 1) : m[+p[2] + 1]; }).join("");
+                }
+                const u = units(text); return /[A-Za-z]{2}/.test(u) ? u : digits(u); /* unknown text with Latin letters may be a name */
+            }
+            const t = (src, force) => {
+                if (lang !== "fa" && !force) return src;
+                const [, lead, body, tail] = String(src).match(/^(\s*)([\s\S]*?)(\s*)$/);
+                return body ? lead + core(body.replace(/\s+/g, " "), 0) + tail : src;
+            };
+
+            /* ---- apply to the page and keep watching it ---- */
+            const SKIP = "script,style,textarea,code,[data-no-i18n],.task strong";
+            const ATTRS = ["placeholder", "title", "aria-label"], texts = new WeakMap(), attrs = new WeakMap();
+            function doText(n) {
+                if (!n.parentElement || n.parentElement.closest(SKIP)) return;
+                const rec = texts.get(n), src = rec && n.data === rec.out ? rec.src : n.data, out = t(src);
+                texts.set(n, { src, out }); if (n.data !== out) n.data = out;
+            }
+            function doAttrs(el) {
+                if (el.closest("[data-no-i18n]")) return;
+                for (const a of ATTRS) {
+                    const v = el.getAttribute(a); if (v === null) continue;
+                    let store = attrs.get(el); if (!store) attrs.set(el, store = {});
+                    const rec = store[a], src = rec && v === rec.out ? rec.src : v, out = t(src);
+                    store[a] = { src, out }; if (v !== out) el.setAttribute(a, out);
+                }
+            }
+            function walk(root) {
+                if (root.nodeType === 3) return doText(root);
+                if (root.nodeType !== 1) return;
+                doAttrs(root); const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+                for (let n; (n = w.nextNode());) n.nodeType === 3 ? doText(n) : doAttrs(n);
+            }
+            const frame = () => { const d = document.documentElement; d.lang = lang; d.dir = lang === "fa" ? "rtl" : "ltr"; };
+            frame();
+            new MutationObserver(list => {
+                for (const m of list) {
+                    if (m.type === "characterData") doText(m.target);
+                    else if (m.type === "attributes") doAttrs(m.target);
+                    else m.addedNodes.forEach(walk);
+                }
+            }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+            document.addEventListener("DOMContentLoaded", () => walk(document.documentElement));
+
+            /* text painted inside the 3D world (signs, menu boards) */
+            const proto = CanvasRenderingContext2D.prototype;
+            for (const fn of ["fillText", "strokeText", "measureText"]) {
+                const native = proto[fn];
+                proto[fn] = function (text, ...rest) {
+                    if (lang !== "fa" || !Object.prototype.hasOwnProperty.call(FA, text)) return native.call(this, text, ...rest);
+                    const font = this.font; this.font = font.replace(/px /, "px Vazirmatn, ");
+                    const result = native.call(this, FA[text], ...rest); this.font = font; return result;
+                };
+            }
+            return {
+                t, get lang() { return lang; }, get locale() { return lang === "fa" ? "fa-IR" : null; },
+                toggle() {
+                    lang = lang === "fa" ? "en" : "fa"; try { localStorage.setItem(KEY, lang); } catch { }
+                    frame(); walk(document.documentElement); window.dispatchEvent(new Event("fh-lang"));
+                }
+            };
+        })();
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0910" />
     <title>CSWFR Focus Hall — Study Together</title>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Lalezar&family=Markazi+Text:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
         rel="stylesheet" />
     <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script
@@ -5466,6 +5547,370 @@
             }
         }
     </style>
+    <style id="langStyles">
+        /* account notice (login page) */
+        #accountNotice {
+            margin: auto;
+            width: min(390px, calc(100% - 32px));
+            max-height: calc(100% - 32px);
+            overflow: auto;
+            padding: 30px 28px 24px;
+            text-align: center;
+            color: var(--tx);
+            border: 1px solid rgba(233, 191, 124, .34);
+            border-radius: 28px;
+            background: radial-gradient(120% 70% at 50% 0%, rgba(233, 191, 124, .2), transparent 60%), #18131f;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, .65), 0 0 60px rgba(233, 191, 124, .12), inset 0 1px 0 rgba(255, 255, 255, .08)
+        }
+
+        #accountNotice[open] {
+            animation: ntIn .45s cubic-bezier(.2, 1.3, .4, 1) both
+        }
+
+        #accountNotice::backdrop {
+            background: rgba(9, 7, 14, .72);
+            backdrop-filter: blur(9px);
+            -webkit-backdrop-filter: blur(9px)
+        }
+
+        .nt-seal {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(140deg, #f3d699, #c98f3d);
+            box-shadow: 0 0 0 7px rgba(233, 191, 124, .12), 0 12px 30px rgba(233, 191, 124, .3)
+        }
+
+        .nt-seal svg {
+            width: 32px;
+            height: 32px;
+            fill: none;
+            stroke: #2a1b08;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        #accountNotice h2 {
+            font-size: 25px;
+            margin-bottom: 6px
+        }
+
+        .nt-lead {
+            color: var(--mu);
+            font-size: 13px
+        }
+
+        .nt-formula {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 16px 0;
+            flex-wrap: wrap
+        }
+
+        .nt-formula span {
+            padding: 10px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--bd);
+            background: rgba(255, 255, 255, .05);
+            font-size: 13px;
+            font-weight: 700
+        }
+
+        .nt-formula i {
+            font-style: normal;
+            font-size: 20px;
+            color: var(--gold)
+        }
+
+        .nt-text {
+            font-size: 13px;
+            line-height: 1.9;
+            margin-bottom: 20px;
+            color: var(--mu)
+        }
+
+        .nt-text b {
+            color: var(--gold)
+        }
+
+        @keyframes ntIn {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(.93)
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            #accountNotice[open] {
+                animation: none
+            }
+        }
+
+        /* language switch (room list only) */
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 4px 4px 11px;
+            border-radius: 99px;
+            direction: ltr;
+            background: rgba(24, 19, 31, .8);
+            border: 1px solid var(--bd);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 8px 24px rgba(0, 0, 0, .3)
+        }
+
+        .lang-switch svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 1.5
+        }
+
+        .ls-track {
+            position: relative;
+            display: grid;
+            grid-template-columns: 76px 76px
+        }
+
+        .ls-track i {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 76px;
+            border-radius: 99px;
+            background: linear-gradient(135deg, #f3d699, #d9a04a);
+            box-shadow: 0 4px 14px rgba(233, 191, 124, .38);
+            transition: transform .35s cubic-bezier(.34, 1.4, .64, 1)
+        }
+
+        html[lang=en] .ls-track i {
+            transform: translateX(100%)
+        }
+
+        .ls-track button {
+            position: relative;
+            height: 32px;
+            border: 0;
+            border-radius: 99px;
+            background: none;
+            color: var(--mu);
+            font: 700 12px Inter, sans-serif;
+            cursor: pointer;
+            transition: color .25s
+        }
+
+        .ls-track button[lang=fa] {
+            font: 700 13px Vazirmatn, Tahoma, sans-serif
+        }
+
+        .ls-track button[aria-pressed=true] {
+            color: #24180a
+        }
+
+        .ls-track button:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 1px
+        }
+
+        html[lang] .ls-track button[lang=en] {
+            font-family: Inter, sans-serif !important
+        }
+
+        html[lang] .ls-track button[lang=fa] {
+            font-family: Vazirmatn, Tahoma, sans-serif !important
+        }
+
+        .lb-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        /* Persian type: Vazirmatn for text, Markazi for headings, Lalezar for the brand and big figures */
+        html[lang=fa] body,
+        html[lang=fa] body :not(code) {
+            font-family: Vazirmatn, Tahoma, sans-serif !important;
+            letter-spacing: 0 !important
+        }
+
+        html[lang=fa] body {
+            line-height: 1.75
+        }
+
+        html[lang=fa] body :is(h2, h3, .fh-title, .rm h3, .lb-private h3, .badge2 b, .cafe-panel-head h2) {
+            font-family: "Markazi Text", Vazirmatn, serif !important;
+            font-weight: 700 !important;
+            line-height: 1.3
+        }
+
+        html[lang=fa] body :is(h1, .brand .serif, .join-card h1, .lb-head h2, .lb-head h2 *, .meeting-heading h2, .fh-pct, .rm-count b, #studyTimer, .dinfo strong, .ppos, .plbig, .plhead h2) {
+            font-family: Lalezar, Vazirmatn, sans-serif !important;
+            font-weight: 400 !important
+        }
+
+        html[lang=fa] .lb-head h2 {
+            font-size: clamp(30px, 6vw, 44px)
+        }
+
+        html[lang=fa] .rm h3 {
+            font-size: 29px
+        }
+
+        html[lang=fa] .lb-private h3 {
+            font-size: 27px
+        }
+
+        html[lang=fa] .fh-title {
+            font-size: 28px
+        }
+
+        html[lang=fa] .plc h3 {
+            font-size: 25px
+        }
+
+        html[lang=fa] .brand .serif {
+            font-size: 1.3em
+        }
+
+        html[lang=fa] .lb-head small {
+            font-size: 13px
+        }
+
+        html[lang=fa] .rm-desc,
+        html[lang=fa] .lb-private p {
+            font-size: 13.5px;
+            line-height: 2
+        }
+
+        /* right-to-left corrections */
+        html[dir=rtl] :is(input, textarea)[dir=auto]:placeholder-shown,
+        html[dir=rtl] input::placeholder {
+            direction: rtl;
+            text-align: right
+        }
+
+        html[dir=rtl] :is(.pn, .rn, .pname, #lobbyName, .task strong) {
+            unicode-bidi: isolate
+        }
+
+        html[dir=rtl] input[type=password] {
+            direction: ltr;
+            text-align: right
+        }
+
+        html[dir=rtl] :is(#stage, canvas, svg) {
+            direction: ltr
+        }
+
+        html[dir=rtl] .badge {
+            margin-left: 0;
+            margin-right: 7px
+        }
+
+        html[dir=rtl] .chip {
+            padding: 5px 6px 5px 12px
+        }
+
+        html[dir=rtl] .top {
+            padding: 8px 14px 8px 10px
+        }
+
+        html[dir=rtl] :is(.reaction-menu button, .reaction-copy, #planTab .slot button) {
+            text-align: right
+        }
+
+        html[dir=rtl] .rrow .bar {
+            inset: 0 0 0 auto
+        }
+
+        html[dir=rtl] .rrow .rt,
+        html[dir=rtl] .fh-pct {
+            text-align: left
+        }
+
+        html[dir=rtl] :is(.rrow, .task):hover {
+            transform: translateX(-3px)
+        }
+
+        html[dir=rtl] .dinfo strong {
+            margin-right: 0;
+            margin-left: 6px
+        }
+
+        html[dir=rtl] #playerList {
+            padding-right: 0;
+            padding-left: 4px
+        }
+
+        html[dir=rtl] .wins {
+            padding: 2px 6px 2px 8px
+        }
+
+        html[dir=rtl] .key b {
+            margin-right: 0;
+            margin-left: 6px
+        }
+
+        html[dir=rtl] .chip2 {
+            margin: 4px 0 0 5px
+        }
+
+        html[dir=rtl] .rm-who span {
+            margin-right: 0;
+            margin-left: -7px
+        }
+
+        html[dir=rtl] .rm-who em {
+            margin-left: 0;
+            margin-right: 14px
+        }
+
+        html[dir=rtl] .rm-tag {
+            left: auto;
+            right: 12px
+        }
+
+        html[dir=rtl] :is(.fh-line, .rm.wait .rm-meter) {
+            direction: ltr
+        }
+
+        html[lang=fa] body :is(.top, .top *, .dock, .dock *, .room-mode-switch, .room-mode-switch *) {
+            line-height: 1.35
+        }
+
+        html[lang=fa] .room-mode-switch button {
+            white-space: nowrap
+        }
+
+        @media (max-width:560px) {
+            html[lang=fa] #planTab .days button {
+                min-width: 0;
+                padding-left: 0;
+                padding-right: 0;
+                font-size: 9px
+            }
+
+            html[lang=fa] #planTab .days {
+                gap: 3px
+            }
+        }
+
+        /* phones: keep the 3D / Normal switch off the meeting heading */
+        @media (max-width:560px) {
+            #meetingView .meeting-heading {
+                margin-top: 48px
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -5610,14 +6055,38 @@
         </div>
     </div>
 
+    <dialog id="accountNotice" aria-labelledby="noticeTitle" aria-describedby="noticeText">
+        <div class="nt-seal" aria-hidden="true"><svg viewBox="0 0 24 24">
+                <circle cx="8" cy="15" r="4.5" />
+                <path d="M11.4 11.8 20 3.5M16.5 7l3 3M13.8 9.6l2.2 2.2" />
+            </svg></div>
+        <h2 id="noticeTitle" class="serif">Keep your key safe</h2>
+        <p class="nt-lead">Your account is made from two things together</p>
+        <div class="nt-formula"><span>👤 Name</span><i>+</i><span>🔒 Password</span></div>
+        <p class="nt-text" id="noticeText">If you change either one, you will <b>lose your data</b>. Write both down
+            somewhere safe.</p>
+        <button type="button" class="btn" id="noticeOk" autofocus>Got it, I’ll remember</button>
+    </dialog>
+
     <div id="lobbyScreen">
         <main class="lb-wrap">
             <header class="lb-head">
                 <div><small>Focus Hall · Rooms</small>
-                    <h2>Welcome, <span id="lobbyName"></span></h2>
+                    <h2>Welcome, <span id="lobbyName" data-no-i18n></span></h2>
                     <p>Pick a reading room and take your seat.</p>
                 </div>
-                <button type="button" class="lb-out" id="signOutBtn">Switch account</button>
+                <div class="lb-actions">
+                    <div class="lang-switch" role="group" aria-label="Language / زبان" data-no-i18n>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path
+                                d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
+                        </svg>
+                        <span class="ls-track"><i></i><button type="button" data-set-lang="fa"
+                                lang="fa">فارسی</button><button type="button" data-set-lang="en"
+                                lang="en">English</button></span>
+                    </div><button type="button" class="lb-out" id="signOutBtn">Switch account</button>
+                </div>
             </header>
             <div class="lb-grid">
                 <article class="rm wait" data-room="pub-library" style="--ac:#e9bf7c">
@@ -10380,7 +10849,7 @@
         }
         const periodSecs = (days, a, b) => { let t = 0; for (const [d, v] of Object.entries(days || {})) if (d >= a && d <= b) t += Number(v) || 0; return t; };
         const fmtHM = sec => { sec = Math.max(0, Math.floor(sec || 0)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`; };
-        const prettyDate = ds => new Date(ds + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+        const prettyDate = ds => new Date(ds + "T00:00:00Z").toLocaleDateString(FHI.locale || "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
         function streakOf(days) {
             let n = 0, d = tehranDate(); if (!(Number(days?.[d] || 0) >= 600)) d = addDays(d, -1);
             while (Number(days?.[d] || 0) >= 600 && n < 3650) { n++; d = addDays(d, -1); } return n;
@@ -10573,7 +11042,7 @@
         const plSave = () => { try { localStorage.setItem(plKey("planner"), JSON.stringify(DB)); } catch { } };
         const plEsc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
         const plAdd = (key, n) => new Date(Date.parse(key + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
-        const plName = (key, o) => new Date(key + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...o });
+        const plName = (key, o) => new Date(key + "T12:00:00Z").toLocaleDateString(FHI.locale || "en-US", { timeZone: "UTC", ...o });
         const plColor = r => r >= .75 ? "#34d399" : r >= .4 ? "#f6c945" : "#fb5470";
         const plTime = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
         const plBar = (r, c = plColor(r)) => `<div class="plbar"><i style="width:${Math.min(1, r) * 100}%;background:${c}"></i></div>`;
@@ -10708,7 +11177,7 @@
             if (plTab === "Today") {
                 const tl = plTimeline(plDay), list = DB.tasks.filter(t => t.date === plDay);
                 const stat = (icon, big, text, c) => `<div class="plc q stat"><span style="font-size:30px;color:${c}">${ic(icon)}</span><div><span class="plbig">${big}</span><p class="plm">${text}</p></div></div>`;
-                h = `<div class="days">${[-3, -2, -1, 0, 1, 2, 3].map(i => { const d = plAdd(tehranDate(), i), x = plStat(d); return `<button data-a="day" data-id="${d}" class="${d === plDay ? "on" : ""}">${i ? plName(d, { weekday: "short" }) : "Today"}<b>${Number(d.slice(8))}</b>${plRing(x.ratio, x.planned ? Math.round(x.ratio * 100) : "–")}</button>`; }).join("")}</div>
+                h = `<div class="days">${[-3, -2, -1, 0, 1, 2, 3].map(i => { const d = plAdd(tehranDate(), i), x = plStat(d); return `<button data-a="day" data-id="${d}" class="${d === plDay ? "on" : ""}">${i ? plName(d, { weekday: "short" }) : "Today"}<b>${plName(d, { day: "numeric" })}</b>${plRing(x.ratio, x.planned ? Math.round(x.ratio * 100) : "–")}</button>`; }).join("")}</div>
                 ${stat("target", plStat(plDay).planned, "Minutes planned", "#8b7cf6")}${stat("check", tl.sum.g, "Studied as planned", "#34d399")}${stat("alert", tl.sum.r, "Planned, missed", "#fb5470")}${stat("bolt", tl.sum.y, "Studied without plan", "#f6c945")}
                 <div class="plc c3"><h3 class="serif">Your day, hour by hour</h3>${tl.html}</div>
                 <div class="plc c3" style="align-self:start"><h3 class="serif">Tasks</h3>${plRows(list)}<p class="plm" style="margin-top:12px">Study counts only while Study is on and your face is detected.</p></div>`;
@@ -10741,6 +11210,11 @@
                 const w = window.open("", "_blank"); if (!w) return;
                 const rows = plWeekDays().map(d => `<tr><td>${plName(d, { weekday: "long", month: "short", day: "numeric" })}</td><td>${plStat(d).planned} min</td><td>${plStat(d).done} min</td><td>${DB.tasks.filter(t => t.date === d).map(t => plEsc(t.title) + (t.done ? " ✓" : "")).join(", ")}</td></tr>`).join("");
                 w.document.write(`<title>Weekly study report</title><style>body{font-family:sans-serif}td,th{border:1px solid #ccc;padding:8px;text-align:left}table{border-collapse:collapse;width:100%}</style><h1>Weekly study report: ${plEsc(userName)}</h1><table><tr><th>Day</th><th>Planned</th><th>Studied</th><th>Tasks</th></tr>${rows}</table>`);
+                if (FHI.lang === "fa") {
+                    w.document.documentElement.dir = "rtl"; w.document.title = FHI.t("Weekly study report");
+                    const walker = w.document.createTreeWalker(w.document.body, NodeFilter.SHOW_TEXT);
+                    for (let n; (n = walker.nextNode());) n.data = FHI.t(n.data);
+                }
                 w.document.close(); w.print(); return;
             }
             plSave(); renderPlan(["tab", "day", "filter", "week"].includes(a));
@@ -10772,7 +11246,7 @@
             DB.tasks.forEach(t => {
                 if (t.remind && !t.reminded && !t.done && t.date === today && t.start != null && now >= t.start && now - t.start < 5) {
                     t.reminded = true; plSave();
-                    if (window.Notification?.permission === "granted") try { new Notification("Time to study", { body: t.title }); } catch { }
+                    if (window.Notification?.permission === "granted") try { new Notification(FHI.t("Time to study"), { body: t.title }); } catch { }
                 }
             });
             if (view === "plan" && !$("plDialog").open && plTab === "Today") renderPlan();
@@ -10807,7 +11281,7 @@
         }
         document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
         setRoomMode(roomMode, false);
-        $("leaveBtn").addEventListener("click", () => { if (confirm("Leave this room and go back to the room list?")) leaveRoom(); });
+        $("leaveBtn").addEventListener("click", () => { if (confirm(FHI.t("Leave this room and go back to the room list?"))) leaveRoom(); });
         async function leaveRoom() {
             FH.mini("Saving your time and leaving…");
             try {
@@ -10971,6 +11445,9 @@
             renderLeaderboard(); updateStudyUI(); updateButtons(); renderMeetingGallery(); startRecovery();
             setStatus(TOUCH ? "Connected. Left thumb moves · drag to look · tap Sit near a free chair." : "Connected. Walk to a free chair and press E to sit.");
         }
+        const markLang = () => document.querySelectorAll("[data-set-lang]").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.setLang === FHI.lang));
+        document.querySelectorAll("[data-set-lang]").forEach(btn => btn.addEventListener("click", () => { if (btn.dataset.setLang !== FHI.lang) FHI.toggle(); }));
+        window.addEventListener("fh-lang", markLang); markLang();
         $("joinBtn").addEventListener("click", signIn);
         const showRules = () => { const r = passwordRules($("passwordInput").value); document.querySelectorAll("#passRules li").forEach(li => li.classList.toggle("ok", r[li.dataset.rule])); };
         $("passwordInput").addEventListener("input", showRules);
@@ -10982,6 +11459,12 @@
         $("signOutBtn").addEventListener("click", () => { try { sessionStorage.setItem("fh_skip", "1"); } catch { } location.reload(); });
 
         FH.boot.done();
+
+        /* account notice: shown on the login page, not when the saved login signs in by itself */
+        $("noticeOk").addEventListener("click", () => $("accountNotice").close());
+        $("accountNotice").addEventListener("close", () => { if (!inLobby()) $($("nameInput").value ? "passwordInput" : "nameInput").focus(); });
+        const autoSignIn = (() => { try { const s = readLogin(); return !!(s?.name && s.password && strongPassword(s.password) && !sessionStorage.getItem("fh_skip")); } catch { return false; } })();
+        if (!autoSignIn) setTimeout(() => { if (!inLobby()) $("accountNotice").showModal?.(); }, 1000); /* after the loading screen */
 
         /* first visit: ask once · later visits: sign in automatically and show the room list */
         try {
